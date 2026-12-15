@@ -1,0 +1,18 @@
+{
+  "_ghi_chu": "Chỉnh nhịp giọng đọc mà không phải tạo lại audio. tempo < 1 là đọc chậm lại (giữ nguyên cao độ). chen: thêm khoảng lặng tại giây 'tai' (giữa chỗ nghỉ sẵn có) dài 'them' giây. Chạy: node remotion/scripts/chinh-nhip-giong-doc.mjs (ra thư mục giong-doc-thu/ để nghe thử).",
+  "doan": [
+    { "so": 3,  "tempo": 0.93, "ly_do": "Câu móc cuối cold open đọc vội (5,2 âm tiết/giây)" },
+    { "so": 16, "chen": [{ "tai": 1.45, "them": 0.45 }], "ly_do": "Hỏi 'Bật Mã Ôn là chức gì?' rồi trả lời ngay, chưa kịp tò mò" },
+    { "so": 21, "chen": [{ "tai": 0.77, "them": 0.3 }], "ly_do": "'Đúng vậy.' dính vào câu sau" },
+    { "so": 24, "chen": [{ "tai": 0.83, "them": 0.35 }], "ly_do": "'Kết quả?' cần một nhịp treo" },
+    { "so": 26, "tempo": 0.9, "ly_do": "Câu chuyển phần đọc vội" },
+    { "so": 39, "chen": [{ "tai": 0.87, "them": 0.3 }], "ly_do": "'Ba lần.' là câu chốt, cần đứng riêng" },
+    { "so": 54, "tempo": 0.85, "ly_do": "Câu hỏi callback đọc rất vội (5,9 âm tiết/giây)" },
+    { "so": 55, "chen": [{ "tai": 0.81, "them": 0.2 }, { "tai": 1.83, "them": 0.35 }], "ly_do": "'Đúng rồi. Kim Cương Trác.' là cú vỡ lẽ, cần nhịp" },
+    { "so": 62, "tempo": 0.85, "ly_do": "Câu hỏi cuối phần 5 đọc rất vội (6,1 âm tiết/giây)" },
+    { "so": 68, "chen": [{ "tai": 1.35, "them": 0.3 }], "ly_do": "'Câu trả lời của tôi là:' cần treo trước đáp án" },
+    { "so": 83, "tempo": 0.87, "ly_do": "Đọc vội (5,8 âm tiết/giây)" },
+    { "so": 85, "tempo": 0.85, "ly_do": "Đọc vội (6,2 âm tiết/giây)" },
+    { "so": 88, "tempo": 0.9, "ly_do": "Lời chào cuối đọc vội" }
+  ]
+}

@@ -8,9 +8,44 @@ const REMOTION_ROOT = path.resolve(__dirname, '..');
 const WORKSPACE_ROOT = path.resolve(REMOTION_ROOT, '..');
 
 const FPS = 30;
-const DEFAULT_GAP_FRAMES = 10; // ~0.33s natural pause between paragraphs
-const CHAPTER_GAP_FRAMES = 24; // ~0.8s pause before a new chapter
-const DRAMATIC_PAUSE_FRAMES = 30; // ~1.0s for [Dừng 1 nhịp]
+// Nhịp nghỉ giữa các đoạn lời đọc (đơn vị: frame, 30 frame = 1 giây).
+// Bên trong một câu, giọng đọc đã tự nghỉ ~0.15–0.3s ở dấu phẩy và ~0.4–0.5s ở dấu chấm,
+// nên chỗ chuyển đoạn phải dài hơn thế thì người nghe mới cảm được là sang ý mới.
+// Bản cũ (10 / 24 / 30) lưu ở .ban-sao/build-manifest.truoc-nhip.mjs.
+const PAUSE = {
+  paragraph: 15, // 0.5s: chuyển đoạn bình thường
+  afterCitation: 18, // 0.6s: hết một tích truyện (đoạn có ghi chú [Hồi ...])
+  aroundPunchline: 21, // 0.7s: trước và sau một câu ngắn "chốt" (≤ 12 chữ)
+  afterQuestion: 27, // 0.9s: câu hỏi cho người xem, để họ kịp nghĩ trước khi có đáp án
+  chapter: 36, // 1.2s: hết một phần, sang tiêu đề phần mới
+  beat: 36, // 1.2s cho mỗi [Dừng 1 nhịp]; [Dừng 2 nhịp] = 2.4s
+  tail: 45, // 1.5s cuối video
+};
+const PUNCHLINE_MAX_WORDS = 12;
+
+const wordCount = (text) => text.split(/\s+/).filter(Boolean).length;
+const isPunchline = (entry) => Boolean(entry) && wordCount(entry.text) <= PUNCHLINE_MAX_WORDS;
+
+// Đọc thẻ nghỉ trong kịch bản: [Dừng 1 nhịp], [Dừng 2 nhịp], [Nghỉ 1.5s], [Dừng 0,8 giây]
+function parsePauseTag(tag) {
+  const t = tag.toLowerCase();
+  if (!t.includes('dừng') && !t.includes('nghỉ')) return null;
+  const sec = t.match(/(\d+(?:[.,]\d+)?)\s*(s|giây)\b/);
+  if (sec) return Math.round(Number.parseFloat(sec[1].replace(',', '.')) * FPS);
+  const beats = t.match(/(\d+)\s*nhịp/);
+  return (beats ? Number.parseInt(beats[1], 10) : 1) * PAUSE.beat;
+}
+
+function computeGapFrames(entry, next) {
+  if (!next) return PAUSE.tail;
+  const candidates = [PAUSE.paragraph];
+  if (entry.citation) candidates.push(PAUSE.afterCitation);
+  if (isPunchline(entry) || isPunchline(next)) candidates.push(PAUSE.aroundPunchline);
+  if (/\?["”»]?$/.test(entry.text.trim())) candidates.push(PAUSE.afterQuestion);
+  if (next.isSectionStart) candidates.push(PAUSE.chapter);
+  if (entry.explicitPauseFrames != null) candidates.push(entry.explicitPauseFrames);
+  return Math.max(...candidates);
+}
 
 function probeDurationSec(filePath) {
   const out = execFileSync(
@@ -61,8 +96,9 @@ function parseScript(mdPath) {
       const tag = line.slice(1, -1).trim();
       if (entries.length > 0) {
         const prev = entries[entries.length - 1];
-        if (tag.toLowerCase().includes('dừng')) {
-          prev.pauseAfterFrames = DRAMATIC_PAUSE_FRAMES;
+        const pauseFrames = parsePauseTag(tag);
+        if (pauseFrames != null) {
+          prev.explicitPauseFrames = Math.max(prev.explicitPauseFrames ?? 0, pauseFrames);
         } else {
           prev.citation = tag;
         }
@@ -78,7 +114,7 @@ function parseScript(mdPath) {
       text: line.replace(/\*\*/g, ''),
       rawText: line,
       citation: null,
-      pauseAfterFrames: DEFAULT_GAP_FRAMES,
+      explicitPauseFrames: null,
     });
     pendingChapterStart = false;
   }
@@ -105,22 +141,16 @@ function buildAudioManifest() {
     const durationSec = probeDurationSec(absAudio);
     const audioFrames = Math.ceil(durationSec * FPS);
 
-    // Add extra gap before a new chapter (except chapter 1)
-    const nextEntry = entries[idx + 1];
-    let gapFrames = entry.pauseAfterFrames;
-    if (nextEntry && nextEntry.isSectionStart && gapFrames < CHAPTER_GAP_FRAMES) {
-      gapFrames = CHAPTER_GAP_FRAMES;
-    }
-    if (idx === entries.length - 1) {
-      gapFrames = 45; // 1.5s tail at end of video
-    }
+    const gapFrames = computeGapFrames(entry, entries[idx + 1]);
 
     const durationInFrames = audioFrames + gapFrames;
     const from = cursorFrame;
     cursorFrame += durationInFrames;
 
+    const { explicitPauseFrames, ...rest } = entry;
     return {
-      ...entry,
+      ...rest,
+      pauseAfterFrames: gapFrames,
       audioFile,
       durationSec: Number(durationSec.toFixed(3)),
       audioFrames,
