@@ -1,4 +1,5 @@
 import type { ActorPlacement, SceneDirection } from '../types';
+import { NANG_CAP } from './storyboard-nang-cap';
 
 const GROUND_Y = 950;
 const GROUND_LOW = 975;
@@ -2108,7 +2109,15 @@ export const STORYBOARD: Record<number, SceneDirection> = {
   },
 };
 
+const upgradedCache = new Map<number, SceneDirection>();
+
 export function getSceneDirection(segmentIndex: number): SceneDirection {
+  // Cảnh đã nâng cấp (storyboard-nang-cap.ts) được ưu tiên; cảnh gốc bên trên giữ nguyên để so sánh
+  const patch = NANG_CAP[segmentIndex];
+  if (patch && STORYBOARD[segmentIndex]) {
+    if (!upgradedCache.has(segmentIndex)) upgradedCache.set(segmentIndex, patch(STORYBOARD[segmentIndex]));
+    return upgradedCache.get(segmentIndex)!;
+  }
   return (
     STORYBOARD[segmentIndex] ?? {
       background: 'duong-thinh-kinh',

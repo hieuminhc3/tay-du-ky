@@ -1,6 +1,7 @@
 import React from 'react';
 import { Easing, interpolate, useCurrentFrame } from 'remotion';
 import type { BackgroundSlug, MoodTint, StagePropSpec } from '../types';
+import { MagicProp } from './MagicEffects';
 
 /**
  * Subtle, atmospheric ambient VFX tailored to each background so every scene "breathes"
@@ -380,12 +381,12 @@ const SingleStageProp: React.FC<{
     const dir = prop.direction ?? 'right';
     const startX = dir === 'right' ? 280 : 1640;
     const endX = dir === 'right' ? 1680 : 240;
-    const cx = prop.x ?? interpolate(frame, [0, Math.max(30, dur)], [startX, endX], { extrapolateRight: 'clamp' });
+    const cx = prop.x ?? interpolate(frame, [0, Math.max(20, dur)], [startX, endX], { extrapolateRight: 'clamp', easing: Easing.inOut(Easing.cubic) });
     const cy = (prop.y ?? 340) + Math.sin(frame / 18) * 12;
 
     return (
       <svg width="1920" height="1080" viewBox="0 0 1920 1080" style={{ position: 'absolute', inset: 0 }}>
-        <g transform={`translate(${cx}, ${cy})`} opacity="0.94">
+        <g transform={`translate(${cx}, ${cy}) scale(1.6)`} opacity="0.96">
           {/* Speed lines */}
           <line x1={dir === 'right' ? -220 : 120} y1="-8" x2={dir === 'right' ? -110 : 230} y2="-8" stroke="#FFE9A3" strokeWidth="6" strokeLinecap="round" opacity="0.7" />
           <line x1={dir === 'right' ? -260 : 140} y1="16" x2={dir === 'right' ? -130 : 260} y2="16" stroke="#FFE9A3" strokeWidth="4" strokeLinecap="round" opacity="0.5" />
@@ -424,21 +425,45 @@ const SingleStageProp: React.FC<{
 
   // 4. WEAPON CLASH SPARKS (Crisp anime/storybook impact burst)
   if (prop.type === 'weapon-clash') {
-    const f = (frame - (prop.atFrame ?? 10)) % 92;
-    if (f < 0 || f > 18) return null;
-    const p = f / 18;
-    const sc = interpolate(p, [0, 0.35, 1], [0.3, 1.15, 1.4]);
-    const op = interpolate(p, [0, 0.2, 1], [0, 1, 0]);
+    const every = prop.every ?? 92;
+    const f = (frame - (prop.atFrame ?? 10)) % every;
+    if (frame < (prop.atFrame ?? 10) || f > 16) return null;
+    const p = f / 16;
+    const sc = interpolate(p, [0, 0.25, 1], [0.4, 1.45, 1.7]);
+    const op = interpolate(p, [0, 0.12, 1], [0, 1, 0]);
+    const k = Math.floor((frame - (prop.atFrame ?? 10)) / every);
+    const rot = (k * 47) % 90;
     return (
       <svg width="1920" height="1080" viewBox="0 0 1920 1080" style={{ position: 'absolute', inset: 0 }}>
-        <g transform={`translate(${prop.x}, ${prop.y}) scale(${sc})`} opacity={op}>
-          <circle r={42 + p * 45} fill="none" stroke="#FFE78C" strokeWidth={6 - p * 4} opacity={0.8} />
-          <polygon
-            points="0,-64 14,-20 56,-42 24,-6 68,14 20,16 36,60 0,24 -36,60 -20,16 -68,14 -24,-6 -56,-42 -14,-20"
-            fill="#FFF3A8"
-            stroke={INK}
-            strokeWidth="4.5"
-          />
+        {f < 3 && <rect width="1920" height="1080" fill="#FFF8DC" opacity={0.35 * (1 - f / 3)} />}
+        <g transform={`translate(${prop.x}, ${prop.y})`} opacity={op}>
+          {/* radial speed lines */}
+          {Array.from({ length: 14 }).map((_, i) => {
+            const a = (i / 14) * Math.PI * 2 + rot;
+            const r1 = 90 + p * 60;
+            const r2 = 190 + p * 160;
+            return (
+              <line
+                key={i}
+                x1={Math.cos(a) * r1}
+                y1={Math.sin(a) * r1}
+                x2={Math.cos(a) * r2}
+                y2={Math.sin(a) * r2}
+                stroke="#FFF3A8"
+                strokeWidth={9 - p * 6}
+                strokeLinecap="round"
+              />
+            );
+          })}
+          <g transform={`scale(${sc}) rotate(${rot})`}>
+            <circle r={42 + p * 55} fill="none" stroke="#FFE78C" strokeWidth={8 - p * 5} opacity={0.85} />
+            <polygon
+              points="0,-64 14,-20 56,-42 24,-6 68,14 20,16 36,60 0,24 -36,60 -20,16 -68,14 -24,-6 -56,-42 -14,-20"
+              fill="#FFF3A8"
+              stroke={INK}
+              strokeWidth="4.5"
+            />
+          </g>
         </g>
       </svg>
     );
@@ -631,12 +656,17 @@ const SingleStageProp: React.FC<{
   // 11. HEAVENLY ARMY SILHOUETTES (Conveys scale of 100k heavenly soldiers / 36 thunder generals)
   if (prop.type === 'heavenly-army') {
     const side = prop.side ?? 'right';
-    const positions =
+    const base =
       side === 'right'
-        ? [1180, 1320, 1460, 1600, 1740]
+        ? [1060, 1180, 1300, 1420, 1540, 1660, 1780, 1900]
         : side === 'left'
-        ? [180, 320, 460, 600]
-        : [220, 380, 1540, 1700];
+        ? [20, 140, 260, 380, 500, 620, 740]
+        : [40, 160, 280, 400, 1520, 1640, 1760, 1880];
+    const ranks = [
+      { dy: 470, sc: 0.7, op: 0.32 },
+      { dy: 560, sc: 0.95, op: 0.5 },
+    ];
+    const advance = interpolate(frame, [0, 60], [side === 'left' ? -60 : 60, 0], { extrapolateRight: 'clamp' });
     return (
       <svg
         width="1920"
@@ -644,23 +674,30 @@ const SingleStageProp: React.FC<{
         viewBox="0 0 1920 1080"
         style={{ position: 'absolute', inset: 0, zIndex: 7 }}
       >
-        <g opacity="0.34">
-          {positions.map((px, i) => {
-            const bob = Math.sin((frame + i * 19) / 28) * 5;
-            const py = 540 + (i % 2) * 34 + bob;
-            return (
-              <g key={i} transform={`translate(${px}, ${py})`}>
-                {/* Spear */}
-                <line x1="-26" y1="-95" x2="-12" y2="80" stroke="#3D2C20" strokeWidth="5" />
-                <polygon points="-26,-115 -34,-90 -18,-90" fill="#3D2C20" />
-                {/* Chibi soldier silhouette */}
-                <circle cx="0" cy="-28" r="28" fill="#4A3628" />
-                <path d="M-24,4 L24,4 L30,78 L-30,78 Z" fill="#4A3628" />
-                <ellipse cx="0" cy="86" rx="44" ry="14" fill="#FFF4D8" opacity="0.8" />
-              </g>
-            );
-          })}
-        </g>
+        {/* banners */}
+        {base.filter((_, i) => i % 3 === 0).map((px, i) => (
+          <g key={`b${i}`} transform={`translate(${px + advance + 30}, ${360 + Math.sin((frame + i * 20) / 22) * 4})`} opacity="0.55">
+            <line x1="0" y1="0" x2="0" y2="200" stroke="#3D2C20" strokeWidth="6" />
+            <path d={`M0,0 L${70 + Math.sin(frame / 8 + i) * 8},16 L0,48 Z`} fill="#C8452E" stroke="#3D2C20" strokeWidth="4" />
+          </g>
+        ))}
+        {ranks.map((rank, r) => (
+          <g key={r} opacity={rank.op}>
+            {base.map((px, i) => {
+              const step = Math.abs(Math.sin((frame + i * 11 + r * 7) / 9));
+              const py = rank.dy - step * 8;
+              const x = px + advance + (r % 2) * 60;
+              return (
+                <g key={i} transform={`translate(${x}, ${py}) scale(${rank.sc})`}>
+                  <line x1="-26" y1="-95" x2="-12" y2="80" stroke="#3D2C20" strokeWidth="5" />
+                  <polygon points="-26,-115 -34,-90 -18,-90" fill="#3D2C20" />
+                  <circle cx="0" cy="-28" r="28" fill="#4A3628" />
+                  <path d="M-24,4 L24,4 L30,78 L-30,78 Z" fill="#4A3628" />
+                </g>
+              );
+            })}
+          </g>
+        ))}
       </svg>
     );
   }
@@ -668,10 +705,11 @@ const SingleStageProp: React.FC<{
   // 12. GOLDEN HALO BURST (Đấu Chiến Thắng Phật finale!)
   if (prop.type === 'halo-burst') {
     const rot = frame * 0.35;
-    const pulse = 0.94 + Math.sin(frame / 24) * 0.06;
+    const grow = interpolate(frame, [0, 24], [0.2, 1.25], { extrapolateRight: 'clamp', easing: Easing.out(Easing.back(1.6)) });
+    const pulse = grow * (0.94 + Math.sin(frame / 24) * 0.06);
     return (
       <svg width="1920" height="1080" viewBox="0 0 1920 1080" style={{ position: 'absolute', inset: 0, zIndex: 8 }}>
-        <g transform={`translate(${prop.x}, ${prop.y}) rotate(${rot}) scale(${pulse})`} opacity="0.5">
+        <g transform={`translate(${prop.x}, ${prop.y}) rotate(${rot}) scale(${pulse})`} opacity="0.85">
           <circle r="190" fill="rgba(255, 224, 120, 0.25)" />
           <circle r="150" fill="none" stroke="#FFE082" strokeWidth="5" strokeDasharray="18 14" />
           {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((deg) => (
@@ -692,5 +730,5 @@ const SingleStageProp: React.FC<{
     );
   }
 
-  return null;
+  return <MagicProp prop={prop} frame={frame} dur={dur} />;
 };

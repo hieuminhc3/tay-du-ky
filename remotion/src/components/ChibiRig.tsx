@@ -54,6 +54,7 @@ export interface ChibiRigProps {
   hideProp?: boolean;
   vfx?: EmotionVfx;
   zIndex?: number;
+  knockback?: boolean;
   /** Optional local frame override when rendered inside a sub-beat */
   beatFrame?: number;
   /** Optional beat duration for smooth toX/toY interpolation */
@@ -364,6 +365,7 @@ export const ChibiRig: React.FC<ChibiRigProps> = ({
   hideProp = false,
   vfx = 'none',
   zIndex = 10,
+  knockback = false,
   beatFrame,
   beatDurationFrames = 90,
 }) => {
@@ -431,6 +433,8 @@ export const ChibiRig: React.FC<ChibiRigProps> = ({
     let bodyRotate = Math.sin((t / 108) * Math.PI * 2) * 0.65;
     let jumpY = 0;
     let handRotate = Math.sin((t / 72) * Math.PI * 2) * 2.0;
+    let lungeX = 0; // screen px toward facing direction
+    let flash = 0; // 0..1 white impact flash
 
     if (action === 'talk') {
       // Gentle storytelling cadence: soft nod + mild hand gesture, zero manic bouncing
@@ -445,7 +449,7 @@ export const ChibiRig: React.FC<ChibiRigProps> = ({
       if (cycleF < 34) {
         const hopPhase = cycleF < 17 ? cycleF / 17 : (cycleF - 17) / 17;
         const hopArch = Math.sin(hopPhase * Math.PI);
-        const amp = cycleF < 17 ? 15 : 8;
+        const amp = cycleF < 17 ? 30 : 16;
         jumpY = -hopArch * amp;
         bodyScaleY = 0.975 + hopArch * 0.055;
         handRotate = -4 + hopArch * 10;
@@ -456,32 +460,67 @@ export const ChibiRig: React.FC<ChibiRigProps> = ({
         handRotate = Math.sin((t / 54) * Math.PI * 2) * 3.5;
       }
     } else if (action === 'attack') {
-      // Crisp one-shot strike (windup -> strike -> settle -> poised guard), repeats gently every ~3s
+      // Full strike cycle (~3s): wind-up -> dash & strike -> hit-stop -> recoil -> return to guard.
+      // Character dashes ~120px toward the side it faces so blows actually land.
       const cycleF = actF % 92;
-      if (cycleF < 9) {
-        // Wind-up
-        const p = cycleF / 9;
-        bodyRotate = interpolate(p, [0, 1], [1.5, -3.5]);
-        bodyScaleY = interpolate(p, [0, 1], [1, 0.965]);
-        handRotate = interpolate(p, [0, 1], [4, -12]);
-      } else if (cycleF < 17) {
-        // Strike snap
-        const p = (cycleF - 9) / 8;
-        bodyRotate = interpolate(p, [0, 1], [-3.5, 5.2]);
-        bodyScaleY = interpolate(p, [0, 1], [0.965, 1.045]);
-        jumpY = -Math.sin(p * Math.PI) * 10;
-        handRotate = interpolate(p, [0, 1], [-12, 18]);
-      } else if (cycleF < 30) {
-        // Follow-through to poised guard
-        const p = (cycleF - 17) / 13;
-        bodyRotate = interpolate(p, [0, 1], [5.2, 2.2]);
-        bodyScaleY = interpolate(p, [0, 1], [1.045, 1.01]);
-        handRotate = interpolate(p, [0, 1], [18, 7]);
+      if (cycleF < 10) {
+        // Wind-up: lean back, weapon raised high
+        const p = Easing.out(Easing.quad)(cycleF / 10);
+        bodyRotate = interpolate(p, [0, 1], [1.5, -11]);
+        bodyScaleY = interpolate(p, [0, 1], [1, 0.94]);
+        handRotate = interpolate(p, [0, 1], [4, -48]);
+        lungeX = interpolate(p, [0, 1], [0, -22]);
+      } else if (cycleF < 16) {
+        // Dash + strike snap
+        const p = Easing.in(Easing.cubic)((cycleF - 10) / 6);
+        bodyRotate = interpolate(p, [0, 1], [-11, 17]);
+        bodyScaleY = interpolate(p, [0, 1], [0.94, 1.07]);
+        jumpY = -Math.sin(p * Math.PI) * 26;
+        handRotate = interpolate(p, [0, 1], [-48, 72]);
+        lungeX = interpolate(p, [0, 1], [-22, 125]);
+      } else if (cycleF < 20) {
+        // Hit-stop: freeze on contact for 4 frames
+        bodyRotate = 17;
+        bodyScaleY = 1.07;
+        handRotate = 72;
+        lungeX = 125;
+      } else if (cycleF < 44) {
+        // Recoil & glide back to guard spot
+        const p = Easing.inOut(Easing.cubic)((cycleF - 20) / 24);
+        bodyRotate = interpolate(p, [0, 1], [17, 2.2]);
+        bodyScaleY = interpolate(p, [0, 1], [1.07, 1.0]);
+        handRotate = interpolate(p, [0, 1], [72, 8]);
+        lungeX = interpolate(p, [0, 1], [125, 0]);
+        jumpY = -Math.sin(p * Math.PI) * 8;
       } else {
-        // Poised combat guard breathing
+        // Poised combat guard, light bounce on the toes
+        bodyRotate = 2.2 + Math.sin((t / 40) * Math.PI * 2) * 1.4;
+        bodyScaleY = 1 + Math.abs(Math.sin((t / 24) * Math.PI)) * 0.03;
+        jumpY = -Math.abs(Math.sin((t / 24) * Math.PI)) * 5;
+        handRotate = 8 + Math.sin((t / 40) * Math.PI * 2) * 5;
+      }
+    } else if (action === 'hit') {
+      // Struck: knocked back hard with a white flash, then shake it off into guard (repeats with attack cadence)
+      const cycleF = actF % 92;
+      if (cycleF < 5) {
+        const p = cycleF / 5;
+        lungeX = interpolate(p, [0, 1], [0, -95]);
+        bodyRotate = interpolate(p, [0, 1], [0, -16]);
+        bodyScaleY = interpolate(p, [0, 1], [1, 0.9]);
+        handRotate = interpolate(p, [0, 1], [0, -30]);
+        jumpY = -Math.sin(p * Math.PI) * 18;
+        flash = 1 - p * 0.4;
+      } else if (cycleF < 34) {
+        const p = Easing.out(Easing.cubic)((cycleF - 5) / 29);
+        lungeX = interpolate(p, [0, 1], [-95, 0]);
+        bodyRotate = interpolate(p, [0, 1], [-16, 2]) + Math.sin(cycleF * 1.9) * 3 * (1 - p);
+        bodyScaleY = interpolate(p, [0, 1], [0.9, 1]);
+        handRotate = interpolate(p, [0, 1], [-30, 6]);
+        flash = cycleF < 8 ? 0.4 : 0;
+      } else {
         bodyRotate = 2.2 + Math.sin((t / 58) * Math.PI * 2) * 0.9;
         bodyScaleY = 1 + breathWave * 0.025;
-        handRotate = 7 + Math.sin((t / 50) * Math.PI * 2) * 2.5;
+        handRotate = 6 + Math.sin((t / 50) * Math.PI * 2) * 2.5;
       }
     } else if (action === 'guard') {
       // Focused combat readiness without swinging
@@ -502,10 +541,14 @@ export const ChibiRig: React.FC<ChibiRigProps> = ({
         easing: Easing.out(Easing.cubic),
       });
       const heavyBreath = (Math.sin((t / 76) * Math.PI * 2) + 1) * 0.5;
-      bodyScaleY = 1 - slump * 0.045 + heavyBreath * 0.018;
-      bodyRotate = -slump * 6.5 + Math.sin((t / 76) * Math.PI * 2) * 0.8;
-      jumpY = slump * 6;
-      handRotate = -slump * 11;
+      // Impact knock-back on the first frames, then slump
+      const knock = !knockback ? 0 : actF < 4 ? actF / 4 : interpolate(actF, [4, 26], [1, 0.35], { extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic) });
+      lungeX = -knock * 70;
+      flash = !knockback ? 0 : actF < 4 ? 1 : actF < 7 ? 0.35 : 0;
+      bodyScaleY = 1 - slump * 0.06 + heavyBreath * 0.018;
+      bodyRotate = -slump * 9 - (knockback && actF < 10 ? Math.sin(actF * 2.2) * 5 : 0) + Math.sin((t / 76) * Math.PI * 2) * 0.8;
+      jumpY = slump * 6 - (knockback && actF < 8 ? Math.sin((actF / 8) * Math.PI) * 16 : 0);
+      handRotate = -slump * 16;
     } else if (action === 'faint') {
       const slump = interpolate(actF, [0, 18], [0, 1], {
         extrapolateLeft: 'clamp',
@@ -513,9 +556,13 @@ export const ChibiRig: React.FC<ChibiRigProps> = ({
         easing: Easing.out(Easing.quad),
       });
       bodyScaleY = 1 - slump * 0.075 + breathWave * 0.012;
-      bodyRotate = -slump * 13.5;
-      jumpY = slump * 15;
-      handRotate = -slump * 18;
+      // Wobble before toppling
+      const wobble = actF < 18 ? Math.sin(actF * 1.4) * 6 * (1 - actF / 18) : 0;
+      bodyRotate = -slump * 22 + wobble;
+      jumpY = slump * 18;
+      handRotate = -slump * 26;
+      lungeX = knockback ? -slump * 30 : 0;
+      flash = knockback && actF < 3 ? 0.8 : 0;
     } else if (action === 'cry') {
       // Slow, gentle sobs (1.5s cycle) instead of frantic 5Hz shaking
       const sob = Math.pow((Math.sin((t / 46) * Math.PI * 2) + 1) * 0.5, 2);
@@ -538,10 +585,10 @@ export const ChibiRig: React.FC<ChibiRigProps> = ({
       handRotate = bowFactor * 5;
     } else if (action === 'walk') {
       const step = Math.abs(Math.sin((t / 20) * Math.PI * 2));
-      jumpY = -step * 7;
-      bodyScaleY = 0.985 + step * 0.03;
-      bodyRotate = 1.8 + Math.sin((t / 20) * Math.PI * 2) * 1.4;
-      handRotate = Math.sin((t / 20) * Math.PI * 2) * 5;
+      jumpY = -step * 12;
+      bodyScaleY = 0.975 + step * 0.045;
+      bodyRotate = 2.5 + Math.sin((t / 20) * Math.PI * 2) * 2.4;
+      handRotate = Math.sin((t / 20) * Math.PI * 2) * 9;
     } else if (action === 'flee') {
       const step = Math.abs(Math.sin((t / 15) * Math.PI * 2));
       jumpY = -step * 9;
@@ -551,7 +598,7 @@ export const ChibiRig: React.FC<ChibiRigProps> = ({
     }
 
     const bodyScaleX = 1 / bodyScaleY;
-    return { bodyScaleX, bodyScaleY, bodyRotate, jumpY, handRotate };
+    return { bodyScaleX, bodyScaleY, bodyRotate, jumpY, handRotate, lungeX, flash };
   };
 
   const now = sampleMotion(localFrame);
@@ -666,9 +713,10 @@ export const ChibiRig: React.FC<ChibiRigProps> = ({
         zIndex,
         opacity: enterOpacity,
         transformOrigin: `${bodyPivot.x}px ${groundY}px`,
-        transform: `translate(${enterTx}px, ${enterTy}px) scale(${
+        transform: `translate(${enterTx + now.lungeX * (flipX ? -1 : 1)}px, ${enterTy}px) scale(${
           flipX ? -effectiveScale : effectiveScale
         }, ${effectiveScale})`,
+        filter: now.flash > 0.01 ? `brightness(${1 + now.flash * 0.9}) saturate(${1 - now.flash * 0.4})` : undefined,
       }}
     >
       {/* 1. Ground Shadow (stays on ground plane) */}

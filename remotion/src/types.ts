@@ -90,7 +90,8 @@ export type CharacterAction =
   | 'bow'
   | 'flee'
   | 'faint'
-  | 'walk';
+  | 'walk'
+  | 'hit';
 
 export type EmotionVfx =
   | 'none'
@@ -113,7 +114,9 @@ export type CameraMotion =
   | 'shake'
   | 'static'
   | 'close-up'
-  | 'pull-back';
+  | 'pull-back'
+  | 'push-in'
+  | 'low-angle';
 
 export interface CameraFocus {
   /** Target focal X in 1920x1080 stage coordinates (default 960) */
@@ -154,6 +157,8 @@ export interface ActorPlacement {
   /** Localized comic / narrative VFX anchored near character's head */
   vfx?: EmotionVfx;
   zIndex?: number;
+  /** Set by the engine (Choreography): defeat/faint gets an impact knock-back when the beat has a hit */
+  knockback?: boolean;
 }
 
 export type StagePropSpec =
@@ -184,6 +189,8 @@ export type StagePropSpec =
       x: number;
       y: number;
       atFrame?: number;
+      /** Chu kỳ lặp (frame). Mặc định 92, SceneStage tự đặt 46 khi hai bên cùng đánh */
+      every?: number;
     }
   | {
       type: 'tam-muoi-fire';
@@ -228,6 +235,63 @@ export type StagePropSpec =
       type: 'halo-burst';
       x: number;
       y: number;
+    }
+  /** Biến hình: hai con vật đuổi nhau (Ngộ Không vs Nhị Lang) hoặc montage các thứ biến ra */
+  | {
+      type: 'transform-chase';
+      mode: 'bird-hawk' | 'fish-kingfisher' | 'montage';
+      x?: number;
+      y?: number;
+      atFrame?: number;
+    }
+  /** Cột định biển phát sáng rồi thu nhỏ thành gậy Như Ý */
+  | {
+      type: 'nhu-y-bong';
+      x: number;
+      y: number;
+      atFrame?: number;
+      /** Frame (sau atFrame) bắt đầu thu nhỏ thành gậy */
+      shrinkAt?: number;
+    }
+  /** Bàn tay Phật úp xuống từ trên trời */
+  | {
+      type: 'buddha-palm';
+      x?: number;
+      atFrame?: number;
+    }
+  /** Lò Bát Quái: lửa, đếm ngày, nắp nổ tung */
+  | {
+      type: 'bat-quai-lo';
+      x: number;
+      y: number;
+      burstAt?: number;
+      dayCounter?: boolean;
+    }
+  /** Sét đánh xuống thành vòng quanh một điểm (36 Lôi tướng) */
+  | {
+      type: 'lightning-ring';
+      x: number;
+      y: number;
+      atFrame?: number;
+      every?: number;
+    }
+  /** Năm cột trời (ngón tay Phật), chữ hiện dần trên cột giữa */
+  | {
+      type: 'pillar-writing';
+      x?: number;
+      text?: string;
+      atFrame?: number;
+      revealFingers?: boolean;
+    }
+  /** Nhãn chữ lớn bật lên giữa cảnh (đếm, tên danh hiệu...) */
+  | {
+      type: 'pop-label';
+      text: string;
+      x: number;
+      y: number;
+      atFrame?: number;
+      accent?: 'gold' | 'red' | 'blue';
+      size?: number;
     };
 
 export type OverlaySpec =

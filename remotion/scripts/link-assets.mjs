@@ -7,7 +7,7 @@ const REMOTION_ROOT = path.resolve(__dirname, '..');
 const WORKSPACE_ROOT = path.resolve(REMOTION_ROOT, '..');
 const PUBLIC_DIR = path.join(REMOTION_ROOT, 'public');
 
-const ASSET_DIRS = ['boi-canh', 'giong-doc', 'nhan-vat'];
+const ASSET_DIRS = ['boi-canh', 'giong-doc', 'nhan-vat', 'am-thanh'];
 
 fs.mkdirSync(PUBLIC_DIR, { recursive: true });
 

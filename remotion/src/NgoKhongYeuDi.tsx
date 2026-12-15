@@ -1,5 +1,6 @@
 import React from 'react';
 import { AbsoluteFill, Sequence } from 'remotion';
+import { MusicBed } from './components/MusicBed';
 import manifestRaw from './data/audio-manifest.json';
 import { getSceneDirection } from './data/storyboard';
 import { SceneStage } from './components/SceneStage';
@@ -69,11 +70,23 @@ export const NgoKhongYeuDi: React.FC<NgoKhongYeuDiProps> = ({
           prevLastBg !== firstBg ||
           prevLastOverlay !== firstOverlay ||
           Boolean(prevDir.splitScreen) !== Boolean(direction.splitScreen);
-        const shouldFadeOut =
+        const shouldFadeOutRaw =
           Boolean(nextDir) &&
           (nextFirstBg !== lastBg ||
             nextFirstOverlay !== lastOverlay ||
             Boolean(nextDir?.splitScreen) !== Boolean(direction.splitScreen));
+
+        // Story scene -> story scene with a new background: cloud sweep instead of a dip to black.
+        // Text explainers (overlay) and split screens keep the soft fade.
+        const isStory = (d: typeof direction | null, first: boolean) =>
+          Boolean(d) &&
+          !(first ? d!.beats?.[0]?.overlay ?? d!.overlay : d!.overlay) &&
+          !(first ? d!.beats?.[0]?.splitScreen ?? d!.splitScreen : d!.splitScreen);
+        const useCloud = Boolean(prevDir) && shouldFadeIn && isStory(direction, true) && isStory(prevDir, false);
+        const transitionIn = useCloud ? (segment.index % 2 === 0 ? 'cloud-right' : 'cloud-left') : 'fade';
+        const nextUsesCloud =
+          Boolean(nextDir) && shouldFadeOutRaw && isStory(nextDir, true) && isStory(direction, false);
+        const shouldFadeOut = shouldFadeOutRaw && !nextUsesCloud;
 
         return (
           <Sequence
@@ -87,10 +100,12 @@ export const NgoKhongYeuDi: React.FC<NgoKhongYeuDiProps> = ({
               direction={direction}
               fadeIn={shouldFadeIn}
               fadeOut={shouldFadeOut}
+              transitionIn={transitionIn as 'fade' | 'cloud-left' | 'cloud-right'}
             />
           </Sequence>
         );
       })}
+      <MusicBed segments={sliced} baseOffset={baseOffset} />
     </AbsoluteFill>
   );
 };
