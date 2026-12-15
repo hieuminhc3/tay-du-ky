@@ -1,0 +1,26 @@
+{
+  "name": "tay-du-ky-remotion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Remotion video project for Tây Du Ký — Tôn Ngộ Không yếu đi thật, hay có lý do khác?",
+  "scripts": {
+    "dev": "remotion studio",
+    "studio": "remotion studio",
+    "build": "remotion bundle",
+    "render": "remotion render NgoKhongYeuDi out/ngo-khong-yeu-di.mp4",
+    "still": "remotion still NgoKhongYeuDi out/preview.png --frame=90",
+    "sync:manifest": "node scripts/build-manifest.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.290",
+    "@remotion/transitions": "^4.0.290",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "^4.0.290"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "typescript": "^5.8.0"
+  }
+}

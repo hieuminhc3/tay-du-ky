@@ -1,0 +1,7 @@
+node_modules/
+out/
+.remotion/
+public/boi-canh
+public/giong-doc
+public/nhan-vat
+*.log
