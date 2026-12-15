@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "slug": "thai-thuong-lao-quan",
+  "name": "Thái Thượng Lão Quân",
+  "role": "Lão tổ luyện đan, chủ nhân Kim Cương Trác và Trâu Xanh",
+  "episodeRef": "Hồi 5–7, 50–52",
+  "isHumanoid": true,
+  "scaleFactor": 1,
+  "headDiameterPx": 193,
+  "palette": {
+    "outline": "#060503",
+    "skin": "#fde4dc",
+    "background": "#f7f6f1",
+    "backgroundGrid": "#ecebe6",
+    "primary": "#3b4b63",
+    "secondary": "#f2efe9",
+    "accent": "#d9a74a",
+    "ring": "#e8eef2",
+    "hemDark": "#1f2938"
+  },
+  "traits": [
+    "Tóc búi bạc cài mão vàng đạo gia",
+    "Râu bạc dài mềm phủ cằm dưới",
+    "Đạo bào xanh mực cổ trắng có phù hiệu Bát Quái",
+    "Cầm vòng Kim Cương Trác trắng bạc"
+  ],
+  "prop": {
+    "name": "Kim Cương Trác",
+    "angleDeg": 12,
+    "thicknessD": 0.1,
+    "touchesGround": false
+  },
+  "proportions": {
+    "headDiameterD": 1,
+    "bodyHeightD": 1.17,
+    "bodyTopWidthD": 0.66,
+    "bodyBottomWidthD": 0.86,
+    "bodyTopRadiusD": 0.09,
+    "bodyBottomRadiusD": 0.12,
+    "headOverlapTopD": 0.06,
+    "headOffsetXD": 0.15,
+    "faceOffsetXD": 0.125,
+    "hemHeightD": 0.22,
+    "beltThicknessD": 0.14,
+    "beltPositionRatio": 0.5,
+    "outlineBodyD": 0.031,
+    "outlineEyeBrowD": 0.035,
+    "maskSmoothGaussianD": 0.011,
+    "handDiameterD": 0.28,
+    "handOffsetFromHeadXD": 0.5,
+    "multiCharacterSpacingD": 2.7
+  },
+  "expressions": [
+    "binh-thuong",
+    "vui",
+    "gian",
+    "buon",
+    "ngac-nhien",
+    "nham"
+  ],
+  "animation": {
+    "sourceFps": 24,
+    "targetFps": 30,
+    "breathingCycleFrames24": 48,
+    "breathingScaleYMax": 1.03,
+    "blinkIntervalFrames24": [
+      60,
+      96
+    ],
+    "expressionMinHoldFrames24": 8,
+    "headLagFrames24": 2,
+    "secondaryLagFrames24": [
+      3,
+      4
+    ],
+    "squashNormal": [
+      0.92,
+      1.08
+    ],
+    "squashStrong": [
+      0.78,
+      1.25
+    ],
+    "shadowSizeD": [
+      0.8,
+      0.15
+    ]
+  }
+}

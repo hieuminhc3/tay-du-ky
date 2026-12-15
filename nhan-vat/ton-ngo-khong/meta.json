@@ -1,0 +1,157 @@
+{
+  "slug": "ton-ngo-khong",
+  "headDiameterPx": 193,
+  "canvas": {
+    "width": 492,
+    "height": 550,
+    "groundY": 502
+  },
+  "pivots": {
+    "center": {
+      "x": 197,
+      "y": 502
+    },
+    "body-bottom-center": {
+      "x": 197,
+      "y": 502
+    },
+    "neck-joint": {
+      "x": 226,
+      "y": 282
+    },
+    "head-center": {
+      "x": 226,
+      "y": 191
+    },
+    "hand-center": {
+      "x": 322,
+      "y": 389
+    }
+  },
+  "layers": [
+    {
+      "zIndex": 1,
+      "id": "bong-do",
+      "file": "bong-do.png",
+      "pivotRule": "center",
+      "pivot": {
+        "x": 197,
+        "y": 502
+      }
+    },
+    {
+      "zIndex": 2,
+      "id": "phia-sau",
+      "file": "phia-sau.png",
+      "pivotRule": "body-bottom-center",
+      "pivot": {
+        "x": 197,
+        "y": 502
+      }
+    },
+    {
+      "zIndex": 3,
+      "id": "dao-cu",
+      "file": "dao-cu.png",
+      "pivotRule": "hand-center",
+      "pivot": {
+        "x": 322,
+        "y": 389
+      }
+    },
+    {
+      "zIndex": 4,
+      "id": "than",
+      "file": "than.png",
+      "pivotRule": "body-bottom-center",
+      "pivot": {
+        "x": 197,
+        "y": 502
+      }
+    },
+    {
+      "zIndex": 5,
+      "id": "dau",
+      "file": "dau.png",
+      "pivotRule": "neck-joint",
+      "pivot": {
+        "x": 226,
+        "y": 282
+      }
+    },
+    {
+      "zIndex": 6,
+      "id": "toc-sung",
+      "file": "toc-sung.png",
+      "pivotRule": "neck-joint",
+      "pivot": {
+        "x": 226,
+        "y": 282
+      }
+    },
+    {
+      "zIndex": 7,
+      "id": "mat",
+      "file": "mat-binh-thuong.png",
+      "pivotRule": "neck-joint",
+      "variants": [
+        "mat-binh-thuong.png",
+        "mat-vui.png",
+        "mat-gian.png",
+        "mat-buon.png",
+        "mat-ngac-nhien.png",
+        "mat-nham.png"
+      ],
+      "pivot": {
+        "x": 226,
+        "y": 282
+      }
+    },
+    {
+      "zIndex": 8,
+      "id": "may",
+      "file": "may-binh-thuong.png",
+      "pivotRule": "neck-joint",
+      "variants": [
+        "may-binh-thuong.png",
+        "may-vui.png",
+        "may-gian.png",
+        "may-buon.png",
+        "may-ngac-nhien.png",
+        "may-nham.png"
+      ],
+      "pivot": {
+        "x": 226,
+        "y": 282
+      }
+    },
+    {
+      "zIndex": 9,
+      "id": "mieng",
+      "file": "mieng-noi.png",
+      "pivotRule": "neck-joint",
+      "defaultVisible": false,
+      "variants": [
+        "mieng-cuoi.png",
+        "mieng-gian.png",
+        "mieng-buon.png",
+        "mieng-ngac-nhien.png",
+        "mieng-noi.png"
+      ],
+      "pivot": {
+        "x": 226,
+        "y": 282
+      }
+    },
+    {
+      "zIndex": 10,
+      "id": "ban-tay",
+      "file": "ban-tay.png",
+      "pivotRule": "hand-center",
+      "pivot": {
+        "x": 322,
+        "y": 389
+      }
+    }
+  ]
+}
