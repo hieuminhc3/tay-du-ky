@@ -5,10 +5,10 @@
   "role": "Hộ pháp chặn cửa điện Linh Tiêu",
   "episodeRef": "Hồi 7",
   "isHumanoid": true,
-  "scaleFactor": 1,
-  "headDiameterPx": 193,
+  "scaleFactor": 2,
+  "headDiameterPx": 386,
   "palette": {
-    "outline": "#060503",
+    "outline": "#4D3B2E",
     "skin": "#e57a67",
     "background": "#f7f6f1",
     "backgroundGrid": "#ecebe6",

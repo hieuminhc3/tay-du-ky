@@ -4,10 +4,17 @@
   "private": true,
   "description": "Remotion video project for Tây Du Ký — Tôn Ngộ Không yếu đi thật, hay có lý do khác?",
   "scripts": {
+    "postinstall": "node scripts/link-assets.mjs",
+    "link:assets": "node scripts/link-assets.mjs",
+    "predev": "node scripts/link-assets.mjs",
     "dev": "remotion studio",
+    "prestudio": "node scripts/link-assets.mjs",
     "studio": "remotion studio",
+    "prebuild": "node scripts/link-assets.mjs",
     "build": "remotion bundle",
+    "prerender": "node scripts/link-assets.mjs",
     "render": "remotion render NgoKhongYeuDi out/ngo-khong-yeu-di.mp4",
+    "prestill": "node scripts/link-assets.mjs",
     "still": "remotion still NgoKhongYeuDi out/preview.png --frame=90",
     "sync:manifest": "node scripts/build-manifest.mjs",
     "typecheck": "tsc --noEmit"

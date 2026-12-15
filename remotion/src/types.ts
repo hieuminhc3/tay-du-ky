@@ -1,32 +1,63 @@
 export type CharacterSlug =
   | 'bach-cot-tinh'
   | 'bo-de-to-su'
+  | 'chuot-dia-dung'
+  | 'cu-linh-than'
   | 'dai-bang'
+  | 'diem-vuong'
+  | 'dong-hai-long-vuong'
+  | 'duong-luc-dai-tien'
   | 'duong-tang'
   | 'gau-den'
+  | 'hang-nga'
+  | 'hao-thien-khuyen'
+  | 'ho-luc-dai-tien'
+  | 'hoa-duc-tinh-quan'
+  | 'hoang-mi-dai-vuong'
   | 'hong-hai-nhi'
+  | 'kim-mao-hong'
+  | 'la-han'
+  | 'loc-luc-dai-tien'
+  | 'ly-thien-vuong'
   | 'na-tra'
   | 'ngoc-hoang'
   | 'nhi-lang-than'
+  | 'phat-di-lac'
   | 'phat-to-nhu-lai'
+  | 'pho-hien-bo-tat'
   | 'quan-am-bo-tat'
+  | 'sa-tang'
+  | 'su-tu-chin-dau'
+  | 'su-tu-xanh'
+  | 'ten-cuop'
+  | 'thai-at-thien-ton'
   | 'thai-thuong-lao-quan'
+  | 'tho-ngoc'
+  | 'thuy-duc-tinh-quan'
   | 'ton-ngo-khong'
   | 'trau-xanh'
   | 'tru-bat-gioi'
+  | 'van-thu-bo-tat'
+  | 'voi-trang'
   | 'vuong-linh-quan';
 
 export type BackgroundSlug =
   | 'am-phu'
+  | 'ban-tay-phat'
+  | 'cong-nam-thien-mon'
   | 'cung-dau-suat'
   | 'dong-hai-long-cung'
+  | 'dong-kim-dau'
   | 'dong-ta-nguyet-tam-tinh'
   | 'dong-yeu-quai'
   | 'duong-thinh-kinh'
   | 'hoa-van-dong'
   | 'nam-hai-pho-da'
+  | 'ngu-ma-giam'
   | 'nui-hoa-qua'
   | 'nui-ngu-hanh'
+  | 'nuoc-xa-tri'
+  | 'su-da-linh'
   | 'tay-thien-linh-son'
   | 'thien-dinh'
   | 'vuon-ban-dao';
@@ -52,10 +83,25 @@ export type CharacterAction =
   | 'talk'
   | 'bounce'
   | 'attack'
+  | 'guard'
   | 'defeat'
   | 'float'
   | 'cry'
-  | 'bow';
+  | 'bow'
+  | 'flee'
+  | 'faint'
+  | 'walk';
+
+export type EmotionVfx =
+  | 'none'
+  | 'alert'
+  | 'question'
+  | 'sweat'
+  | 'anger'
+  | 'tear'
+  | 'dizzy'
+  | 'fire-eyes'
+  | 'headache';
 
 export type EnterDirection = 'none' | 'left' | 'right' | 'bottom' | 'pop';
 
@@ -65,7 +111,20 @@ export type CameraMotion =
   | 'pan-left'
   | 'pan-right'
   | 'shake'
-  | 'static';
+  | 'static'
+  | 'close-up'
+  | 'pull-back';
+
+export interface CameraFocus {
+  /** Target focal X in 1920x1080 stage coordinates (default 960) */
+  x?: number;
+  /** Target focal Y in 1920x1080 stage coordinates (default 540) */
+  y?: number;
+  /** Target zoom multiplier for close-up / pull-back (default 1.32) */
+  zoom?: number;
+  /** Optional frame offset inside the active beat to trigger a brief impact shake */
+  shakeAt?: number;
+}
 
 export type MoodTint = 'neutral' | 'dramatic' | 'warm' | 'dark' | 'golden';
 
@@ -75,6 +134,10 @@ export interface ActorPlacement {
   x: number;
   /** Ground Y position (feet) in 1920x1080 stage coordinates */
   y: number;
+  /** Optional target X to smoothly translate toward over the beat */
+  toX?: number;
+  /** Optional target Y to smoothly translate toward over the beat */
+  toY?: number;
   scale?: number;
   flipX?: boolean;
   expression?: Expression;
@@ -82,25 +145,141 @@ export interface ActorPlacement {
   action?: CharacterAction;
   enterFrom?: EnterDirection;
   delayFrames?: number;
+  /** Frame delay before a one-shot action burst (attack/defeat/bow) fires */
+  actionDelayFrames?: number;
+  /** Hide toc-sung layer (e.g., Wukong before receiving the Kim Cô headband in Hồi 14) */
+  hideHeadband?: boolean;
+  /** Hide dao-cu and ban-tay layers (e.g., before getting staff or when Kim Cương Trác steals it) */
+  hideProp?: boolean;
+  /** Localized comic / narrative VFX anchored near character's head */
+  vfx?: EmotionVfx;
   zIndex?: number;
 }
+
+export type StagePropSpec =
+  | {
+      type: 'kim-cuong-trac';
+      mode: 'throw' | 'suck-staff' | 'orbit' | 'showcase';
+      fromX?: number;
+      fromY?: number;
+      toX?: number;
+      toY?: number;
+      atFrame?: number;
+    }
+  | {
+      type: 'can-dau-van';
+      x?: number;
+      y?: number;
+      direction?: 'right' | 'left';
+    }
+  | {
+      type: 'poof-smoke';
+      x: number;
+      y: number;
+      atFrame?: number;
+      label?: string;
+    }
+  | {
+      type: 'weapon-clash';
+      x: number;
+      y: number;
+      atFrame?: number;
+    }
+  | {
+      type: 'tam-muoi-fire';
+      x: number;
+      y: number;
+      rain?: boolean;
+    }
+  | {
+      type: 'kim-co-hat';
+      x: number;
+      y: number;
+    }
+  | {
+      type: 'so-sinh-tu';
+      x: number;
+      y: number;
+      crossedOut?: boolean;
+    }
+  | {
+      type: 'peach-gourd';
+      x: number;
+      y: number;
+      mode?: 'peach' | 'gourd';
+    }
+  | {
+      type: 'ao-ca-sa';
+      x: number;
+      y: number;
+    }
+  | {
+      type: 'so-kiep-nan';
+      x: number;
+      y: number;
+      countFrom?: number;
+      countTo?: number;
+    }
+  | {
+      type: 'heavenly-army';
+      side?: 'right' | 'left' | 'both';
+    }
+  | {
+      type: 'halo-burst';
+      x: number;
+      y: number;
+    };
 
 export type OverlaySpec =
   | { type: 'title-card'; subtitle?: string }
   | { type: 'quote-banner'; text: string; subtext?: string; accent?: 'gold' | 'red' }
   | { type: 'three-losses'; highlightCount?: 1 | 2 | 3 }
   | { type: 'kim-cuong-trac-callback' }
-  | { type: 'backing-table' }
+  | { type: 'backing-table'; activeRow?: number }
   | { type: 'three-reasons'; activeIndex?: 1 | 2 | 3 }
   | { type: 'novel-vs-film'; activeIndex?: 1 | 2 | 3 }
   | { type: 'outro-card'; mode: 'question' | 'teaser' | 'subscribe' };
 
+export interface SplitPanelSpec {
+  label?: string;
+  tag?: string;
+  accent?: 'gold' | 'red' | 'blue';
+  background: BackgroundSlug;
+  mood?: MoodTint;
+  actors: ActorPlacement[];
+  props?: StagePropSpec[];
+}
+
+export interface SplitScreenSpec {
+  left: SplitPanelSpec;
+  right: SplitPanelSpec;
+  vsText?: string;
+}
+
+export interface SceneBeat {
+  /** Fractional start time within the segment (0.0 to 0.95) */
+  at: number;
+  background?: BackgroundSlug;
+  camera?: CameraMotion;
+  cameraFocus?: CameraFocus;
+  mood?: MoodTint;
+  actors?: ActorPlacement[];
+  props?: StagePropSpec[];
+  overlay?: OverlaySpec | null;
+  splitScreen?: SplitScreenSpec | null;
+}
+
 export interface SceneDirection {
   background: BackgroundSlug;
   camera?: CameraMotion;
+  cameraFocus?: CameraFocus;
   mood?: MoodTint;
   actors: ActorPlacement[];
+  props?: StagePropSpec[];
   overlay?: OverlaySpec;
+  splitScreen?: SplitScreenSpec;
+  /** Optional timed sub-beats for long or multi-event segments */
+  beats?: SceneBeat[];
 }
 
 export interface AudioSegment {

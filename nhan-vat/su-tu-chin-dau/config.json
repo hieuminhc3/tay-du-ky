@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "slug": "su-tu-chin-dau",
+  "name": "Sư Tử Chín Đầu",
+  "role": "Cửu Linh Nguyên Thánh, thú cưỡi của Thái Ất Cứu Khổ Thiên Tôn (Hồi 89–90)",
+  "episodeRef": "Hồi 89–90",
+  "isHumanoid": false,
+  "scaleFactor": 2,
+  "headDiameterPx": 386,
+  "palette": {
+    "outline": "#4D3B2E",
+    "skin": "#e3b468",
+    "background": "#f7f6f1",
+    "backgroundGrid": "#ecebe6",
+    "primary": "#7a3b2e",
+    "secondary": "#c98532",
+    "accent": "#ebd399",
+    "maneDark": "#965424",
+    "hemDark": "#4a221a"
+  },
+  "traits": [
+    "Đầu sư tử cổ vàng nâu với vòng bờm 9 múi cách điệu biểu trưng 9 đầu",
+    "Tai sư tử tròn, mõm vàng kem và mũi nâu trầm",
+    "Áo choàng nâu đỏ cổ xưa thắt đai vàng đồng",
+    "Cầm Quyền trượng đồng cổ"
+  ],
+  "prop": {
+    "name": "Quyền trượng đồng",
+    "angleDeg": 12,
+    "thicknessD": 0.09,
+    "touchesGround": true
+  },
+  "proportions": {
+    "headDiameterD": 1,
+    "bodyHeightD": 1.17,
+    "bodyTopWidthD": 0.7,
+    "bodyBottomWidthD": 0.92,
+    "bodyTopRadiusD": 0.09,
+    "bodyBottomRadiusD": 0.12,
+    "headOverlapTopD": 0.06,
+    "headOffsetXD": 0.15,
+    "faceOffsetXD": 0.125,
+    "hemHeightD": 0.22,
+    "beltThicknessD": 0.14,
+    "beltPositionRatio": 0.5,
+    "outlineBodyD": 0.031,
+    "outlineEyeBrowD": 0.035,
+    "maskSmoothGaussianD": 0.011,
+    "handDiameterD": 0.28,
+    "handOffsetFromHeadXD": 0.5,
+    "multiCharacterSpacingD": 2.7
+  },
+  "expressions": [
+    "binh-thuong",
+    "vui",
+    "gian",
+    "buon",
+    "ngac-nhien",
+    "nham"
+  ],
+  "animation": {
+    "sourceFps": 24,
+    "targetFps": 30,
+    "breathingCycleFrames24": 48,
+    "breathingScaleYMax": 1.03,
+    "blinkIntervalFrames24": [
+      60,
+      96
+    ],
+    "expressionMinHoldFrames24": 8,
+    "headLagFrames24": 2,
+    "secondaryLagFrames24": [
+      3,
+      4
+    ],
+    "squashNormal": [
+      0.92,
+      1.08
+    ],
+    "squashStrong": [
+      0.78,
+      1.25
+    ],
+    "shadowSizeD": [
+      0.8,
+      0.15
+    ]
+  }
+}

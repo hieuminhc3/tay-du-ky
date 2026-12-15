@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "slug": "tho-ngoc",
+  "name": "Thỏ Ngọc",
+  "role": "Thỏ của Hằng Nga giả làm công chúa nước Thiên Trúc (Hồi 93–95)",
+  "episodeRef": "Hồi 93–95",
+  "isHumanoid": false,
+  "scaleFactor": 2,
+  "headDiameterPx": 386,
+  "palette": {
+    "outline": "#4D3B2E",
+    "skin": "#fcfaf5",
+    "background": "#f7f6f1",
+    "backgroundGrid": "#ecebe6",
+    "primary": "#f099aa",
+    "secondary": "#f5d061",
+    "accent": "#fff0f3",
+    "wood": "#b87a4b",
+    "hemDark": "#c76b7f"
+  },
+  "traits": [
+    "Đầu thỏ trắng tinh với đôi tai thỏ dài lót hồng phấn",
+    "Vương miện công chúa vàng nhỏ cài giữa hai tai",
+    "Váy công chúa hồng đào viền trắng thắt nơ vàng",
+    "Cầm Chày giã thuốc ngắn"
+  ],
+  "prop": {
+    "name": "Chày giã thuốc",
+    "angleDeg": 14,
+    "thicknessD": 0.08,
+    "touchesGround": false
+  },
+  "proportions": {
+    "headDiameterD": 1,
+    "bodyHeightD": 1.17,
+    "bodyTopWidthD": 0.63,
+    "bodyBottomWidthD": 0.84,
+    "bodyTopRadiusD": 0.09,
+    "bodyBottomRadiusD": 0.12,
+    "headOverlapTopD": 0.06,
+    "headOffsetXD": 0.15,
+    "faceOffsetXD": 0.125,
+    "hemHeightD": 0.22,
+    "beltThicknessD": 0.14,
+    "beltPositionRatio": 0.5,
+    "outlineBodyD": 0.031,
+    "outlineEyeBrowD": 0.035,
+    "maskSmoothGaussianD": 0.011,
+    "handDiameterD": 0.28,
+    "handOffsetFromHeadXD": 0.5,
+    "multiCharacterSpacingD": 2.7
+  },
+  "expressions": [
+    "binh-thuong",
+    "vui",
+    "gian",
+    "buon",
+    "ngac-nhien",
+    "nham"
+  ],
+  "animation": {
+    "sourceFps": 24,
+    "targetFps": 30,
+    "breathingCycleFrames24": 48,
+    "breathingScaleYMax": 1.03,
+    "blinkIntervalFrames24": [
+      60,
+      96
+    ],
+    "expressionMinHoldFrames24": 8,
+    "headLagFrames24": 2,
+    "secondaryLagFrames24": [
+      3,
+      4
+    ],
+    "squashNormal": [
+      0.92,
+      1.08
+    ],
+    "squashStrong": [
+      0.78,
+      1.25
+    ],
+    "shadowSizeD": [
+      0.8,
+      0.15
+    ]
+  }
+}

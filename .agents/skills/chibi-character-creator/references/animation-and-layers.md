@@ -42,10 +42,31 @@ Quy chuẩn gốc thiết kế ở **24 fps**. Khi dựng trong **HyperFrames** 
 | Đầu co giãn theo thân | Mức co giãn của đầu = `1/2` mức của thân | Tương đương |
 | Độ trễ đầu so với thân | Trễ `2 frame` | `~0,083s` (`~2–3 frame` ở 30 fps) |
 | Độ trễ tóc, đuôi, gấu áo | Trễ `3–4 frame` | `~0,125–0,167s` (`~4–5 frame` ở 30 fps) |
-| Đứng thở (idle) | Chu kỳ `48 frame`, `scaleY: 1 → 1,03` | Chu kỳ `2,0s` (`60 frame` ở 30 fps) |
+| Đứng thở (idle) | Chu kỳ `48–54 frame`, `scaleY: 1 → 1,022` | Chu kỳ `2,2s` (`66 frame` ở 30 fps) |
 | Chớp mắt | Mỗi `60–96 frame` | Mỗi `2,5s – 4,0s` |
 | Đổi biểu cảm | **Cắt thẳng**, không nội suy, giữ tối thiểu `8 frame` | Giữ tối thiểu `0,33s` (`10 frame` ở 30 fps) |
 | Bóng đổ | Elip `0,8×0,15D`, thu nhỏ khi nhân vật nhảy/lên cao | Tương đương |
+
+---
+
+## 3.5. Quy tắc diễn xuất tiết chế (tránh trạng thái bị "lố")
+
+Phong cách chibi thân viên đạn tối giản rất dễ bị "tăng động / đồ chơi lên dây cót" nếu dùng sóng `Math.sin` biên độ lớn lặp vô hạn suốt cảnh 10–20 giây. Bắt buộc tuân thủ:
+
+1. **Nguyên tắc Nhấn – Nghỉ (Burst & Rest):**
+   - `attack`: Không vung vũ khí lặp liên tục mỗi 0,6s. Dùng **1 nhịp đánh dứt khoát** (`wind-up → strike → follow-through` trong ~1s), rồi giữ thế thủ (`guard`) ít nhất `2,5–3s` trước khi lặp lại. Ưu tiên dùng trạng thái `guard` (thủ tĩnh, thở sâu) cho các cảnh đối đầu kéo dài.
+   - `bounce`: Nhảy 1–2 nhịp nhẹ (`≤ 16px`, co giãn `0,975–1,045`) để nhấn mở đầu, sau đó về đứng đung đưa êm (`±1,2°`), chỉ nhảy nhẹ lại sau mỗi `4–5s`.
+   - `bow`: Cúi xuống (`~0,7s`) → giữ (`~1,3s`) → ngẩng lên về `idle`; **không** cúi rạp cứng suốt cả cảnh 10–15s.
+   - `defeat` / `faint`: Luôn có pha chuyển tiếp `spring` từ thẳng đứng → nghiêng/khuỵu (`-6,5°` cho `defeat`, `-13,5°` cho `faint`), tránh đứng nghiêng cứng ngay từ frame 0.
+   - `cry`: Nấc chậm (`~1,5s/nhịp`, xoay `±1,1°`) kết hợp hiệu ứng **giọt nước mắt rơi** ở lớp `hieu-ung`, tuyệt đối không rung 4–5 nhịp/giây.
+   - `talk`: Trong video giọng narrator ngôi thứ ba, nhân vật chỉ gật đầu nhẹ (`±1,5°`) và nhép miệng theo cụm (`~1,5s` nói – `~1s` nghỉ), không nhún thân liên tục.
+   - `float` (Phật Tổ, Quan Âm, Lão Quân): Trôi chậm, uy nghiêm (`~3,7s/chu kỳ`, biên độ `±8px`, xoay `≤ 0,6°`). **Tắt độ trễ (`hairExtraRotate = 0`) cho lớp hào quang `phia-sau`** để hào quang không bị lắc lệch đầu.
+   - **Giới hạn độ trễ lớp phụ (`phia-sau`, `toc-sung`):** Luôn kẹp góc xoay trễ trong `[-3,5°, 3,5°]` để đuôi/dải lụa không văng rời khỏi thân.
+2. **Tắt/bật lớp theo mốc cốt truyện:**
+   - `hideHeadband`: Tắt lớp `toc-sung` cho `ton-ngo-khong` ở các cảnh trước Hồi 14 (khi chưa đội vòng Kim Cô).
+   - `hideProp`: Tắt đồng thời `dao-cu` và `ban-tay` khi nhân vật chưa có vũ khí hoặc bị tước vũ khí (ví dụ bị Kim Cương Trác hút gậy).
+3. **Khóa nhân vật vào Camera Rig:**
+   - Camera (`pan`, `zoom`, `close-up`, `shake`) phải bọc **cả nền và nhân vật** (chỉ tách parallax nền nhẹ `~15%`) để loại bỏ hoàn toàn lỗi trượt chân trên mặt đất (*foot sliding*).
 
 ---
 

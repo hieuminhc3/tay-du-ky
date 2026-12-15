@@ -174,8 +174,9 @@ function validateCharacter(slug) {
       if (cfg.headDiameterPx !== expectedD) {
         errors.push(`headDiameterPx=${cfg.headDiameterPx} không khớp 193 * scaleFactor (${expectedD}).`);
       }
-      if (cfg.palette?.outline?.toLowerCase() !== "#060503") {
-        errors.push(`Màu viền palette.outline phải là #060503 (hiện tại: ${cfg.palette?.outline}).`);
+      const allowedOutlines = new Set(["#060503", "#2b1d14", "#433327", "#4d3b2e"]);
+      if (!allowedOutlines.has(cfg.palette?.outline?.toLowerCase())) {
+        errors.push(`Màu viền palette.outline phải là #4D3B2E, #433327, #2B1D14 hoặc #060503 (hiện tại: ${cfg.palette?.outline}).`);
       }
       const reservedKeys = new Set(["outline", "skin", "background", "backgroundGrid"]);
       const mainColors = Object.entries(cfg.palette || {})

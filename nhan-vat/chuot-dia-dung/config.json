@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "slug": "chuot-dia-dung",
+  "name": "Chuột Địa Dũng Phu Nhân",
+  "role": "Kim Tị Bạch Mao Thử, con gái nuôi của Lý Thiên Vương (Hồi 80–83)",
+  "episodeRef": "Hồi 80–83",
+  "isHumanoid": false,
+  "scaleFactor": 2,
+  "headDiameterPx": 386,
+  "palette": {
+    "outline": "#4D3B2E",
+    "skin": "#f2ede6",
+    "background": "#f7f6f1",
+    "backgroundGrid": "#ecebe6",
+    "primary": "#b8557c",
+    "secondary": "#e8b85a",
+    "earPink": "#f0b4be",
+    "steel": "#cfd8e0",
+    "hemDark": "#75314d"
+  },
+  "traits": [
+    "Đầu chuột trắng ngà với đôi tai chuột tròn lớn lót hồng",
+    "Mũi hồng nhỏ cùng ria chuột mảnh hai bên má",
+    "Trâm hoa vàng trên đầu, áo váy hồng tím yêu mị",
+    "Cầm Đoản kiếm bạc"
+  ],
+  "prop": {
+    "name": "Đoản kiếm bạc",
+    "angleDeg": 14,
+    "thicknessD": 0.07,
+    "touchesGround": false
+  },
+  "proportions": {
+    "headDiameterD": 1,
+    "bodyHeightD": 1.17,
+    "bodyTopWidthD": 0.63,
+    "bodyBottomWidthD": 0.84,
+    "bodyTopRadiusD": 0.09,
+    "bodyBottomRadiusD": 0.12,
+    "headOverlapTopD": 0.06,
+    "headOffsetXD": 0.15,
+    "faceOffsetXD": 0.125,
+    "hemHeightD": 0.22,
+    "beltThicknessD": 0.14,
+    "beltPositionRatio": 0.5,
+    "outlineBodyD": 0.031,
+    "outlineEyeBrowD": 0.035,
+    "maskSmoothGaussianD": 0.011,
+    "handDiameterD": 0.28,
+    "handOffsetFromHeadXD": 0.5,
+    "multiCharacterSpacingD": 2.7
+  },
+  "expressions": [
+    "binh-thuong",
+    "vui",
+    "gian",
+    "buon",
+    "ngac-nhien",
+    "nham"
+  ],
+  "animation": {
+    "sourceFps": 24,
+    "targetFps": 30,
+    "breathingCycleFrames24": 48,
+    "breathingScaleYMax": 1.03,
+    "blinkIntervalFrames24": [
+      60,
+      96
+    ],
+    "expressionMinHoldFrames24": 8,
+    "headLagFrames24": 2,
+    "secondaryLagFrames24": [
+      3,
+      4
+    ],
+    "squashNormal": [
+      0.92,
+      1.08
+    ],
+    "squashStrong": [
+      0.78,
+      1.25
+    ],
+    "shadowSizeD": [
+      0.8,
+      0.15
+    ]
+  }
+}

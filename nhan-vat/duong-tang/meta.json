@@ -1,31 +1,31 @@
 {
   "slug": "duong-tang",
-  "headDiameterPx": 193,
+  "headDiameterPx": 386,
   "canvas": {
-    "width": 473,
-    "height": 531,
-    "groundY": 486
+    "width": 984,
+    "height": 1100,
+    "groundY": 1004
   },
   "pivots": {
     "center": {
-      "x": 183,
-      "y": 486
+      "x": 394,
+      "y": 1004
     },
     "body-bottom-center": {
-      "x": 183,
-      "y": 486
+      "x": 394,
+      "y": 1004
     },
     "neck-joint": {
-      "x": 212,
-      "y": 266
+      "x": 451,
+      "y": 563
     },
     "head-center": {
-      "x": 212,
-      "y": 176
+      "x": 451,
+      "y": 382
     },
     "hand-center": {
-      "x": 309,
-      "y": 373
+      "x": 644,
+      "y": 778
     }
   },
   "layers": [
@@ -35,8 +35,8 @@
       "file": "bong-do.png",
       "pivotRule": "center",
       "pivot": {
-        "x": 183,
-        "y": 486
+        "x": 394,
+        "y": 1004
       }
     },
     {
@@ -45,8 +45,8 @@
       "file": "dao-cu.png",
       "pivotRule": "hand-center",
       "pivot": {
-        "x": 309,
-        "y": 373
+        "x": 644,
+        "y": 778
       }
     },
     {
@@ -55,8 +55,8 @@
       "file": "than.png",
       "pivotRule": "body-bottom-center",
       "pivot": {
-        "x": 183,
-        "y": 486
+        "x": 394,
+        "y": 1004
       }
     },
     {
@@ -65,8 +65,8 @@
       "file": "dau.png",
       "pivotRule": "neck-joint",
       "pivot": {
-        "x": 212,
-        "y": 266
+        "x": 451,
+        "y": 563
       }
     },
     {
@@ -75,8 +75,8 @@
       "file": "toc-sung.png",
       "pivotRule": "neck-joint",
       "pivot": {
-        "x": 212,
-        "y": 266
+        "x": 451,
+        "y": 563
       }
     },
     {
@@ -93,8 +93,8 @@
         "mat-nham.png"
       ],
       "pivot": {
-        "x": 212,
-        "y": 266
+        "x": 451,
+        "y": 563
       }
     },
     {
@@ -111,16 +111,16 @@
         "may-nham.png"
       ],
       "pivot": {
-        "x": 212,
-        "y": 266
+        "x": 451,
+        "y": 563
       }
     },
     {
       "zIndex": 8,
       "id": "mieng",
       "file": "mieng-noi.png",
-      "defaultVisible": false,
       "pivotRule": "neck-joint",
+      "defaultVisible": false,
       "variants": [
         "mieng-cuoi.png",
         "mieng-gian.png",
@@ -129,8 +129,8 @@
         "mieng-noi.png"
       ],
       "pivot": {
-        "x": 212,
-        "y": 266
+        "x": 451,
+        "y": 563
       }
     },
     {
@@ -139,8 +139,8 @@
       "file": "ban-tay.png",
       "pivotRule": "hand-center",
       "pivot": {
-        "x": 309,
-        "y": 373
+        "x": 644,
+        "y": 778
       }
     }
   ]

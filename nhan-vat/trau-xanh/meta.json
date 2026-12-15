@@ -1,31 +1,31 @@
 {
   "slug": "trau-xanh",
-  "headDiameterPx": 193,
+  "headDiameterPx": 386,
   "canvas": {
-    "width": 492,
-    "height": 550,
-    "groundY": 502
+    "width": 984,
+    "height": 1100,
+    "groundY": 1004
   },
   "pivots": {
     "center": {
-      "x": 197,
-      "y": 502
+      "x": 394,
+      "y": 1004
     },
     "body-bottom-center": {
-      "x": 197,
-      "y": 502
+      "x": 394,
+      "y": 1004
     },
     "neck-joint": {
-      "x": 226,
-      "y": 282
+      "x": 451,
+      "y": 563
     },
     "head-center": {
-      "x": 226,
-      "y": 191
+      "x": 451,
+      "y": 382
     },
     "hand-center": {
-      "x": 322,
-      "y": 389
+      "x": 644,
+      "y": 778
     }
   },
   "layers": [
@@ -35,8 +35,8 @@
       "file": "bong-do.png",
       "pivotRule": "center",
       "pivot": {
-        "x": 197,
-        "y": 502
+        "x": 394,
+        "y": 1004
       }
     },
     {
@@ -45,8 +45,8 @@
       "file": "dao-cu.png",
       "pivotRule": "hand-center",
       "pivot": {
-        "x": 322,
-        "y": 389
+        "x": 644,
+        "y": 778
       }
     },
     {
@@ -55,8 +55,8 @@
       "file": "than.png",
       "pivotRule": "body-bottom-center",
       "pivot": {
-        "x": 197,
-        "y": 502
+        "x": 394,
+        "y": 1004
       }
     },
     {
@@ -65,8 +65,8 @@
       "file": "dau.png",
       "pivotRule": "neck-joint",
       "pivot": {
-        "x": 226,
-        "y": 282
+        "x": 451,
+        "y": 563
       }
     },
     {
@@ -75,8 +75,8 @@
       "file": "toc-sung.png",
       "pivotRule": "neck-joint",
       "pivot": {
-        "x": 226,
-        "y": 282
+        "x": 451,
+        "y": 563
       }
     },
     {
@@ -93,8 +93,8 @@
         "mat-nham.png"
       ],
       "pivot": {
-        "x": 226,
-        "y": 282
+        "x": 451,
+        "y": 563
       }
     },
     {
@@ -111,8 +111,8 @@
         "may-nham.png"
       ],
       "pivot": {
-        "x": 226,
-        "y": 282
+        "x": 451,
+        "y": 563
       }
     },
     {
@@ -129,8 +129,8 @@
         "mieng-noi.png"
       ],
       "pivot": {
-        "x": 226,
-        "y": 282
+        "x": 451,
+        "y": 563
       }
     },
     {
@@ -139,8 +139,8 @@
       "file": "ban-tay.png",
       "pivotRule": "hand-center",
       "pivot": {
-        "x": 322,
-        "y": 389
+        "x": 644,
+        "y": 778
       }
     }
   ]

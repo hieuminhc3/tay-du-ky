@@ -1,7 +1,7 @@
 ---
 name: chibi-character-creator
 description: >-
-  Thiết kế, vẽ bằng code, chuẩn hóa sheet và tách lớp nhân vật chibi 2D cho dự án video Tây Du Ký (kênh Văn Vẻ) trong Antigravity. Dùng khi cần tạo nhân vật mới, chuẩn hóa tạo hình/biểu cảm/đạo cụ, xuất sprite sheet hoặc tách lớp PNG + meta.json để animate bằng HyperFrames hoặc code.
+  Thiết kế, vẽ bằng code, chuẩn hóa sheet và tách lớp nhân vật chibi 2D cho dự án video Tây Du Ký (kênh Coder Kể Chuyện) trong Antigravity. Dùng khi cần tạo nhân vật mới, chuẩn hóa tạo hình/biểu cảm/đạo cụ, xuất sprite sheet hoặc tách lớp PNG + meta.json để animate bằng HyperFrames hoặc code.
 ---
 
 # Chibi Character Creator (Dự án Tây Du Ký)
@@ -76,6 +76,7 @@ nhan-vat/<slug-nhan-vat>/
 
 ### Bước 4: Tích hợp dựng video (HyperFrames / Remotion)
 - Đọc toàn bộ thông số từ `config.json` và `meta.json`, không hardcode tọa độ rời rạc trong code scene.
+- Tuân thủ quy tắc diễn xuất tiết chế (Burst & Rest, khóa Camera Rig chống trượt chân, tắt/bật lớp theo mốc cốt truyện) trong [animation-and-layers.md](./references/animation-and-layers.md) và quy chuẩn nhịp dựng (sub-beats, đa dạng cỡ cảnh, split-screen, Ambient/Action VFX) trong [scene-directing.md](./references/scene-directing.md).
 - Với hệ sinh thái Antigravity hiện tại, ưu tiên dựng chuyển động trên **HyperFrames** (sử dụng skill `hyperframes` / `hyperframes-cli`); chỉ dùng Remotion nếu người dùng chỉ định.
 - **Chỉ render file video đầu ra khi người dùng yêu cầu.**
 

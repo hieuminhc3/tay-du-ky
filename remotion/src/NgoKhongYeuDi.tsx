@@ -27,7 +27,53 @@ export const NgoKhongYeuDi: React.FC<NgoKhongYeuDiProps> = ({
       {sliced.map((segment, i) => {
         const direction = getSceneDirection(segment.index);
         const prevDir = i > 0 ? getSceneDirection(sliced[i - 1].index) : null;
-        const shouldFadeIn = !prevDir || prevDir.background !== direction.background;
+        const nextDir = i + 1 < sliced.length ? getSceneDirection(sliced[i + 1].index) : null;
+
+        const firstBg = direction.beats?.[0]?.background ?? direction.background;
+        const lastBg =
+          direction.beats && direction.beats.length > 0
+            ? direction.beats[direction.beats.length - 1].background ?? direction.background
+            : direction.background;
+        const prevLastBg = prevDir
+          ? prevDir.beats && prevDir.beats.length > 0
+            ? prevDir.beats[prevDir.beats.length - 1].background ?? prevDir.background
+            : prevDir.background
+          : null;
+        const nextFirstBg = nextDir
+          ? nextDir.beats?.[0]?.background ?? nextDir.background
+          : null;
+
+        const firstOverlay = Boolean(direction.beats?.[0]?.overlay ?? direction.overlay);
+        const lastOverlay = Boolean(
+          direction.beats && direction.beats.length > 0
+            ? direction.beats[direction.beats.length - 1].overlay !== undefined
+              ? direction.beats[direction.beats.length - 1].overlay
+              : direction.overlay
+            : direction.overlay
+        );
+        const prevLastOverlay = prevDir
+          ? Boolean(
+              prevDir.beats && prevDir.beats.length > 0
+                ? prevDir.beats[prevDir.beats.length - 1].overlay !== undefined
+                  ? prevDir.beats[prevDir.beats.length - 1].overlay
+                  : prevDir.overlay
+                : prevDir.overlay
+            )
+          : false;
+        const nextFirstOverlay = nextDir
+          ? Boolean(nextDir.beats?.[0]?.overlay ?? nextDir.overlay)
+          : false;
+
+        const shouldFadeIn =
+          !prevDir ||
+          prevLastBg !== firstBg ||
+          prevLastOverlay !== firstOverlay ||
+          Boolean(prevDir.splitScreen) !== Boolean(direction.splitScreen);
+        const shouldFadeOut =
+          Boolean(nextDir) &&
+          (nextFirstBg !== lastBg ||
+            nextFirstOverlay !== lastOverlay ||
+            Boolean(nextDir?.splitScreen) !== Boolean(direction.splitScreen));
 
         return (
           <Sequence
@@ -40,6 +86,7 @@ export const NgoKhongYeuDi: React.FC<NgoKhongYeuDiProps> = ({
               segment={segment}
               direction={direction}
               fadeIn={shouldFadeIn}
+              fadeOut={shouldFadeOut}
             />
           </Sequence>
         );

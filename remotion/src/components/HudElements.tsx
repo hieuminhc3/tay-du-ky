@@ -123,20 +123,20 @@ export const CitationBadge: React.FC<{ citation: string }> = ({ citation }) => {
     <div
       style={{
         position: 'absolute',
-        top: 30,
-        right: 38,
+        bottom: 26,
+        right: 32,
         zIndex: 55,
         opacity: enter,
-        transform: `translateY(${interpolate(enter, [0, 1], [-18, 0])}px)`,
+        transform: `translateY(${interpolate(enter, [0, 1], [14, 0])}px)`,
         background: 'linear-gradient(135deg, rgba(35, 23, 15, 0.9), rgba(62, 39, 22, 0.9))',
         border: '1.5px solid #F2C66D',
         borderRadius: 12,
-        padding: '8px 20px',
+        padding: '7px 18px',
         fontFamily: FONT_STACK,
-        fontSize: 22,
+        fontSize: 20,
         fontWeight: 700,
         color: '#F6D386',
-        letterSpacing: 0.5,
+        letterSpacing: 0.4,
         boxShadow: '0 6px 18px rgba(0,0,0,0.4)',
       }}
     >
@@ -209,7 +209,7 @@ export const ChannelWatermark: React.FC = () => {
         pointerEvents: 'none',
       }}
     >
-      VĂN VẺ
+      CODER KỂ CHUYỆN
     </div>
   );
 };

@@ -3,8 +3,8 @@
   "width": 1920,
   "height": 1080,
   "totalSegments": 88,
-  "totalFrames": 23714,
-  "totalDurationSec": 790.47,
+  "totalFrames": 23751,
+  "totalDurationSec": 791.7,
   "segments": [
     {
       "index": 1,
@@ -59,16 +59,16 @@
       "sectionIndex": 1,
       "sectionTitle": "Cold open",
       "isSectionStart": false,
-      "text": "Xin chào các bác, lại là tôi, Văn Vẻ đây.",
-      "rawText": "Xin chào các bác, lại là tôi, Văn Vẻ đây.",
+      "text": "Xin chào các bác, lại là tôi, Coder Kể Chuyện đây.",
+      "rawText": "Xin chào các bác, lại là tôi, Coder Kể Chuyện đây.",
       "citation": null,
       "pauseAfterFrames": 10,
       "audioFile": "giong-doc/4.mp3",
-      "durationSec": 2.534,
-      "audioFrames": 77,
+      "durationSec": 3.082,
+      "audioFrames": 93,
       "gapFrames": 24,
       "from": 665,
-      "durationInFrames": 101
+      "durationInFrames": 117
     },
     {
       "index": 5,
@@ -83,7 +83,7 @@
       "durationSec": 11.677,
       "audioFrames": 351,
       "gapFrames": 10,
-      "from": 766,
+      "from": 782,
       "durationInFrames": 361
     },
     {
@@ -99,7 +99,7 @@
       "durationSec": 2.273,
       "audioFrames": 69,
       "gapFrames": 10,
-      "from": 1127,
+      "from": 1143,
       "durationInFrames": 79
     },
     {
@@ -115,7 +115,7 @@
       "durationSec": 2.586,
       "audioFrames": 78,
       "gapFrames": 10,
-      "from": 1206,
+      "from": 1222,
       "durationInFrames": 88
     },
     {
@@ -131,7 +131,7 @@
       "durationSec": 13.061,
       "audioFrames": 392,
       "gapFrames": 10,
-      "from": 1294,
+      "from": 1310,
       "durationInFrames": 402
     },
     {
@@ -147,7 +147,7 @@
       "durationSec": 4.389,
       "audioFrames": 132,
       "gapFrames": 24,
-      "from": 1696,
+      "from": 1712,
       "durationInFrames": 156
     },
     {
@@ -163,7 +163,7 @@
       "durationSec": 4.885,
       "audioFrames": 147,
       "gapFrames": 10,
-      "from": 1852,
+      "from": 1868,
       "durationInFrames": 157
     },
     {
@@ -179,7 +179,7 @@
       "durationSec": 15.856,
       "audioFrames": 476,
       "gapFrames": 10,
-      "from": 2009,
+      "from": 2025,
       "durationInFrames": 486
     },
     {
@@ -195,7 +195,7 @@
       "durationSec": 4.911,
       "audioFrames": 148,
       "gapFrames": 10,
-      "from": 2495,
+      "from": 2511,
       "durationInFrames": 158
     },
     {
@@ -211,7 +211,7 @@
       "durationSec": 17.162,
       "audioFrames": 515,
       "gapFrames": 10,
-      "from": 2653,
+      "from": 2669,
       "durationInFrames": 525
     },
     {
@@ -227,7 +227,7 @@
       "durationSec": 9.169,
       "audioFrames": 276,
       "gapFrames": 10,
-      "from": 3178,
+      "from": 3194,
       "durationInFrames": 286
     },
     {
@@ -243,7 +243,7 @@
       "durationSec": 9.796,
       "audioFrames": 294,
       "gapFrames": 10,
-      "from": 3464,
+      "from": 3480,
       "durationInFrames": 304
     },
     {
@@ -259,7 +259,7 @@
       "durationSec": 6.635,
       "audioFrames": 200,
       "gapFrames": 10,
-      "from": 3768,
+      "from": 3784,
       "durationInFrames": 210
     },
     {
@@ -275,7 +275,7 @@
       "durationSec": 5.851,
       "audioFrames": 176,
       "gapFrames": 10,
-      "from": 3978,
+      "from": 3994,
       "durationInFrames": 186
     },
     {
@@ -291,7 +291,7 @@
       "durationSec": 10.136,
       "audioFrames": 305,
       "gapFrames": 10,
-      "from": 4164,
+      "from": 4180,
       "durationInFrames": 315
     },
     {
@@ -307,7 +307,7 @@
       "durationSec": 9.3,
       "audioFrames": 279,
       "gapFrames": 10,
-      "from": 4479,
+      "from": 4495,
       "durationInFrames": 289
     },
     {
@@ -323,7 +323,7 @@
       "durationSec": 3.944,
       "audioFrames": 119,
       "gapFrames": 10,
-      "from": 4768,
+      "from": 4784,
       "durationInFrames": 129
     },
     {
@@ -339,7 +339,7 @@
       "durationSec": 13.557,
       "audioFrames": 407,
       "gapFrames": 10,
-      "from": 4897,
+      "from": 4913,
       "durationInFrames": 417
     },
     {
@@ -355,7 +355,7 @@
       "durationSec": 2.403,
       "audioFrames": 73,
       "gapFrames": 10,
-      "from": 5314,
+      "from": 5330,
       "durationInFrames": 83
     },
     {
@@ -371,7 +371,7 @@
       "durationSec": 8.725,
       "audioFrames": 262,
       "gapFrames": 10,
-      "from": 5397,
+      "from": 5413,
       "durationInFrames": 272
     },
     {
@@ -387,7 +387,7 @@
       "durationSec": 6.113,
       "audioFrames": 184,
       "gapFrames": 10,
-      "from": 5669,
+      "from": 5685,
       "durationInFrames": 194
     },
     {
@@ -403,7 +403,7 @@
       "durationSec": 5.224,
       "audioFrames": 157,
       "gapFrames": 24,
-      "from": 5863,
+      "from": 5879,
       "durationInFrames": 181
     },
     {
@@ -419,7 +419,7 @@
       "durationSec": 1.593,
       "audioFrames": 48,
       "gapFrames": 10,
-      "from": 6044,
+      "from": 6060,
       "durationInFrames": 58
     },
     {
@@ -435,7 +435,7 @@
       "durationSec": 3.997,
       "audioFrames": 120,
       "gapFrames": 10,
-      "from": 6102,
+      "from": 6118,
       "durationInFrames": 130
     },
     {
@@ -451,7 +451,7 @@
       "durationSec": 14.42,
       "audioFrames": 433,
       "gapFrames": 10,
-      "from": 6232,
+      "from": 6248,
       "durationInFrames": 443
     },
     {
@@ -467,7 +467,7 @@
       "durationSec": 13.192,
       "audioFrames": 396,
       "gapFrames": 10,
-      "from": 6675,
+      "from": 6691,
       "durationInFrames": 406
     },
     {
@@ -483,7 +483,7 @@
       "durationSec": 3.944,
       "audioFrames": 119,
       "gapFrames": 10,
-      "from": 7081,
+      "from": 7097,
       "durationInFrames": 129
     },
     {
@@ -499,7 +499,7 @@
       "durationSec": 15.621,
       "audioFrames": 469,
       "gapFrames": 10,
-      "from": 7210,
+      "from": 7226,
       "durationInFrames": 479
     },
     {
@@ -515,7 +515,7 @@
       "durationSec": 4.18,
       "audioFrames": 126,
       "gapFrames": 10,
-      "from": 7689,
+      "from": 7705,
       "durationInFrames": 136
     },
     {
@@ -531,7 +531,7 @@
       "durationSec": 9.169,
       "audioFrames": 276,
       "gapFrames": 10,
-      "from": 7825,
+      "from": 7841,
       "durationInFrames": 286
     },
     {
@@ -547,7 +547,7 @@
       "durationSec": 3.448,
       "audioFrames": 104,
       "gapFrames": 10,
-      "from": 8111,
+      "from": 8127,
       "durationInFrames": 114
     },
     {
@@ -563,7 +563,7 @@
       "durationSec": 15.987,
       "audioFrames": 480,
       "gapFrames": 10,
-      "from": 8225,
+      "from": 8241,
       "durationInFrames": 490
     },
     {
@@ -579,7 +579,7 @@
       "durationSec": 4.754,
       "audioFrames": 143,
       "gapFrames": 10,
-      "from": 8715,
+      "from": 8731,
       "durationInFrames": 153
     },
     {
@@ -595,7 +595,7 @@
       "durationSec": 4.206,
       "audioFrames": 127,
       "gapFrames": 10,
-      "from": 8868,
+      "from": 8884,
       "durationInFrames": 137
     },
     {
@@ -611,7 +611,7 @@
       "durationSec": 6.557,
       "audioFrames": 197,
       "gapFrames": 10,
-      "from": 9005,
+      "from": 9021,
       "durationInFrames": 207
     },
     {
@@ -627,7 +627,7 @@
       "durationSec": 8.594,
       "audioFrames": 258,
       "gapFrames": 10,
-      "from": 9212,
+      "from": 9228,
       "durationInFrames": 268
     },
     {
@@ -643,7 +643,7 @@
       "durationSec": 6.348,
       "audioFrames": 191,
       "gapFrames": 24,
-      "from": 9480,
+      "from": 9496,
       "durationInFrames": 215
     },
     {
@@ -659,7 +659,7 @@
       "durationSec": 5.224,
       "audioFrames": 157,
       "gapFrames": 10,
-      "from": 9695,
+      "from": 9711,
       "durationInFrames": 167
     },
     {
@@ -675,7 +675,7 @@
       "durationSec": 14.393,
       "audioFrames": 432,
       "gapFrames": 10,
-      "from": 9862,
+      "from": 9878,
       "durationInFrames": 442
     },
     {
@@ -691,7 +691,7 @@
       "durationSec": 4.206,
       "audioFrames": 127,
       "gapFrames": 10,
-      "from": 10304,
+      "from": 10320,
       "durationInFrames": 137
     },
     {
@@ -707,7 +707,7 @@
       "durationSec": 5.146,
       "audioFrames": 155,
       "gapFrames": 10,
-      "from": 10441,
+      "from": 10457,
       "durationInFrames": 165
     },
     {
@@ -723,7 +723,7 @@
       "durationSec": 12.565,
       "audioFrames": 377,
       "gapFrames": 10,
-      "from": 10606,
+      "from": 10622,
       "durationInFrames": 387
     },
     {
@@ -739,7 +739,7 @@
       "durationSec": 17.711,
       "audioFrames": 532,
       "gapFrames": 10,
-      "from": 10993,
+      "from": 11009,
       "durationInFrames": 542
     },
     {
@@ -755,7 +755,7 @@
       "durationSec": 4.78,
       "audioFrames": 144,
       "gapFrames": 10,
-      "from": 11535,
+      "from": 11551,
       "durationInFrames": 154
     },
     {
@@ -771,7 +771,7 @@
       "durationSec": 4.702,
       "audioFrames": 142,
       "gapFrames": 10,
-      "from": 11689,
+      "from": 11705,
       "durationInFrames": 152
     },
     {
@@ -787,7 +787,7 @@
       "durationSec": 3.161,
       "audioFrames": 95,
       "gapFrames": 10,
-      "from": 11841,
+      "from": 11857,
       "durationInFrames": 105
     },
     {
@@ -803,7 +803,7 @@
       "durationSec": 7.21,
       "audioFrames": 217,
       "gapFrames": 10,
-      "from": 11946,
+      "from": 11962,
       "durationInFrames": 227
     },
     {
@@ -819,7 +819,7 @@
       "durationSec": 20.663,
       "audioFrames": 620,
       "gapFrames": 10,
-      "from": 12173,
+      "from": 12189,
       "durationInFrames": 630
     },
     {
@@ -835,7 +835,7 @@
       "durationSec": 4.127,
       "audioFrames": 124,
       "gapFrames": 10,
-      "from": 12803,
+      "from": 12819,
       "durationInFrames": 134
     },
     {
@@ -851,7 +851,7 @@
       "durationSec": 9.117,
       "audioFrames": 274,
       "gapFrames": 10,
-      "from": 12937,
+      "from": 12953,
       "durationInFrames": 284
     },
     {
@@ -867,7 +867,7 @@
       "durationSec": 2.168,
       "audioFrames": 66,
       "gapFrames": 10,
-      "from": 13221,
+      "from": 13237,
       "durationInFrames": 76
     },
     {
@@ -883,7 +883,7 @@
       "durationSec": 4.963,
       "audioFrames": 149,
       "gapFrames": 10,
-      "from": 13297,
+      "from": 13313,
       "durationInFrames": 159
     },
     {
@@ -899,7 +899,7 @@
       "durationSec": 8.072,
       "audioFrames": 243,
       "gapFrames": 10,
-      "from": 13456,
+      "from": 13472,
       "durationInFrames": 253
     },
     {
@@ -915,7 +915,7 @@
       "durationSec": 13.192,
       "audioFrames": 396,
       "gapFrames": 10,
-      "from": 13709,
+      "from": 13725,
       "durationInFrames": 406
     },
     {
@@ -931,7 +931,7 @@
       "durationSec": 16.64,
       "audioFrames": 500,
       "gapFrames": 10,
-      "from": 14115,
+      "from": 14131,
       "durationInFrames": 510
     },
     {
@@ -947,7 +947,7 @@
       "durationSec": 4.18,
       "audioFrames": 126,
       "gapFrames": 10,
-      "from": 14625,
+      "from": 14641,
       "durationInFrames": 136
     },
     {
@@ -963,7 +963,7 @@
       "durationSec": 5.224,
       "audioFrames": 157,
       "gapFrames": 10,
-      "from": 14761,
+      "from": 14777,
       "durationInFrames": 167
     },
     {
@@ -979,7 +979,7 @@
       "durationSec": 21.029,
       "audioFrames": 631,
       "gapFrames": 10,
-      "from": 14928,
+      "from": 14944,
       "durationInFrames": 641
     },
     {
@@ -995,7 +995,7 @@
       "durationSec": 1.593,
       "audioFrames": 48,
       "gapFrames": 24,
-      "from": 15569,
+      "from": 15585,
       "durationInFrames": 72
     },
     {
@@ -1011,7 +1011,7 @@
       "durationSec": 20.793,
       "audioFrames": 624,
       "gapFrames": 10,
-      "from": 15641,
+      "from": 15657,
       "durationInFrames": 634
     },
     {
@@ -1027,7 +1027,7 @@
       "durationSec": 6.74,
       "audioFrames": 203,
       "gapFrames": 10,
-      "from": 16275,
+      "from": 16291,
       "durationInFrames": 213
     },
     {
@@ -1043,7 +1043,7 @@
       "durationSec": 8.594,
       "audioFrames": 258,
       "gapFrames": 10,
-      "from": 16488,
+      "from": 16504,
       "durationInFrames": 268
     },
     {
@@ -1059,7 +1059,7 @@
       "durationSec": 5.799,
       "audioFrames": 174,
       "gapFrames": 24,
-      "from": 16756,
+      "from": 16772,
       "durationInFrames": 198
     },
     {
@@ -1075,7 +1075,7 @@
       "durationSec": 4.389,
       "audioFrames": 132,
       "gapFrames": 10,
-      "from": 16954,
+      "from": 16970,
       "durationInFrames": 142
     },
     {
@@ -1091,7 +1091,7 @@
       "durationSec": 4.18,
       "audioFrames": 126,
       "gapFrames": 10,
-      "from": 17096,
+      "from": 17112,
       "durationInFrames": 136
     },
     {
@@ -1107,7 +1107,7 @@
       "durationSec": 18.051,
       "audioFrames": 542,
       "gapFrames": 10,
-      "from": 17232,
+      "from": 17248,
       "durationInFrames": 552
     },
     {
@@ -1123,7 +1123,7 @@
       "durationSec": 22.753,
       "audioFrames": 683,
       "gapFrames": 10,
-      "from": 17784,
+      "from": 17800,
       "durationInFrames": 693
     },
     {
@@ -1139,7 +1139,7 @@
       "durationSec": 6.374,
       "audioFrames": 192,
       "gapFrames": 10,
-      "from": 18477,
+      "from": 18493,
       "durationInFrames": 202
     },
     {
@@ -1155,7 +1155,7 @@
       "durationSec": 24.503,
       "audioFrames": 736,
       "gapFrames": 10,
-      "from": 18679,
+      "from": 18695,
       "durationInFrames": 746
     },
     {
@@ -1171,7 +1171,7 @@
       "durationSec": 2.403,
       "audioFrames": 73,
       "gapFrames": 10,
-      "from": 19425,
+      "from": 19441,
       "durationInFrames": 83
     },
     {
@@ -1187,7 +1187,7 @@
       "durationSec": 13.845,
       "audioFrames": 416,
       "gapFrames": 10,
-      "from": 19508,
+      "from": 19524,
       "durationInFrames": 426
     },
     {
@@ -1203,7 +1203,7 @@
       "durationSec": 6.426,
       "audioFrames": 193,
       "gapFrames": 10,
-      "from": 19934,
+      "from": 19950,
       "durationInFrames": 203
     },
     {
@@ -1219,7 +1219,7 @@
       "durationSec": 8.934,
       "audioFrames": 269,
       "gapFrames": 10,
-      "from": 20137,
+      "from": 20153,
       "durationInFrames": 279
     },
     {
@@ -1235,7 +1235,7 @@
       "durationSec": 7.497,
       "audioFrames": 225,
       "gapFrames": 10,
-      "from": 20416,
+      "from": 20432,
       "durationInFrames": 235
     },
     {
@@ -1251,7 +1251,7 @@
       "durationSec": 11.154,
       "audioFrames": 335,
       "gapFrames": 24,
-      "from": 20651,
+      "from": 20667,
       "durationInFrames": 359
     },
     {
@@ -1267,7 +1267,7 @@
       "durationSec": 2.22,
       "audioFrames": 67,
       "gapFrames": 10,
-      "from": 21010,
+      "from": 21026,
       "durationInFrames": 77
     },
     {
@@ -1283,7 +1283,7 @@
       "durationSec": 14.733,
       "audioFrames": 442,
       "gapFrames": 10,
-      "from": 21087,
+      "from": 21103,
       "durationInFrames": 452
     },
     {
@@ -1299,7 +1299,7 @@
       "durationSec": 17.607,
       "audioFrames": 529,
       "gapFrames": 10,
-      "from": 21539,
+      "from": 21555,
       "durationInFrames": 539
     },
     {
@@ -1315,7 +1315,7 @@
       "durationSec": 13.949,
       "audioFrames": 419,
       "gapFrames": 24,
-      "from": 22078,
+      "from": 22094,
       "durationInFrames": 443
     },
     {
@@ -1331,7 +1331,7 @@
       "durationSec": 2.038,
       "audioFrames": 62,
       "gapFrames": 10,
-      "from": 22521,
+      "from": 22537,
       "durationInFrames": 72
     },
     {
@@ -1347,7 +1347,7 @@
       "durationSec": 10.971,
       "audioFrames": 330,
       "gapFrames": 10,
-      "from": 22593,
+      "from": 22609,
       "durationInFrames": 340
     },
     {
@@ -1363,7 +1363,7 @@
       "durationSec": 1.829,
       "audioFrames": 55,
       "gapFrames": 10,
-      "from": 22933,
+      "from": 22949,
       "durationInFrames": 65
     },
     {
@@ -1379,7 +1379,7 @@
       "durationSec": 15.046,
       "audioFrames": 452,
       "gapFrames": 10,
-      "from": 22998,
+      "from": 23014,
       "durationInFrames": 462
     },
     {
@@ -1387,16 +1387,16 @@
       "sectionIndex": 9,
       "sectionTitle": "Kết",
       "isSectionStart": false,
-      "text": "Nếu các bác thấy hay thì bấm đăng ký kênh Văn Vẻ, bật chuông thông báo để không lỡ video sau.",
-      "rawText": "Nếu các bác thấy hay thì bấm đăng ký kênh Văn Vẻ, bật chuông thông báo để không lỡ video sau.",
+      "text": "Nếu các bác thấy hay thì bấm đăng ký kênh Coder Kể Chuyện, bật chuông thông báo để không lỡ video sau.",
+      "rawText": "Nếu các bác thấy hay thì bấm đăng ký kênh Coder Kể Chuyện, bật chuông thông báo để không lỡ video sau.",
       "citation": null,
       "pauseAfterFrames": 10,
       "audioFile": "giong-doc/87.mp3",
-      "durationSec": 4.702,
-      "audioFrames": 142,
+      "durationSec": 5.407,
+      "audioFrames": 163,
       "gapFrames": 10,
-      "from": 23460,
-      "durationInFrames": 152
+      "from": 23476,
+      "durationInFrames": 173
     },
     {
       "index": 88,
@@ -1411,7 +1411,7 @@
       "durationSec": 1.881,
       "audioFrames": 57,
       "gapFrames": 45,
-      "from": 23612,
+      "from": 23649,
       "durationInFrames": 102
     }
   ]

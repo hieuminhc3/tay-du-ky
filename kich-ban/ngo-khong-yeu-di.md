@@ -1,6 +1,6 @@
 # Tôn Ngộ Không yếu đi thật, hay có lý do khác?
 
-*Kịch bản lời đọc, kênh Văn Vẻ. Kể theo nguyên tác Tây Du Ký 100 hồi của Ngô Thừa Ân.*
+*Kịch bản lời đọc, kênh Coder Kể Chuyện. Kể theo nguyên tác Tây Du Ký 100 hồi của Ngô Thừa Ân.*
 *Khoảng 3.100 chữ, đọc mất chừng 18–20 phút. Phần trong [ngoặc vuông] là ghi chú dựng hình, không đọc.*
 
 ---
@@ -15,7 +15,7 @@ Có lần nó còn ngồi khóc trước mặt Phật Tổ.
 
 [Dừng 1 nhịp]
 
-Xin chào các bác, lại là tôi, Văn Vẻ đây.
+Xin chào các bác, lại là tôi, Coder Kể Chuyện đây.
 
 ## 2. Nguồn và câu hỏi trung tâm (~1 phút)
 
@@ -229,7 +229,7 @@ Các bác để lại ý kiến ở dưới nhé.
 
 Video sau, tôi kể về một trận đánh mà ngay cả Quan Âm, Ngọc Hoàng và Diêm Vương đều không phân biệt được ai là thật, ai là giả. Hai con khỉ giống nhau như đúc, chỉ có Phật Tổ nhìn ra. Và đến giờ vẫn có người hỏi: con khỉ bị đánh chết hôm ấy, thật ra là con nào?
 
-Nếu các bác thấy hay thì bấm đăng ký kênh Văn Vẻ, bật chuông thông báo để không lỡ video sau.
+Nếu các bác thấy hay thì bấm đăng ký kênh Coder Kể Chuyện, bật chuông thông báo để không lỡ video sau.
 
 Xin chào và hẹn gặp lại các bác!
 
