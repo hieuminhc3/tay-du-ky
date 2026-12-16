@@ -157,7 +157,7 @@
     ],
     "displayName": "Bạch Cốt Tinh",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "skin": "#f2f1f5",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
@@ -315,7 +315,7 @@
     ],
     "displayName": "Bồ Đề Tổ Sư",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "skin": "#fde4dc",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
@@ -484,7 +484,7 @@
     ],
     "displayName": "Chuột Địa Dũng Phu Nhân",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "skin": "#f2ede6",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
@@ -643,7 +643,7 @@
     ],
     "displayName": "Cự Linh Thần",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "skin": "#e2a280",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
@@ -812,7 +812,7 @@
     ],
     "displayName": "Chim Đại Bằng",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "skin": "#f7df94",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
@@ -971,7 +971,7 @@
     ],
     "displayName": "Diêm Vương",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
       "skin": "#efc2a8",
@@ -1132,7 +1132,7 @@
     ],
     "displayName": "Đông Hải Long Vương",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
       "skin": "#cfe8dc",
@@ -1293,7 +1293,7 @@
     ],
     "displayName": "Dương Lực Đại Tiên",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "skin": "#f3ece0",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
@@ -1452,7 +1452,7 @@
     ],
     "displayName": "Đường Tăng",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "skin": "#fde4dc",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
@@ -1601,7 +1601,7 @@
     ],
     "displayName": "Gấu Đen",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "skin": "#d2c1ae",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
@@ -1770,7 +1770,7 @@
     ],
     "displayName": "Hằng Nga",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "skin": "#fde6e0",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
@@ -1919,7 +1919,7 @@
     ],
     "displayName": "Hạo Thiên Khuyển",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
       "skin": "#faf5eb",
@@ -2076,7 +2076,7 @@
     ],
     "displayName": "Hổ Lực Đại Tiên",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "skin": "#e89c42",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
@@ -2235,7 +2235,7 @@
     ],
     "displayName": "Hỏa Đức Tinh Quân",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "skin": "#f6c4a8",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
@@ -2394,7 +2394,7 @@
     ],
     "displayName": "Hoàng Mi Đại Vương",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "skin": "#f2cfba",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
@@ -2563,7 +2563,7 @@
     ],
     "displayName": "Hồng Hài Nhi",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "skin": "#fde4dc",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
@@ -2722,7 +2722,7 @@
     ],
     "displayName": "Kim Mao Hống",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "skin": "#f5c95c",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
@@ -2871,7 +2871,7 @@
     ],
     "displayName": "La Hán",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "skin": "#f6d5bf",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
@@ -3030,7 +3030,7 @@
     ],
     "displayName": "Lộc Lực Đại Tiên",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "skin": "#d8ad7c",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
@@ -3189,7 +3189,7 @@
     ],
     "displayName": "Thác Tháp Thiên Vương Lý Tịnh",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
       "skin": "#fde4dc",
@@ -3359,7 +3359,7 @@
     ],
     "displayName": "Na Tra",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "skin": "#fde4dc",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
@@ -3518,7 +3518,7 @@
     ],
     "displayName": "Ngọc Hoàng",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "skin": "#fde4dc",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
@@ -3687,7 +3687,7 @@
     ],
     "displayName": "Nhị Lang Thần",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "skin": "#fde4dc",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
@@ -3836,7 +3836,7 @@
     ],
     "displayName": "Phật Di Lặc",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "skin": "#fde0cf",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
@@ -4005,7 +4005,7 @@
     ],
     "displayName": "Phật Tổ Như Lai",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "skin": "#fde4dc",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
@@ -4174,7 +4174,7 @@
     ],
     "displayName": "Phổ Hiền Bồ Tát",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "skin": "#fde4dc",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
@@ -4343,7 +4343,7 @@
     ],
     "displayName": "Quan Âm Bồ Tát",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "skin": "#fde4dc",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
@@ -4501,7 +4501,7 @@
     ],
     "displayName": "Sa Tăng",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
       "skin": "#efcfb2",
@@ -4673,7 +4673,7 @@
     ],
     "displayName": "Sư Tử Chín Đầu",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "skin": "#e3b468",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
@@ -4832,7 +4832,7 @@
     ],
     "displayName": "Sư Tử Xanh",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "skin": "#7ab5ab",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
@@ -4991,7 +4991,7 @@
     ],
     "displayName": "Tên Cướp",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "skin": "#f1ccb4",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
@@ -5160,7 +5160,7 @@
     ],
     "displayName": "Thái Ất Cứu Khổ Thiên Tôn",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "skin": "#fde4dc",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
@@ -5319,7 +5319,7 @@
     ],
     "displayName": "Thái Thượng Lão Quân",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "skin": "#fde4dc",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
@@ -5478,7 +5478,7 @@
     ],
     "displayName": "Thỏ Ngọc",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "skin": "#fcfaf5",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
@@ -5637,7 +5637,7 @@
     ],
     "displayName": "Thủy Đức Tinh Quân",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "skin": "#fde4dc",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
@@ -5806,7 +5806,7 @@
     ],
     "displayName": "Tôn Ngộ Không",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "skin": "#fde4dc",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
@@ -5965,7 +5965,7 @@
     ],
     "displayName": "Trâu Xanh",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "skin": "#7b9eb0",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
@@ -6124,7 +6124,7 @@
     ],
     "displayName": "Trư Bát Giới",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "skin": "#f7cfc8",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
@@ -6293,7 +6293,7 @@
     ],
     "displayName": "Văn Thù Bồ Tát",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "skin": "#fde4dc",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
@@ -6452,7 +6452,7 @@
     ],
     "displayName": "Voi Trắng",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "skin": "#f2ece1",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",
@@ -6611,7 +6611,7 @@
     ],
     "displayName": "Vương Linh Quan",
     "palette": {
-      "outline": "#4D3B2E",
+      "outline": "#3A2418",
       "skin": "#e57a67",
       "background": "#f7f6f1",
       "backgroundGrid": "#ecebe6",

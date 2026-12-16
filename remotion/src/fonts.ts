@@ -3,6 +3,7 @@ import { cancelRender, continueRender, delayRender, staticFile } from 'remotion'
 /** Phông chữ tự lưu trong public/fonts (đủ bộ dấu tiếng Việt), nạp một lần trước khi render. */
 export const HEADING_FONT = "'Fraunces', 'Be Vietnam Pro', Georgia, serif";
 export const BODY_FONT = "'Be Vietnam Pro', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif";
+export const CALLIGRAPHY_FONT = "'Charm', Georgia, serif";
 
 const FACES: Array<[family: string, weight: string, file: string, unicodeRange: string]> = [
   ["Be Vietnam Pro", '500', 'BeVietnamPro-500-vietnamese.woff2', "U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB"],

@@ -1,3 +1,4 @@
+import {directChapter} from './chapter-direction';
 import type { ActorPlacement, SceneDirection } from '../types';
 import { NANG_CAP } from './storyboard-nang-cap';
 
@@ -28,6 +29,9 @@ const actor = (
   hideProp: opts.hideProp ?? false,
   vfx: opts.vfx ?? 'none',
   zIndex: opts.zIndex ?? 10,
+  cues: opts.cues,
+  gesture: opts.gesture,
+  instanceId: opts.instanceId,
 });
 
 /**
@@ -353,7 +357,7 @@ export const STORYBOARD: Record<number, SceneDirection> = {
         camera: 'ken-burns-in',
         mood: 'warm',
         actors: [
-          actor('bo-de-to-su', 620, { scale: 1.12, expression: 'binh-thuong', action: 'talk', enterFrom: 'left' }),
+          actor('bo-de-to-su', 620, { scale: 1.12, expression: 'binh-thuong', action: 'talk', vfx: 'bagua-halo', enterFrom: 'left' }),
           actor('ton-ngo-khong', 1280, {
             scale: 1.04,
             flipX: true,
@@ -365,6 +369,7 @@ export const STORYBOARD: Record<number, SceneDirection> = {
             delayFrames: 8,
           }),
         ],
+        props: [{ type: 'god-rays', x: 640, color: 'warm' }],
       },
       {
         at: 0.38,
@@ -398,12 +403,13 @@ export const STORYBOARD: Record<number, SceneDirection> = {
         mood: 'neutral',
         actors: [
           actor('bo-de-to-su', 640, { scale: 1.12, expression: 'gian', action: 'talk' }),
-          actor('ton-ngo-khong', 1280, {
-            toX: 1460,
+          actor('ton-ngo-khong', 1240, {
+            toX: 1520,
             scale: 1.02,
-            flipX: true,
+            flipX: false,
             expression: 'buon',
             action: 'walk',
+            vfx: 'sweat',
             hideHeadband: true,
             hideProp: true,
           }),
@@ -448,7 +454,7 @@ export const STORYBOARD: Record<number, SceneDirection> = {
             flipX: true,
             expression: 'ngac-nhien',
             action: 'idle',
-            vfx: 'sweat',
+            vfx: 'moon-water-halo',
             enterFrom: 'right',
           }),
         ],
@@ -494,6 +500,7 @@ export const STORYBOARD: Record<number, SceneDirection> = {
         action: 'guard',
         hideHeadband: true,
         enterFrom: 'left',
+        cues: [{ at: 0.48, expression: 'vui', mouth: 'cuoi', action: 'laugh', vfx: 'sparkle' }],
       }),
       actor('diem-vuong', 1340, {
         scale: 1.1,
@@ -501,8 +508,9 @@ export const STORYBOARD: Record<number, SceneDirection> = {
         expression: 'ngac-nhien',
         mouth: 'ngac-nhien',
         action: 'defeat',
-        vfx: 'sweat',
+        vfx: 'alert',
         enterFrom: 'right',
+        cues: [{ at: 0.45, expression: 'buon', action: 'cower', vfx: 'sweat' }],
       }),
     ],
     props: [{ type: 'so-sinh-tu', x: 960, y: 520, crossedOut: true }],
@@ -531,7 +539,7 @@ export const STORYBOARD: Record<number, SceneDirection> = {
         camera: 'ken-burns-in',
         mood: 'golden',
         actors: [
-          actor('ngoc-hoang', 640, { scale: 1.14, expression: 'binh-thuong', action: 'talk' }),
+          actor('ngoc-hoang', 640, { scale: 1.14, expression: 'binh-thuong', action: 'talk', vfx: 'bagua-halo' }),
           actor('ton-ngo-khong', 1280, {
             scale: 1.05,
             flipX: true,
@@ -565,7 +573,7 @@ export const STORYBOARD: Record<number, SceneDirection> = {
   17: {
     background: 'nui-hoa-qua',
     camera: 'ken-burns-out',
-    cameraFocus: { x: 960, y: 720, shakeAt: 8 },
+    cameraFocus: { x: 960, y: 720, shakeAt: 16 },
     mood: 'dramatic',
     actors: [
       actor('ton-ngo-khong', 960, {
@@ -577,7 +585,12 @@ export const STORYBOARD: Record<number, SceneDirection> = {
         hideHeadband: true,
         vfx: 'anger',
         enterFrom: 'pop',
+        cues: [{ at: 0.55, expression: 'gian', action: 'guard', vfx: 'aura' }],
       }),
+    ],
+    props: [
+      { type: 'speed-lines', intensity: 'intense', color: 'crimson' },
+      { type: 'shockwave', x: 1080, y: 760, atFrame: 20, color: 'crimson' },
     ],
   },
 
@@ -607,9 +620,13 @@ export const STORYBOARD: Record<number, SceneDirection> = {
         mood: 'dramatic',
         actors: [
           actor('ton-ngo-khong', 620, { scale: 1.12, expression: 'vui', mouth: 'cuoi', action: 'attack', actionDelayFrames: 4, hideHeadband: true }),
-          actor('cu-linh-than', 1240, { toX: 1460, scale: 1.1, flipX: true, expression: 'ngac-nhien', action: 'defeat', vfx: 'alert' }),
+          actor('cu-linh-than', 1240, { toX: 1460, scale: 1.1, flipX: true, expression: 'ngac-nhien', action: 'defeat', vfx: 'shock' }),
         ],
-        props: [{ type: 'weapon-clash', x: 940, y: 700, atFrame: 8 }],
+        props: [
+          { type: 'weapon-clash', x: 940, y: 700, atFrame: 8 },
+          { type: 'speed-lines', intensity: 'mild', color: 'warm' },
+          { type: 'shockwave', x: 940, y: 700, atFrame: 20, color: 'gold' },
+        ],
       },
       {
         at: 0.68,
@@ -619,9 +636,13 @@ export const STORYBOARD: Record<number, SceneDirection> = {
         mood: 'dramatic',
         actors: [
           actor('ton-ngo-khong', 640, { scale: 1.12, expression: 'vui', mouth: 'cuoi', action: 'attack', actionDelayFrames: 4, hideHeadband: true }),
-          actor('na-tra', 1240, { toX: 1440, scale: 1.06, flipX: true, expression: 'ngac-nhien', action: 'defeat', vfx: 'alert', enterFrom: 'right' }),
+          actor('na-tra', 1240, { toX: 1440, scale: 1.06, flipX: true, expression: 'ngac-nhien', action: 'defeat', vfx: 'shock', enterFrom: 'right' }),
         ],
-        props: [{ type: 'weapon-clash', x: 960, y: 700, atFrame: 10 }],
+        props: [
+          { type: 'weapon-clash', x: 960, y: 700, atFrame: 10 },
+          { type: 'speed-lines', intensity: 'mild', color: 'crimson' },
+          { type: 'shockwave', x: 960, y: 700, atFrame: 20, color: 'crimson' },
+        ],
       },
     ],
   },
@@ -631,13 +652,19 @@ export const STORYBOARD: Record<number, SceneDirection> = {
     camera: 'pan-left',
     mood: 'warm',
     actors: [
-      actor('ngoc-hoang', 620, { scale: 1.1, expression: 'binh-thuong', action: 'talk' }),
+      actor('ngoc-hoang', 620, {
+        scale: 1.1,
+        expression: 'binh-thuong',
+        action: 'talk',
+        cues: [{ at: 0.6, expression: 'vui', action: 'idle' }],
+      }),
       actor('ton-ngo-khong', 1300, {
         scale: 1.08,
         flipX: true,
         expression: 'vui',
         action: 'bounce',
         hideHeadband: true,
+        cues: [{ at: 0.52, expression: 'vui', action: 'laugh', vfx: 'sparkle' }],
       }),
     ],
   },
@@ -654,6 +681,7 @@ export const STORYBOARD: Record<number, SceneDirection> = {
         mouth: 'cuoi',
         action: 'idle',
         hideHeadband: true,
+        cues: [{ at: 0.42, expression: 'vui', action: 'laugh', vfx: 'sparkle' }],
       }),
     ],
     props: [{ type: 'peach-gourd', x: 1220, y: 600, mode: 'peach' }],
@@ -731,14 +759,46 @@ export const STORYBOARD: Record<number, SceneDirection> = {
     cameraFocus: { x: 960, y: 700, shakeAt: 12 },
     mood: 'dramatic',
     actors: [
-      actor('ton-ngo-khong', 460, { scale: 1.12, expression: 'gian', action: 'attack', actionDelayFrames: 6, hideHeadband: true }),
-      actor('ly-thien-vuong', 1020, { scale: 1.02, flipX: true, expression: 'gian', action: 'guard', enterFrom: 'right' }),
-      actor('na-tra', 1300, { scale: 1.0, flipX: true, expression: 'gian', action: 'attack', actionDelayFrames: 14, enterFrom: 'right', delayFrames: 8 }),
-      actor('cu-linh-than', 1560, { scale: 1.06, flipX: true, expression: 'gian', action: 'guard', enterFrom: 'right', delayFrames: 16 }),
+      actor('ton-ngo-khong', 460, {
+        scale: 1.12,
+        expression: 'gian',
+        action: 'attack',
+        actionDelayFrames: 6,
+        hideHeadband: true,
+        vfx: 'aura',
+      }),
+      actor('ly-thien-vuong', 1020, {
+        scale: 1.02,
+        flipX: true,
+        expression: 'gian',
+        action: 'guard',
+        enterFrom: 'right',
+        cues: [{ at: 0.56, expression: 'ngac-nhien', vfx: 'sweat' }],
+      }),
+      actor('na-tra', 1300, {
+        scale: 1.0,
+        flipX: true,
+        expression: 'gian',
+        action: 'attack',
+        actionDelayFrames: 14,
+        enterFrom: 'right',
+        delayFrames: 8,
+        cues: [{ at: 0.62, expression: 'ngac-nhien', vfx: 'sweat' }],
+      }),
+      actor('cu-linh-than', 1560, {
+        scale: 1.06,
+        flipX: true,
+        expression: 'gian',
+        action: 'guard',
+        enterFrom: 'right',
+        delayFrames: 16,
+        cues: [{ at: 0.5, expression: 'ngac-nhien', vfx: 'alert' }],
+      }),
     ],
     props: [
       { type: 'heavenly-army', side: 'right' },
       { type: 'weapon-clash', x: 760, y: 700, atFrame: 14 },
+      { type: 'speed-lines', intensity: 'mild', color: 'crimson' },
     ],
   },
 
@@ -753,7 +813,9 @@ export const STORYBOARD: Record<number, SceneDirection> = {
         expression: 'vui',
         mouth: 'cuoi',
         action: 'guard',
+        vfx: 'aura',
         hideHeadband: true,
+        cues: [{ at: 0.55, expression: 'vui', action: 'laugh', vfx: 'sparkle' }],
       }),
     ],
     props: [{ type: 'halo-burst', x: 960, y: 660 }],
@@ -765,7 +827,13 @@ export const STORYBOARD: Record<number, SceneDirection> = {
     cameraFocus: { x: 960, y: 720, zoom: 1.24 },
     mood: 'neutral',
     actors: [
-      actor('ton-ngo-khong', 960, { scale: 1.12, expression: 'binh-thuong', action: 'idle', hideHeadband: true }),
+      actor('ton-ngo-khong', 960, {
+        scale: 1.12,
+        expression: 'binh-thuong',
+        action: 'idle',
+        hideHeadband: true,
+        cues: [{ at: 0.55, expression: 'ngac-nhien', vfx: 'question' }],
+      }),
     ],
   },
 
@@ -805,10 +873,13 @@ export const STORYBOARD: Record<number, SceneDirection> = {
         cameraFocus: { x: 960, y: 720, shakeAt: 14 },
         mood: 'dramatic',
         actors: [
-          actor('ton-ngo-khong', 600, { scale: 1.12, expression: 'gian', action: 'attack', actionDelayFrames: 6, hideHeadband: true }),
-          actor('nhi-lang-than', 1320, { scale: 1.12, flipX: true, expression: 'gian', action: 'attack', actionDelayFrames: 10 }),
+          actor('ton-ngo-khong', 600, { scale: 1.12, expression: 'gian', action: 'attack', actionDelayFrames: 6, hideHeadband: true, vfx: 'battle-aura' }),
+          actor('nhi-lang-than', 1320, { scale: 1.12, flipX: true, expression: 'gian', action: 'attack', actionDelayFrames: 10, vfx: 'battle-aura' }),
         ],
-        props: [{ type: 'weapon-clash', x: 960, y: 700, atFrame: 14 }],
+        props: [
+          { type: 'weapon-clash', x: 960, y: 700, atFrame: 14 },
+          { type: 'clash-aura', leftColor: 'gold', rightColor: 'blue' },
+        ],
       },
       {
         at: 0.42,
@@ -870,7 +941,7 @@ export const STORYBOARD: Record<number, SceneDirection> = {
         mood: 'dramatic',
         actors: [
           actor('ton-ngo-khong', 540, { scale: 1.06, expression: 'ngac-nhien', mouth: 'ngac-nhien', action: 'faint', hideHeadband: true, vfx: 'dizzy' }),
-          actor('hao-thien-khuyen', 980, { toX: 720, y: 970, scale: 0.86, flipX: true, expression: 'gian', action: 'attack', actionDelayFrames: 8, enterFrom: 'right' }),
+          actor('hao-thien-khuyen', 920, { y: 970, scale: 0.88, flipX: true, expression: 'gian', action: 'attack', actionDelayFrames: 6, enterFrom: 'right' }),
           actor('nhi-lang-than', 1360, { scale: 1.08, flipX: true, expression: 'binh-thuong', action: 'guard' }),
         ],
       },
@@ -883,9 +954,12 @@ export const STORYBOARD: Record<number, SceneDirection> = {
     cameraFocus: { x: 960, y: 620, zoom: 1.18 },
     mood: 'golden',
     actors: [
-      actor('thai-thuong-lao-quan', 960, { y: GROUND_LOW, scale: 1.08, expression: 'binh-thuong', action: 'talk' }),
+      actor('thai-thuong-lao-quan', 960, { y: GROUND_LOW, scale: 1.08, expression: 'binh-thuong', action: 'talk', hideProp: true, vfx: 'bagua-halo' }),
     ],
-    props: [{ type: 'kim-cuong-trac', mode: 'showcase', toX: 1280, toY: 560 }],
+    props: [
+      { type: 'treasure-halo', x: 1280, y: 560, scale: 0.9, color: 'gold' },
+      { type: 'kim-cuong-trac', mode: 'showcase', toX: 1280, toY: 560 },
+    ],
   },
 
   31: {
@@ -961,12 +1035,13 @@ export const STORYBOARD: Record<number, SceneDirection> = {
     cameraFocus: { x: 960, y: 720, shakeAt: 14 },
     mood: 'dramatic',
     actors: [
-      actor('ton-ngo-khong', 580, { scale: 1.12, expression: 'gian', action: 'attack', actionDelayFrames: 6, hideHeadband: true }),
-      actor('vuong-linh-quan', 1300, { scale: 1.14, flipX: true, expression: 'gian', mouth: 'gian', action: 'attack', actionDelayFrames: 10, enterFrom: 'right' }),
+      actor('ton-ngo-khong', 580, { scale: 1.12, expression: 'gian', action: 'attack', actionDelayFrames: 6, hideHeadband: true, vfx: 'battle-aura' }),
+      actor('vuong-linh-quan', 1300, { scale: 1.14, flipX: true, expression: 'gian', mouth: 'gian', action: 'attack', actionDelayFrames: 10, enterFrom: 'right', vfx: 'battle-aura' }),
     ],
     props: [
       { type: 'heavenly-army', side: 'right' },
       { type: 'weapon-clash', x: 940, y: 700, atFrame: 14 },
+      { type: 'clash-aura', leftColor: 'gold', rightColor: 'crimson' },
     ],
   },
 
@@ -993,7 +1068,7 @@ export const STORYBOARD: Record<number, SceneDirection> = {
         mood: 'golden',
         actors: [
           actor('ton-ngo-khong', 580, { scale: 1.0, expression: 'vui', mouth: 'cuoi', action: 'talk', hideHeadband: true }),
-          actor('phat-to-nhu-lai', 1320, { scale: 1.28, flipX: true, expression: 'binh-thuong', action: 'float' }),
+          actor('phat-to-nhu-lai', 1320, { scale: 1.28, flipX: true, expression: 'binh-thuong', action: 'float', vfx: 'lotus-halo' }),
         ],
       },
       {
@@ -1069,10 +1144,10 @@ export const STORYBOARD: Record<number, SceneDirection> = {
     camera: 'ken-burns-in',
     mood: 'neutral',
     actors: [
-      actor('nhi-lang-than', 360, { y: GROUND_LOW, scale: 0.96, expression: 'binh-thuong', action: 'guard' }),
-      actor('thai-thuong-lao-quan', 660, { y: GROUND_LOW - 20, scale: 0.92, expression: 'binh-thuong', action: 'float' }),
-      actor('vuong-linh-quan', 1040, { y: GROUND_LOW, scale: 0.98, expression: 'gian', action: 'guard' }),
-      actor('phat-to-nhu-lai', 1480, { y: GROUND_LOW, scale: 1.08, flipX: true, expression: 'binh-thuong', action: 'float' }),
+      actor('nhi-lang-than', 360, { y: GROUND_LOW, scale: 0.96, expression: 'binh-thuong', action: 'guard', cues: [{ at: 0.25, vfx: 'aura' }] }),
+      actor('thai-thuong-lao-quan', 660, { y: GROUND_LOW - 20, scale: 0.92, expression: 'binh-thuong', action: 'float', cues: [{ at: 0.45, expression: 'vui', vfx: 'sparkle' }] }),
+      actor('vuong-linh-quan', 1040, { y: GROUND_LOW, scale: 0.98, expression: 'gian', action: 'guard', cues: [{ at: 0.62, vfx: 'aura' }] }),
+      actor('phat-to-nhu-lai', 1480, { y: GROUND_LOW, scale: 1.08, flipX: true, expression: 'binh-thuong', action: 'float', cues: [{ at: 0.78, vfx: 'aura' }] }),
     ],
   },
 
@@ -1081,7 +1156,14 @@ export const STORYBOARD: Record<number, SceneDirection> = {
     camera: 'ken-burns-in',
     mood: 'warm',
     actors: [
-      actor('ton-ngo-khong', 960, { y: GROUND_LOW, scale: 1.08, expression: 'binh-thuong', action: 'idle', hideHeadband: true }),
+      actor('ton-ngo-khong', 960, {
+        y: GROUND_LOW,
+        scale: 1.08,
+        expression: 'binh-thuong',
+        action: 'idle',
+        hideHeadband: true,
+        cues: [{ at: 0.5, expression: 'buon', vfx: 'sweat' }],
+      }),
     ],
   },
 
@@ -1148,9 +1230,12 @@ export const STORYBOARD: Record<number, SceneDirection> = {
         mood: 'warm',
         actors: [
           actor('duong-tang', 640, { scale: 1.06, expression: 'binh-thuong', action: 'idle' }),
-          actor('quan-am-bo-tat', 1300, { scale: 1.08, flipX: true, expression: 'binh-thuong', action: 'float', enterFrom: 'right' }),
+          actor('quan-am-bo-tat', 1300, { scale: 1.08, flipX: true, expression: 'binh-thuong', action: 'float', vfx: 'lotus-halo', enterFrom: 'right' }),
         ],
-        props: [{ type: 'kim-co-hat', x: 960, y: 580 }],
+        props: [
+          { type: 'treasure-halo', x: 960, y: 580, scale: 0.9, color: 'crimson' },
+          { type: 'kim-co-hat', x: 960, y: 580 },
+        ],
       },
       {
         at: 0.76,
@@ -1165,10 +1250,11 @@ export const STORYBOARD: Record<number, SceneDirection> = {
             flipX: true,
             expression: 'buon',
             mouth: 'gian',
-            action: 'defeat',
+            action: 'pain',
             vfx: 'headache',
           }),
         ],
+        props: [{ type: 'shockwave', x: 1140, y: 690, atFrame: 6, every: 28, color: 'crimson' }],
       },
     ],
   },
@@ -1179,7 +1265,7 @@ export const STORYBOARD: Record<number, SceneDirection> = {
     cameraFocus: { x: 960, y: 740, zoom: 1.24 },
     mood: 'neutral',
     actors: [
-      actor('ton-ngo-khong', 960, { y: GROUND_LOW, scale: 1.08, expression: 'buon', action: 'defeat', vfx: 'headache' }),
+      actor('ton-ngo-khong', 960, { y: GROUND_LOW, scale: 1.08, expression: 'buon', action: 'pain', vfx: 'headache' }),
     ],
   },
 
@@ -1208,10 +1294,23 @@ export const STORYBOARD: Record<number, SceneDirection> = {
         cameraFocus: { x: 960, y: 720, shakeAt: 16 },
         mood: 'dramatic',
         actors: [
-          actor('ton-ngo-khong', 600, { scale: 1.08, expression: 'gian', action: 'attack', actionDelayFrames: 8 }),
-          actor('gau-den', 1300, { scale: 1.12, flipX: true, expression: 'vui', mouth: 'cuoi', action: 'guard', enterFrom: 'right' }),
+          actor('ton-ngo-khong', 600, { scale: 1.08, expression: 'gian', action: 'attack', actionDelayFrames: 8, vfx: 'battle-aura' }),
+          actor('gau-den', 1300, {
+            scale: 1.12,
+            flipX: true,
+            expression: 'vui',
+            mouth: 'cuoi',
+            action: 'guard',
+            vfx: 'demon-aura',
+            enterFrom: 'right',
+            cues: [{ at: 0.58, expression: 'vui', action: 'laugh', vfx: 'demon-aura' }],
+          }),
         ],
-        props: [{ type: 'ao-ca-sa', x: 1460, y: 560 }],
+        props: [
+          { type: 'treasure-halo', x: 1460, y: 560, scale: 0.85, color: 'gold' },
+          { type: 'ao-ca-sa', x: 1460, y: 560 },
+          { type: 'speed-lines', intensity: 'mild', color: 'warm' },
+        ],
       },
       {
         at: 0.54,
@@ -1240,10 +1339,13 @@ export const STORYBOARD: Record<number, SceneDirection> = {
         cameraFocus: { x: 880, y: 720, shakeAt: 10 },
         mood: 'dramatic',
         actors: [
-          actor('hong-hai-nhi', 560, { scale: 1.1, expression: 'gian', mouth: 'cuoi', action: 'attack', actionDelayFrames: 4, enterFrom: 'left' }),
+          actor('hong-hai-nhi', 560, { scale: 1.1, expression: 'gian', mouth: 'cuoi', action: 'attack', actionDelayFrames: 4, vfx: 'demon-aura', enterFrom: 'left' }),
           actor('ton-ngo-khong', 1320, { scale: 1.06, flipX: true, expression: 'ngac-nhien', action: 'guard', vfx: 'alert' }),
         ],
-        props: [{ type: 'tam-muoi-fire', x: 960, y: 800 }],
+        props: [
+          { type: 'tam-muoi-fire', x: 960, y: 800 },
+          { type: 'clash-aura', leftColor: 'crimson', rightColor: 'gold' },
+        ],
       },
       {
         at: 0.38,
@@ -1264,7 +1366,7 @@ export const STORYBOARD: Record<number, SceneDirection> = {
         mood: 'dark',
         actors: [
           actor('ton-ngo-khong', 900, { scale: 1.04, expression: 'nham', action: 'faint', vfx: 'dizzy' }),
-          actor('tru-bat-gioi', 1300, { scale: 1.06, flipX: true, expression: 'buon', action: 'bow', vfx: 'sweat', enterFrom: 'right' }),
+          actor('tru-bat-gioi', 1300, { scale: 1.06, flipX: true, expression: 'buon', action: 'tend', vfx: 'sweat', enterFrom: 'right' }),
         ],
       },
     ],
@@ -1286,9 +1388,10 @@ export const STORYBOARD: Record<number, SceneDirection> = {
     camera: 'ken-burns-out',
     mood: 'golden',
     actors: [
-      actor('quan-am-bo-tat', 640, { scale: 1.14, expression: 'binh-thuong', action: 'float' }),
+      actor('quan-am-bo-tat', 640, { scale: 1.14, expression: 'binh-thuong', action: 'float', vfx: 'lotus-halo' }),
       actor('hong-hai-nhi', 1260, { scale: 1.02, flipX: true, expression: 'buon', action: 'bow' }),
     ],
+    props: [{ type: 'god-rays', x: 640, color: 'gold' }],
   },
 
   49: {
@@ -1296,7 +1399,15 @@ export const STORYBOARD: Record<number, SceneDirection> = {
     camera: 'ken-burns-in',
     mood: 'dark',
     actors: [
-      actor('trau-xanh', 960, { y: GROUND_LOW, scale: 1.14, expression: 'gian', mouth: 'cuoi', action: 'guard', enterFrom: 'pop' }),
+      actor('trau-xanh', 960, {
+        y: GROUND_LOW,
+        scale: 1.14,
+        expression: 'gian',
+        mouth: 'cuoi',
+        action: 'laugh',
+        vfx: 'demon-aura',
+        enterFrom: 'pop',
+      }),
     ],
   },
 
@@ -1380,8 +1491,21 @@ export const STORYBOARD: Record<number, SceneDirection> = {
     camera: 'pan-left',
     mood: 'warm',
     actors: [
-      actor('thai-thuong-lao-quan', 640, { scale: 1.12, expression: 'ngac-nhien', action: 'talk', vfx: 'sweat' }),
-      actor('trau-xanh', 1240, { toX: 1460, scale: 1.08, expression: 'vui', mouth: 'cuoi', action: 'walk' }),
+      actor('thai-thuong-lao-quan', 640, {
+        scale: 1.12,
+        expression: 'ngac-nhien',
+        action: 'talk',
+        vfx: 'alert',
+        cues: [{ at: 0.45, expression: 'buon', vfx: 'sweat' }],
+      }),
+      actor('trau-xanh', 1240, {
+        toX: 1480,
+        scale: 1.08,
+        expression: 'vui',
+        mouth: 'cuoi',
+        action: 'walk',
+        cues: [{ at: 0.65, expression: 'vui', action: 'laugh', vfx: 'sparkle' }],
+      }),
     ],
   },
 
@@ -1391,9 +1515,12 @@ export const STORYBOARD: Record<number, SceneDirection> = {
     cameraFocus: { x: 960, y: 660, zoom: 1.22 },
     mood: 'golden',
     actors: [
-      actor('thai-thuong-lao-quan', 960, { scale: 1.12, expression: 'binh-thuong', action: 'idle' }),
+      actor('thai-thuong-lao-quan', 960, { scale: 1.12, expression: 'binh-thuong', action: 'idle', hideProp: true, vfx: 'bagua-halo' }),
     ],
-    props: [{ type: 'kim-cuong-trac', mode: 'showcase', toX: 1260, toY: 560 }],
+    props: [
+      { type: 'treasure-halo', x: 1260, y: 560, scale: 0.92, color: 'gold' },
+      { type: 'kim-cuong-trac', mode: 'showcase', toX: 1260, toY: 560 },
+    ],
   },
 
   55: {
@@ -1431,8 +1558,22 @@ export const STORYBOARD: Record<number, SceneDirection> = {
     camera: 'pan-left',
     mood: 'dramatic',
     actors: [
-      actor('ton-ngo-khong', 540, { scale: 1.06, expression: 'buon', mouth: 'buon', action: 'defeat', hideProp: true, vfx: 'sweat' }),
-      actor('trau-xanh', 1080, { scale: 1.06, flipX: true, expression: 'vui', action: 'idle' }),
+      actor('ton-ngo-khong', 540, {
+        scale: 1.06,
+        expression: 'buon',
+        mouth: 'buon',
+        action: 'defeat',
+        hideProp: true,
+        vfx: 'sweat',
+        cues: [{ at: 0.55, expression: 'ngac-nhien', vfx: 'shock' }],
+      }),
+      actor('trau-xanh', 1080, {
+        scale: 1.06,
+        flipX: true,
+        expression: 'vui',
+        action: 'laugh',
+        hideProp: true,
+      }),
       actor('thai-thuong-lao-quan', 1480, { scale: 1.08, flipX: true, expression: 'binh-thuong', action: 'float' }),
     ],
     props: [{ type: 'kim-cuong-trac', mode: 'showcase', toX: 1280, toY: 480 }],
@@ -1451,10 +1592,25 @@ export const STORYBOARD: Record<number, SceneDirection> = {
         cameraFocus: { x: 960, y: 720, shakeAt: 12 },
         mood: 'dark',
         actors: [
-          actor('ton-ngo-khong', 420, { scale: 1.02, expression: 'gian', action: 'guard' }),
+          actor('ton-ngo-khong', 420, {
+            scale: 1.02,
+            expression: 'gian',
+            action: 'guard',
+            cues: [{ at: 0.55, expression: 'ngac-nhien', vfx: 'sweat' }],
+          }),
           actor('su-tu-xanh', 920, { scale: 1.02, flipX: true, expression: 'gian', action: 'guard', enterFrom: 'right' }),
           actor('voi-trang', 1240, { scale: 1.02, flipX: true, expression: 'gian', action: 'guard', enterFrom: 'right', delayFrames: 6 }),
-          actor('dai-bang', 1560, { scale: 1.08, flipX: true, expression: 'gian', mouth: 'cuoi', action: 'attack', actionDelayFrames: 10, enterFrom: 'right', delayFrames: 12 }),
+          actor('dai-bang', 1560, {
+            scale: 1.08,
+            flipX: true,
+            expression: 'gian',
+            mouth: 'cuoi',
+            action: 'attack',
+            actionDelayFrames: 10,
+            enterFrom: 'right',
+            delayFrames: 12,
+            cues: [{ at: 0.48, expression: 'vui', action: 'laugh', vfx: 'aura' }],
+          }),
         ],
       },
       {
@@ -1484,9 +1640,9 @@ export const STORYBOARD: Record<number, SceneDirection> = {
         camera: 'pan-right',
         mood: 'golden',
         actors: [
-          actor('van-thu-bo-tat', 380, { scale: 0.98, expression: 'binh-thuong', action: 'float', enterFrom: 'left' }),
+          actor('van-thu-bo-tat', 380, { scale: 0.98, expression: 'binh-thuong', action: 'float', vfx: 'lotus-halo', enterFrom: 'left' }),
           actor('su-tu-xanh', 680, { scale: 0.94, expression: 'buon', action: 'bow', enterFrom: 'left', delayFrames: 6 }),
-          actor('pho-hien-bo-tat', 1180, { scale: 0.98, flipX: true, expression: 'binh-thuong', action: 'float', enterFrom: 'right', delayFrames: 8 }),
+          actor('pho-hien-bo-tat', 1180, { scale: 0.98, flipX: true, expression: 'binh-thuong', action: 'float', vfx: 'lotus-halo', enterFrom: 'right', delayFrames: 8 }),
           actor('voi-trang', 1500, { scale: 0.94, flipX: true, expression: 'buon', action: 'bow', enterFrom: 'right', delayFrames: 12 }),
         ],
       },
@@ -1496,9 +1652,22 @@ export const STORYBOARD: Record<number, SceneDirection> = {
         camera: 'pan-right',
         mood: 'golden',
         actors: [
-          actor('ton-ngo-khong', 480, { scale: 1.02, expression: 'ngac-nhien', action: 'idle', vfx: 'question' }),
+          actor('ton-ngo-khong', 480, {
+            scale: 1.02,
+            expression: 'ngac-nhien',
+            action: 'idle',
+            vfx: 'question',
+            cues: [{ at: 0.56, expression: 'ngac-nhien', vfx: 'shock' }],
+          }),
           actor('phat-to-nhu-lai', 1000, { scale: 1.2, flipX: true, expression: 'binh-thuong', action: 'float' }),
-          actor('dai-bang', 1480, { scale: 1.08, flipX: true, expression: 'vui', action: 'float', enterFrom: 'right' }),
+          actor('dai-bang', 1480, {
+            scale: 1.08,
+            flipX: true,
+            expression: 'vui',
+            action: 'float',
+            enterFrom: 'right',
+            cues: [{ at: 0.52, expression: 'vui', vfx: 'sparkle' }],
+          }),
         ],
       },
     ],
@@ -1510,7 +1679,7 @@ export const STORYBOARD: Record<number, SceneDirection> = {
     cameraFocus: { x: 660, y: 740, zoom: 1.28 },
     mood: 'warm',
     actors: [
-      actor('ton-ngo-khong', 640, { scale: 1.12, expression: 'vui', mouth: 'cuoi', action: 'bounce' }),
+      actor('ton-ngo-khong', 640, { scale: 1.12, expression: 'vui', mouth: 'cuoi', action: 'laugh', vfx: 'sparkle' }),
       actor('phat-to-nhu-lai', 1320, { scale: 1.18, flipX: true, expression: 'binh-thuong', action: 'float' }),
     ],
   },
@@ -1534,32 +1703,32 @@ export const STORYBOARD: Record<number, SceneDirection> = {
         at: 0,
         background: 'dong-yeu-quai',
         actors: [
-          actor('hoang-mi-dai-vuong', 560, { scale: 1.06, expression: 'vui', mouth: 'cuoi', action: 'guard', enterFrom: 'left' }),
-          actor('phat-di-lac', 1360, { scale: 1.08, flipX: true, expression: 'vui', mouth: 'cuoi', action: 'idle', enterFrom: 'right' }),
+          actor('hoang-mi-dai-vuong', 560, { scale: 1.06, expression: 'vui', mouth: 'cuoi', action: 'guard', vfx: 'demon-aura', enterFrom: 'left' }),
+          actor('phat-di-lac', 1360, { scale: 1.08, flipX: true, expression: 'vui', mouth: 'cuoi', action: 'idle', vfx: 'lotus-halo', enterFrom: 'right' }),
         ],
       },
       {
         at: 0.22,
         background: 'nam-hai-pho-da',
         actors: [
-          actor('kim-mao-hong', 560, { scale: 1.06, expression: 'gian', action: 'guard', enterFrom: 'left' }),
-          actor('quan-am-bo-tat', 1360, { scale: 1.08, flipX: true, expression: 'binh-thuong', action: 'float', enterFrom: 'right' }),
+          actor('kim-mao-hong', 560, { scale: 1.06, expression: 'gian', action: 'guard', vfx: 'demon-aura', enterFrom: 'left' }),
+          actor('quan-am-bo-tat', 1360, { scale: 1.08, flipX: true, expression: 'binh-thuong', action: 'float', vfx: 'lotus-halo', enterFrom: 'right' }),
         ],
       },
       {
         at: 0.44,
         background: 'thien-dinh',
         actors: [
-          actor('su-tu-chin-dau', 560, { scale: 1.06, expression: 'gian', action: 'guard', enterFrom: 'left' }),
-          actor('thai-at-thien-ton', 1360, { scale: 1.08, flipX: true, expression: 'binh-thuong', action: 'float', enterFrom: 'right' }),
+          actor('su-tu-chin-dau', 560, { scale: 1.06, expression: 'gian', action: 'guard', vfx: 'demon-aura', enterFrom: 'left' }),
+          actor('thai-at-thien-ton', 1360, { scale: 1.08, flipX: true, expression: 'binh-thuong', action: 'float', vfx: 'bagua-halo', enterFrom: 'right' }),
         ],
       },
       {
         at: 0.64,
         background: 'thien-dinh',
         actors: [
-          actor('tho-ngoc', 560, { scale: 1.06, expression: 'vui', action: 'bounce', enterFrom: 'left' }),
-          actor('hang-nga', 1360, { scale: 1.08, flipX: true, expression: 'binh-thuong', action: 'float', enterFrom: 'right' }),
+          actor('tho-ngoc', 560, { scale: 1.06, expression: 'vui', action: 'bounce', vfx: 'moon-water-halo', enterFrom: 'left' }),
+          actor('hang-nga', 1360, { scale: 1.08, flipX: true, expression: 'binh-thuong', action: 'float', vfx: 'moon-water-halo', enterFrom: 'right' }),
         ],
       },
       {
@@ -1597,10 +1766,30 @@ export const STORYBOARD: Record<number, SceneDirection> = {
         cameraFocus: { x: 960, y: 720, shakeAt: 12 },
         mood: 'dramatic',
         actors: [
-          actor('ton-ngo-khong', 600, { scale: 1.12, expression: 'gian', mouth: 'gian', action: 'attack', actionDelayFrames: 6 }),
-          actor('bach-cot-tinh', 1320, { scale: 1.08, flipX: true, expression: 'ngac-nhien', mouth: 'ngac-nhien', action: 'defeat', actionDelayFrames: 12, enterFrom: 'right' }),
+          actor('ton-ngo-khong', 600, {
+            scale: 1.12,
+            expression: 'gian',
+            mouth: 'gian',
+            action: 'attack',
+            actionDelayFrames: 6,
+            cues: [{ at: 0.56, expression: 'vui', action: 'guard', vfx: 'sparkle' }],
+          }),
+          actor('bach-cot-tinh', 1320, {
+            scale: 1.08,
+            flipX: true,
+            expression: 'ngac-nhien',
+            mouth: 'ngac-nhien',
+            action: 'defeat',
+            actionDelayFrames: 12,
+            vfx: 'demon-aura',
+            enterFrom: 'right',
+            cues: [{ at: 0.48, expression: 'buon', vfx: 'dizzy' }],
+          }),
         ],
-        props: [{ type: 'weapon-clash', x: 960, y: 700, atFrame: 12 }],
+        props: [
+          { type: 'weapon-clash', x: 960, y: 700, atFrame: 12 },
+          { type: 'speed-lines', intensity: 'mild', color: 'crimson' },
+        ],
       },
       {
         at: 0.42,
@@ -1609,13 +1798,50 @@ export const STORYBOARD: Record<number, SceneDirection> = {
         cameraFocus: { x: 960, y: 740, shakeAt: 14 },
         mood: 'dramatic',
         actors: [
-          actor('ton-ngo-khong', 420, { scale: 1.06, expression: 'vui', mouth: 'cuoi', action: 'attack', actionDelayFrames: 6 }),
-          actor('ho-luc-dai-tien', 920, { scale: 0.98, flipX: true, expression: 'ngac-nhien', action: 'defeat', actionDelayFrames: 12, enterFrom: 'right' }),
-          actor('loc-luc-dai-tien', 1240, { scale: 0.96, flipX: true, expression: 'ngac-nhien', action: 'defeat', actionDelayFrames: 16, enterFrom: 'right', delayFrames: 6 }),
-          actor('duong-luc-dai-tien', 1540, { scale: 0.96, flipX: true, expression: 'buon', action: 'defeat', actionDelayFrames: 20, enterFrom: 'right', delayFrames: 12 }),
+          actor('ton-ngo-khong', 420, {
+            scale: 1.06,
+            expression: 'vui',
+            mouth: 'cuoi',
+            action: 'attack',
+            actionDelayFrames: 6,
+            cues: [
+              { at: 0.32, expression: 'vui', action: 'laugh', vfx: 'sparkle' },
+              { at: 0.65, expression: 'vui', action: 'guard', vfx: 'aura' },
+            ],
+          }),
+          actor('ho-luc-dai-tien', 920, {
+            scale: 0.98,
+            flipX: true,
+            expression: 'ngac-nhien',
+            action: 'defeat',
+            actionDelayFrames: 12,
+            enterFrom: 'right',
+            cues: [{ at: 0.58, expression: 'buon', vfx: 'dizzy' }],
+          }),
+          actor('loc-luc-dai-tien', 1240, {
+            scale: 0.96,
+            flipX: true,
+            expression: 'ngac-nhien',
+            action: 'defeat',
+            actionDelayFrames: 16,
+            enterFrom: 'right',
+            delayFrames: 6,
+            cues: [{ at: 0.62, expression: 'buon', vfx: 'sweat' }],
+          }),
+          actor('duong-luc-dai-tien', 1540, {
+            scale: 0.96,
+            flipX: true,
+            expression: 'buon',
+            action: 'defeat',
+            actionDelayFrames: 20,
+            enterFrom: 'right',
+            delayFrames: 12,
+            cues: [{ at: 0.66, expression: 'nham', action: 'faint', vfx: 'dizzy' }],
+          }),
         ],
         props: [
           { type: 'poof-smoke', x: 1080, y: 660, atFrame: 12 },
+          { type: 'daoist-duel', x: 1180, y: 500, atFrame: 22 },
         ],
       },
     ],
@@ -1653,7 +1879,7 @@ export const STORYBOARD: Record<number, SceneDirection> = {
         background: 'cung-dau-suat',
         mood: 'golden',
         actors: [
-          actor('trau-xanh', 340, { y: GROUND_LOW, scale: 0.96, expression: 'vui', mouth: 'cuoi', action: 'idle' }),
+          actor('trau-xanh', 340, { y: GROUND_LOW, scale: 0.96, expression: 'vui', mouth: 'cuoi', action: 'laugh', vfx: 'sparkle' }),
           actor('thai-thuong-lao-quan', 670, { y: GROUND_LOW, scale: 0.98, flipX: true, expression: 'vui', action: 'float' }),
         ],
       },
@@ -1679,8 +1905,14 @@ export const STORYBOARD: Record<number, SceneDirection> = {
     cameraFocus: { x: 960, y: 740, zoom: 1.24 },
     mood: 'golden',
     actors: [
-      actor('ton-ngo-khong', 960, { scale: 1.14, expression: 'binh-thuong', action: 'idle' }),
+      actor('ton-ngo-khong', 960, {
+        scale: 1.14,
+        expression: 'binh-thuong',
+        action: 'idle',
+        cues: [{ at: 0.38, expression: 'ngac-nhien', vfx: 'question' }],
+      }),
     ],
+    props: [{ type: 'god-rays', x: 960, color: 'gold' }],
   },
 
   68: {
@@ -1745,8 +1977,14 @@ export const STORYBOARD: Record<number, SceneDirection> = {
         camera: 'pan-right',
         mood: 'dark',
         actors: [
-          actor('ton-ngo-khong', 420, { scale: 1.02, expression: 'ngac-nhien', action: 'idle' }),
-          actor('trau-xanh', 920, { scale: 1.04, flipX: true, expression: 'vui', action: 'guard' }),
+          actor('ton-ngo-khong', 420, {
+            scale: 1.02,
+            expression: 'ngac-nhien',
+            action: 'idle',
+            vfx: 'sweat',
+            cues: [{ at: 0.55, expression: 'buon', action: 'guard', vfx: 'alert' }],
+          }),
+          actor('trau-xanh', 920, { scale: 1.04, flipX: true, expression: 'vui', action: 'laugh' }),
           actor('kim-mao-hong', 1240, { scale: 1.02, flipX: true, expression: 'gian', action: 'guard' }),
           actor('tho-ngoc', 1540, { scale: 1.0, flipX: true, expression: 'vui', action: 'bounce' }),
         ],
@@ -1758,9 +1996,16 @@ export const STORYBOARD: Record<number, SceneDirection> = {
         camera: 'ken-burns-in',
         mood: 'dramatic',
         actors: [
-          actor('ton-ngo-khong', 520, { scale: 1.04, expression: 'buon', action: 'defeat', hideProp: true }),
-          actor('thai-thuong-lao-quan', 1080, { scale: 1.02, flipX: true, expression: 'binh-thuong', action: 'float' }),
-          actor('phat-di-lac', 1440, { scale: 1.04, flipX: true, expression: 'vui', mouth: 'cuoi', action: 'idle' }),
+          actor('ton-ngo-khong', 520, {
+            scale: 1.04,
+            expression: 'buon',
+            action: 'defeat',
+            hideProp: true,
+            vfx: 'sweat',
+            cues: [{ at: 0.52, expression: 'ngac-nhien', vfx: 'shock' }],
+          }),
+          actor('thai-thuong-lao-quan', 1080, { scale: 1.02, flipX: true, expression: 'binh-thuong', action: 'float', vfx: 'aura' }),
+          actor('phat-di-lac', 1440, { scale: 1.04, flipX: true, expression: 'vui', mouth: 'cuoi', action: 'laugh' }),
         ],
         props: [{ type: 'kim-cuong-trac', mode: 'showcase', toX: 840, toY: 560 }],
         overlay: null,
@@ -1809,8 +2054,15 @@ export const STORYBOARD: Record<number, SceneDirection> = {
             background: 'duong-thinh-kinh',
             mood: 'dramatic',
             actors: [
-              actor('duong-tang', 320, { scale: 1.02, expression: 'buon', action: 'idle' }),
-              actor('ton-ngo-khong', 640, { scale: 1.04, flipX: true, expression: 'gian', action: 'guard', vfx: 'headache' }),
+              actor('duong-tang', 320, { scale: 1.02, expression: 'buon', action: 'idle', cues: [{ at: 0.5, expression: 'gian', action: 'talk' }] }),
+              actor('ton-ngo-khong', 640, {
+                scale: 1.04,
+                flipX: true,
+                expression: 'gian',
+                action: 'guard',
+                vfx: 'headache',
+                cues: [{ at: 0.52, expression: 'buon', action: 'pain', vfx: 'headache' }],
+              }),
             ],
           },
         },
@@ -1823,8 +2075,15 @@ export const STORYBOARD: Record<number, SceneDirection> = {
         camera: 'ken-burns-in',
         mood: 'warm',
         actors: [
-          actor('duong-tang', 620, { scale: 1.06, expression: 'buon', action: 'idle' }),
-          actor('ton-ngo-khong', 1240, { scale: 1.08, flipX: true, expression: 'binh-thuong', action: 'guard', vfx: 'headache' }),
+          actor('duong-tang', 620, { scale: 1.06, expression: 'buon', action: 'idle', cues: [{ at: 0.48, expression: 'binh-thuong' }] }),
+          actor('ton-ngo-khong', 1240, {
+            scale: 1.08,
+            flipX: true,
+            expression: 'binh-thuong',
+            action: 'guard',
+            vfx: 'headache',
+            cues: [{ at: 0.55, expression: 'gian', action: 'guard', vfx: 'none' }],
+          }),
         ],
       },
     ],
@@ -1836,8 +2095,15 @@ export const STORYBOARD: Record<number, SceneDirection> = {
     cameraFocus: { x: 960, y: 720, zoom: 1.3 },
     mood: 'golden',
     actors: [
-      actor('ton-ngo-khong', 960, { scale: 1.12, expression: 'nham', action: 'idle' }),
+      actor('ton-ngo-khong', 960, {
+        scale: 1.12,
+        expression: 'nham',
+        action: 'idle',
+        vfx: 'lotus-halo',
+        cues: [{ at: 0.58, expression: 'binh-thuong', vfx: 'sparkle' }],
+      }),
     ],
+    props: [{ type: 'god-rays', x: 960, color: 'gold' }],
   },
 
   74: {
@@ -1873,8 +2139,9 @@ export const STORYBOARD: Record<number, SceneDirection> = {
     mood: 'warm',
     actors: [
       actor('ton-ngo-khong', 640, { scale: 1.08, expression: 'binh-thuong', action: 'bow' }),
-      actor('quan-am-bo-tat', 1280, { scale: 1.1, flipX: true, expression: 'vui', action: 'float' }),
+      actor('quan-am-bo-tat', 1280, { scale: 1.1, flipX: true, expression: 'vui', action: 'float', vfx: 'lotus-halo' }),
     ],
+    props: [{ type: 'god-rays', x: 960, color: 'warm' }],
   },
 
   76: {
@@ -1882,10 +2149,10 @@ export const STORYBOARD: Record<number, SceneDirection> = {
     camera: 'pan-left',
     mood: 'golden',
     actors: [
-      actor('quan-am-bo-tat', 460, { scale: 1.06, expression: 'binh-thuong', action: 'talk' }),
-      actor('duong-tang', 940, { scale: 1.0, flipX: true, expression: 'binh-thuong', action: 'idle' }),
-      actor('ton-ngo-khong', 1240, { scale: 1.02, flipX: true, expression: 'ngac-nhien', action: 'idle' }),
-      actor('sa-tang', 1520, { scale: 1.0, flipX: true, expression: 'binh-thuong', action: 'idle' }),
+      actor('quan-am-bo-tat', 460, { scale: 1.06, expression: 'binh-thuong', action: 'talk', vfx: 'aura' }),
+      actor('duong-tang', 940, { scale: 1.0, flipX: true, expression: 'binh-thuong', action: 'idle', cues: [{ at: 0.55, expression: 'vui' }] }),
+      actor('ton-ngo-khong', 1240, { scale: 1.02, flipX: true, expression: 'ngac-nhien', action: 'idle', cues: [{ at: 0.52, expression: 'ngac-nhien', vfx: 'alert' }] }),
+      actor('sa-tang', 1520, { scale: 1.0, flipX: true, expression: 'binh-thuong', action: 'idle', cues: [{ at: 0.58, expression: 'ngac-nhien' }] }),
     ],
     props: [{ type: 'so-kiep-nan', x: 960, y: 310, countFrom: 80, countTo: 81 }],
   },
@@ -1895,8 +2162,9 @@ export const STORYBOARD: Record<number, SceneDirection> = {
     camera: 'ken-burns-in',
     mood: 'golden',
     actors: [
-      actor('phat-to-nhu-lai', 960, { y: GROUND_LOW, scale: 1.18, expression: 'binh-thuong', action: 'float' }),
+      actor('phat-to-nhu-lai', 960, { y: GROUND_LOW, scale: 1.18, expression: 'binh-thuong', action: 'float', vfx: 'lotus-halo' }),
     ],
+    props: [{ type: 'god-rays', x: 960, color: 'gold' }],
   },
 
   78: {
@@ -1905,10 +2173,27 @@ export const STORYBOARD: Record<number, SceneDirection> = {
     cameraFocus: { x: 960, y: 720, zoom: 1.24 },
     mood: 'golden',
     actors: [
-      actor('ton-ngo-khong', 660, { y: GROUND_LOW, scale: 1.12, expression: 'vui', mouth: 'cuoi', action: 'bow' }),
-      actor('phat-to-nhu-lai', 1280, { y: GROUND_LOW, scale: 1.22, flipX: true, expression: 'vui', action: 'float' }),
+      actor('ton-ngo-khong', 660, {
+        y: GROUND_LOW,
+        scale: 1.12,
+        expression: 'vui',
+        mouth: 'cuoi',
+        action: 'bow',
+        cues: [{ at: 0.34, expression: 'vui', mouth: 'cuoi', action: 'guard', vfx: 'lotus-halo' }],
+      }),
+      actor('phat-to-nhu-lai', 1280, {
+        y: GROUND_LOW,
+        scale: 1.22,
+        flipX: true,
+        expression: 'vui',
+        action: 'float',
+        vfx: 'lotus-halo',
+      }),
     ],
-    props: [{ type: 'halo-burst', x: 660, y: 660 }],
+    props: [
+      { type: 'god-rays', x: 660, color: 'gold' },
+      { type: 'halo-burst', x: 660, y: 660 },
+    ],
   },
 
   // =========================================================================
@@ -1916,10 +2201,10 @@ export const STORYBOARD: Record<number, SceneDirection> = {
   // =========================================================================
   79: {
     background: 'thien-dinh',
-    camera: 'static',
+    camera: 'close-up',
+    cameraFocus: {x:960, y:720, zoom:1.32},
     mood: 'neutral',
-    actors: [],
-    overlay: { type: 'novel-vs-film' },
+    actors: [actor('ton-ngo-khong', 960, {action:'talk', mouth:'noi', scale:1.14})],
   },
 
   80: {
@@ -1943,7 +2228,14 @@ export const STORYBOARD: Record<number, SceneDirection> = {
             background: 'thien-dinh',
             mood: 'dramatic',
             actors: [
-              actor('ngoc-hoang', 480, { scale: 1.06, expression: 'ngac-nhien', mouth: 'ngac-nhien', action: 'defeat', vfx: 'sweat' }),
+              actor('ngoc-hoang', 480, {
+                scale: 1.06,
+                expression: 'ngac-nhien',
+                mouth: 'ngac-nhien',
+                action: 'cower',
+                vfx: 'sweat',
+                cues: [{ at: 0.45, expression: 'buon', action: 'cower', vfx: 'alert' }],
+              }),
             ],
           },
           right: {
@@ -1952,7 +2244,14 @@ export const STORYBOARD: Record<number, SceneDirection> = {
             background: 'thien-dinh',
             mood: 'golden',
             actors: [
-              actor('ngoc-hoang', 480, { scale: 1.08, flipX: true, expression: 'binh-thuong', action: 'talk' }),
+              actor('ngoc-hoang', 480, {
+                scale: 1.08,
+                flipX: true,
+                expression: 'binh-thuong',
+                action: 'talk',
+                gesture: 'point',
+                cues: [{ at: 0.55, expression: 'vui', action: 'idle', vfx: 'sparkle' }],
+              }),
             ],
           },
         },
@@ -2042,9 +2341,22 @@ export const STORYBOARD: Record<number, SceneDirection> = {
     camera: 'ken-burns-out',
     mood: 'warm',
     actors: [
-      actor('bo-de-to-su', 560, { scale: 1.08, expression: 'binh-thuong', action: 'idle' }),
-      actor('ton-ngo-khong', 1360, { scale: 1.06, flipX: true, expression: 'ngac-nhien', action: 'idle', vfx: 'question' }),
+      actor('bo-de-to-su', 560, {
+        scale: 1.08,
+        expression: 'nham',
+        action: 'idle',
+        vfx: 'bagua-halo',
+        cues: [{ at: 0.46, expression: 'binh-thuong', action: 'talk', vfx: 'bagua-halo' }],
+      }),
+      actor('ton-ngo-khong', 1360, {
+        scale: 1.06,
+        flipX: true,
+        expression: 'binh-thuong',
+        action: 'idle',
+        cues: [{ at: 0.36, expression: 'ngac-nhien', vfx: 'question' }],
+      }),
     ],
+    props: [{ type: 'god-rays', x: 560, color: 'warm' }],
   },
 
   85: {
@@ -2112,18 +2424,11 @@ export const STORYBOARD: Record<number, SceneDirection> = {
 const upgradedCache = new Map<number, SceneDirection>();
 
 export function getSceneDirection(segmentIndex: number): SceneDirection {
-  // Cảnh đã nâng cấp (storyboard-nang-cap.ts) được ưu tiên; cảnh gốc bên trên giữ nguyên để so sánh
-  const patch = NANG_CAP[segmentIndex];
-  if (patch && STORYBOARD[segmentIndex]) {
-    if (!upgradedCache.has(segmentIndex)) upgradedCache.set(segmentIndex, patch(STORYBOARD[segmentIndex]));
-    return upgradedCache.get(segmentIndex)!;
-  }
-  return (
-    STORYBOARD[segmentIndex] ?? {
-      background: 'duong-thinh-kinh',
-      camera: 'ken-burns-in',
-      mood: 'neutral',
-      actors: [actor('ton-ngo-khong', 960, { expression: 'binh-thuong', action: 'idle' })],
-    }
-  );
+  const cached = upgradedCache.get(segmentIndex);
+  if (cached) return cached;
+  const base = STORYBOARD[segmentIndex];
+  if (!base) throw new Error('Missing storyboard segment ' + segmentIndex);
+  const direction = directChapter(segmentIndex, NANG_CAP[segmentIndex]?.(base) ?? base);
+  upgradedCache.set(segmentIndex, direction);
+  return direction;
 }

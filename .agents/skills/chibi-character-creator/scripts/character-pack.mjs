@@ -4,13 +4,14 @@
  * under `nhan-vat/<slug>/` in the Tay Du Ky project.
  */
 import fs from "node:fs";
+import { isDeepStrictEqual } from "node:util";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const SKILL_ROOT = path.resolve(__dirname, "..");
-const WORKSPACE_ROOT = path.resolve(SKILL_ROOT, "..", "..", "..");
+const WORKSPACE_ROOT = path.resolve(__dirname, "../../../..");
 const TEMPLATE_PATH = path.join(SKILL_ROOT, "resources", "character-config.template.json");
 
 const BASE_HEAD_DIAMETER_PX = 193;
@@ -142,7 +143,7 @@ function initCharacter(slug, flags) {
   }
 }
 
-function validateCharacter(slug) {
+function validateCharacter(slug, baseline) {
   const errors = [];
   const warnings = [];
 
@@ -174,9 +175,9 @@ function validateCharacter(slug) {
       if (cfg.headDiameterPx !== expectedD) {
         errors.push(`headDiameterPx=${cfg.headDiameterPx} không khớp 193 * scaleFactor (${expectedD}).`);
       }
-      const allowedOutlines = new Set(["#060503", "#2b1d14", "#433327", "#4d3b2e"]);
+      const allowedOutlines = new Set(["#060503", "#2b1d14", "#433327", "#4d3b2e", "#3a2418"]);
       if (!allowedOutlines.has(cfg.palette?.outline?.toLowerCase())) {
-        errors.push(`Màu viền palette.outline phải là #4D3B2E, #433327, #2B1D14 hoặc #060503 (hiện tại: ${cfg.palette?.outline}).`);
+        errors.push(`Màu viền palette.outline phải là #3A2418, #4D3B2E, #433327, #2B1D14 hoặc #060503 (hiện tại: ${cfg.palette?.outline}).`);
       }
       const reservedKeys = new Set(["outline", "skin", "background", "backgroundGrid"]);
       const mainColors = Object.entries(cfg.palette || {})
@@ -229,15 +230,34 @@ function validateCharacter(slug) {
   if (fs.existsSync(metaPath)) {
     try {
       const meta = JSON.parse(fs.readFileSync(metaPath, "utf8"));
+      // Compare against the production rig independently of the exporter's calculations.
+      if (baseline?.[slug]) {
+        const { displayName, palette, ...rig } = baseline[slug];
+        if (!isDeepStrictEqual(meta, rig)) errors.push("Rig khác với cấu hình Remotion đang dùng.");
+      }
       if (!meta.pivots || !Array.isArray(meta.layers)) {
         errors.push("meta.json thiếu pivots hoặc layers.");
+      } else {
+        const expected = new Set(meta.layers.flatMap(layer => [layer.file, ...(layer.variants || [])]));
+        if (meta.layers.some(layer => layer.id === "may")) expected.add("may.png");
+        const actual = fs.existsSync(layersDir) ? fs.readdirSync(layersDir).filter(f => f.endsWith(".png")) : [];
+        if (!isDeepStrictEqual(expected, new Set(actual))) errors.push("Danh sách PNG không khớp với các lớp và biến thể.");
+        for (const name of actual) {
+          const png = fs.readFileSync(path.join(layersDir, name));
+          if (png.length < 26 || png.toString("ascii", 1, 4) !== "PNG" || png[25] !== 6 ||
+              png.readUInt32BE(16) !== meta.canvas.width || png.readUInt32BE(20) !== meta.canvas.height) {
+            errors.push("PNG sai định dạng RGBA hoặc sai kích thước canvas: " + name);
+          }
+        }
       }
     } catch (err) {
       errors.push(`meta.json không hợp lệ: ${err.message}`);
     }
+  } else {
+    errors.push("Thiếu meta.json.");
   }
 
-  for (const w of warnings) console.warn(`Warning: ${w}`);
+  for (const w of warnings) console.warn(`Warning: ${slug} — ${w}`);
   if (errors.length > 0) {
     for (const e of errors) console.error(`Error: ${e}`);
     process.exit(1);
@@ -249,10 +269,20 @@ const { command, slug, flags } = parseArgs(process.argv.slice(2));
 if (command === "init") {
   initCharacter(slug, flags);
 } else if (command === "validate") {
-  validateCharacter(slug);
+  const manifest = path.join(WORKSPACE_ROOT, "remotion/src/data/characters-meta.json");
+  const baseline = fs.existsSync(manifest) ? JSON.parse(fs.readFileSync(manifest, "utf8")) : null;
+  if (slug === "--all") {
+    const entries = fs.readdirSync(path.join(WORKSPACE_ROOT, "nhan-vat"), { withFileTypes: true });
+    const slugs = new Set(entries.filter(entry => entry.isDirectory()).map(entry => entry.name));
+    for (const name of Object.keys(baseline ?? {})) slugs.add(name);
+    for (const name of slugs) validateCharacter(name, baseline);
+    console.log("Đã kiểm tra " + slugs.size + " bộ nhân vật.");
+  } else {
+    validateCharacter(slug, baseline);
+  }
 } else {
   console.log("Usage:");
   console.log("  node character-pack.mjs init <slug> [--name \"...\"] [--role \"...\"] [--humanoid true|false] [--scale 1] [--prop \"...\"] [--force]");
-  console.log("  node character-pack.mjs validate <slug>");
+  console.log("  node character-pack.mjs validate <slug|--all>");
   process.exit(command ? 1 : 0);
 }

@@ -1,221 +1,22 @@
 import React from 'react';
 import { Easing, interpolate, useCurrentFrame } from 'remotion';
 import type { BackgroundSlug, MoodTint, StagePropSpec } from '../types';
+import { BackgroundAtmosphere } from './EnvironmentEffects';
+import { StageHaloProp } from './HaloEffects';
 import { MagicProp } from './MagicEffects';
 
-/**
- * Subtle, atmospheric ambient VFX tailored to each background so every scene "breathes"
- * without ever distracting from the narration or characters.
- */
+/** Backward-compatible wrapper delegating to the upgraded 9-biome EnvironmentEffects system. */
 export const AmbientEffects: React.FC<{
   background: BackgroundSlug;
   mood: MoodTint;
 }> = ({ background, mood }) => {
   const frame = useCurrentFrame();
-
-  // 1. Heavenly clouds & golden dust motes
-  if (
-    background === 'thien-dinh' ||
-    background === 'cong-nam-thien-mon' ||
-    background === 'ngu-ma-giam' ||
-    background === 'tay-thien-linh-son' ||
-    background === 'ban-tay-phat' ||
-    background === 'nam-hai-pho-da'
-  ) {
-    const isGolden =
-      background === 'tay-thien-linh-son' ||
-      background === 'ban-tay-phat' ||
-      mood === 'golden';
-    const cloudDrift1 = ((frame * 0.45) % 2200) - 200;
-    const cloudDrift2 = ((frame * 0.25 + 900) % 2200) - 200;
-
-    return (
-      <svg
-        width="1920"
-        height="1080"
-        viewBox="0 0 1920 1080"
-        style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 6 }}
-      >
-        <defs>
-          <radialGradient id="godRay" cx="50%" cy="15%" r="70%">
-            <stop offset="0%" stopColor={isGolden ? '#FFE69A' : '#FFF8E0'} stopOpacity={isGolden ? '0.24' : '0.12'} />
-            <stop offset="100%" stopColor="#FFE69A" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <rect width="1920" height="720" fill="url(#godRay)" />
-
-        {/* Soft drifting cloud wisps */}
-        <g opacity="0.22" fill="#FFFDF5">
-          <ellipse cx={cloudDrift1} cy={145} rx={190} ry={34} />
-          <ellipse cx={cloudDrift1 + 90} cy={135} rx={120} ry={28} />
-          <ellipse cx={1920 - cloudDrift2} cy={225} rx={210} ry={32} />
-        </g>
-
-        {/* Subtle floating golden motes */}
-        {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => {
-          const baseX = ((i * 217 + 130) % 1760) + 80;
-          const speed = 0.45 + (i % 3) * 0.22;
-          const y = 960 - ((frame * speed + i * 110) % 860);
-          const x = baseX + Math.sin((frame + i * 31) / 38) * 18;
-          const op = Math.sin(((frame + i * 25) % 90) / 90 * Math.PI) * (isGolden ? 0.55 : 0.32);
-          const r = 2.5 + (i % 3) * 1.5;
-          return <circle key={i} cx={x} cy={y} r={r} fill="#FFE9A3" opacity={op} />;
-        })}
-      </svg>
-    );
-  }
-
-  // 2. Embers & warm heat shimmer for Furnace / Fire Cloud Cave
-  if (background === 'cung-dau-suat' || background === 'hoa-van-dong') {
-    const isFireCave = background === 'hoa-van-dong';
-    const flicker = 0.08 + Math.sin(frame * 0.23) * 0.035 + Math.cos(frame * 0.37) * 0.02;
-    return (
-      <svg
-        width="1920"
-        height="1080"
-        viewBox="0 0 1920 1080"
-        style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 6 }}
-      >
-        <defs>
-          <radialGradient id="fireAmbient" cx="50%" cy="78%" r="60%">
-            <stop offset="0%" stopColor="#FF7A21" stopOpacity={isFireCave ? flicker + 0.12 : flicker} />
-            <stop offset="100%" stopColor="#FF7A21" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <rect width="1920" height="1080" fill="url(#fireAmbient)" />
-        {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => {
-          const baseX = ((i * 173 + 220) % 1560) + 180;
-          const speed = (isFireCave ? 1.6 : 0.9) + (i % 4) * 0.35;
-          const y = 980 - ((frame * speed + i * 95) % 820);
-          const x = baseX + Math.sin((frame + i * 23) / 22) * 26;
-          const op = interpolate(y, [160, 420, 960], [0, 0.72, 0.15], {
-            extrapolateLeft: 'clamp',
-            extrapolateRight: 'clamp',
-          });
-          return (
-            <circle
-              key={i}
-              cx={x}
-              cy={y}
-              r={2.5 + (i % 3) * 1.4}
-              fill={i % 2 === 0 ? '#FFB84D' : '#FF6B2B'}
-              opacity={op}
-            />
-          );
-        })}
-      </svg>
-    );
-  }
-
-  // 3. Underwater bubbles & light caustics for Dragon Palace
-  if (background === 'dong-hai-long-cung') {
-    return (
-      <svg
-        width="1920"
-        height="1080"
-        viewBox="0 0 1920 1080"
-        style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 6 }}
-      >
-        <defs>
-          <linearGradient id="seaCaustics" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#8DE5F7" stopOpacity="0.18" />
-            <stop offset="45%" stopColor="#8DE5F7" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        <rect width="1920" height="600" fill="url(#seaCaustics)" />
-        {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => {
-          const bx = ((i * 211 + 140) % 1720) + 100;
-          const y = 1040 - ((frame * (1.0 + (i % 3) * 0.4) + i * 120) % 980);
-          const x = bx + Math.sin((frame + i * 19) / 24) * 14;
-          const r = 5 + (i % 4) * 3;
-          return (
-            <g key={i} opacity="0.4">
-              <circle cx={x} cy={y} r={r} fill="none" stroke="#D8F8FF" strokeWidth="2" />
-              <circle cx={x - r * 0.3} cy={y - r * 0.3} r={r * 0.25} fill="#FFFFFF" />
-            </g>
-          );
-        })}
-      </svg>
-    );
-  }
-
-  // 4. Eerie drifting mist & will-o-wisps for Underworld / Demon Caves
-  if (
-    background === 'am-phu' ||
-    background === 'dong-yeu-quai' ||
-    background === 'dong-kim-dau' ||
-    background === 'su-da-linh'
-  ) {
-    const isUnderworld = background === 'am-phu';
-    const mistX = Math.sin(frame / 90) * 60;
-    return (
-      <svg
-        width="1920"
-        height="1080"
-        viewBox="0 0 1920 1080"
-        style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 6 }}
-      >
-        <defs>
-          <linearGradient id="groundMist" x1="0%" y1="100%" x2="0%" y2="0%">
-            <stop offset="0%" stopColor={isUnderworld ? '#69D2C4' : '#B8A89A'} stopOpacity="0.18" />
-            <stop offset="100%" stopColor="#000000" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        <ellipse cx={960 + mistX} cy={1040} rx={1150} ry={170} fill="url(#groundMist)" />
-        {[0, 1, 2, 3, 4, 5].map((i) => {
-          const x = ((i * 331 + 190) % 1600) + 160 + Math.sin((frame + i * 40) / 44) * 24;
-          const y = 320 + (i % 3) * 180 + Math.cos((frame + i * 33) / 36) * 18;
-          const op = 0.16 + Math.sin((frame + i * 27) / 28) * 0.14;
-          return (
-            <circle
-              key={i}
-              cx={x}
-              cy={y}
-              r={isUnderworld ? 7 : 4}
-              fill={isUnderworld ? '#7CF0D6' : '#F2C17A'}
-              opacity={op}
-            />
-          );
-        })}
-      </svg>
-    );
-  }
-
-  // 5. Falling peach petals for Peach Garden, or gentle warm leaves/dust for Mountain / Road
-  const isPeach = background === 'vuon-ban-dao';
-  return (
-    <svg
-      width="1920"
-      height="1080"
-      viewBox="0 0 1920 1080"
-      style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 6 }}
-    >
-      {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
-        const startX = (i * 257 + 120) % 1920;
-        const speedY = isPeach ? 1.15 : 0.55;
-        const y = ((frame * speedY + i * 145) % 1160) - 40;
-        const x = (startX + frame * (isPeach ? 0.5 : 0.3) + Math.sin((frame + i * 29) / 32) * 32) % 1980 - 30;
-        const rot = (frame * 1.4 + i * 45) % 360;
-        return (
-          <ellipse
-            key={i}
-            cx={x}
-            cy={y}
-            rx={isPeach ? 8 : 4}
-            ry={isPeach ? 4.5 : 2.5}
-            transform={`rotate(${rot} ${x} ${y})`}
-            fill={isPeach ? '#F9A9B8' : '#FFE8B0'}
-            opacity={isPeach ? 0.58 : 0.34}
-          />
-        );
-      })}
-    </svg>
-  );
+  return <BackgroundAtmosphere background={background} mood={mood} frame={frame} />;
 };
 
 /**
  * Standalone animated 2D storybook vector props & narrative VFX.
- * Styled with the exact dark-brown ink outline (#2B1D14) and warm flat cel palette
+ * Styled with the exact dark-brown ink outline (#4D3B2E) and warm cel palette
  * so they integrate seamlessly with the ChibiRig cast and backgrounds.
  */
 export const StagePropsLayer: React.FC<{
@@ -238,6 +39,25 @@ export const StagePropsLayer: React.FC<{
     </div>
   );
 };
+
+/** Ornate sculpted Kim Cương Trác ring with jade-ivory metallic shading & cloud engravings */
+const DiamondSnareRing: React.FC<{ r: number; rot: number; ink: string; haloId: string }> = ({ r, rot, ink, haloId }) => (
+  <g>
+    <circle r={r + 22} fill={`url(#${haloId})`} />
+    {/* Outer ink contour */}
+    <circle r={r} fill="none" stroke={ink} strokeWidth={r * 0.44} />
+    {/* Warm metallic pearl-ivory body */}
+    <circle r={r} fill="none" stroke="#E5DEC9" strokeWidth={r * 0.31} />
+    {/* Sunlit top-left specular bevel */}
+    <circle r={r} fill="none" stroke="#FFFDF6" strokeWidth={r * 0.16} strokeDasharray={`${r * 1.9} ${r * 4.6}`} transform="rotate(-135)" strokeLinecap="round" />
+    {/* Inner golden filigree groove */}
+    <circle r={r} fill="none" stroke="#D9B152" strokeWidth={Math.max(2.5, r * 0.055)} strokeDasharray="10 8" transform={`rotate(${rot * 0.6})`} opacity="0.88" />
+    {/* Crisp bright gleam stars */}
+    <g transform={`rotate(${rot * 0.35})`}>
+      <path d={`M${r * 0.72},${-r * 0.72} l3,-10 l3,10 l10,3 l-10,3 l-3,10 l-3,-10 l-10,-3 Z`} fill="#FFFDF4" />
+    </g>
+  </g>
+);
 
 const SingleStageProp: React.FC<{
   prop: StagePropSpec;
@@ -269,32 +89,37 @@ const SingleStageProp: React.FC<{
 
       return (
         <svg width="1920" height="1080" viewBox="0 0 1920 1080" style={{ position: 'absolute', inset: 0 }}>
+          <defs>
+            <radialGradient id="kct-halo-throw">
+              <stop offset="0%" stopColor="#FFF7D0" stopOpacity="0.55" />
+              <stop offset="100%" stopColor="#FFD26A" stopOpacity="0" />
+            </radialGradient>
+          </defs>
           {/* Motion trail */}
           {p > 0.05 && p < 0.98 && (
             <path
               d={`M ${fromX} ${fromY} Q ${(fromX + toX) / 2} ${(fromY + toY) / 2 - 110} ${cx} ${cy}`}
               fill="none"
               stroke="#FFF6D6"
-              strokeWidth="6"
-              strokeDasharray="16 12"
-              opacity="0.65"
+              strokeWidth="7"
+              strokeDasharray="18 12"
+              strokeLinecap="round"
+              opacity="0.7"
             />
           )}
           {/* Spinning Diamond Ring */}
           <g transform={`translate(${cx}, ${cy}) rotate(${rot})`} opacity={ringOp}>
-            <circle r="44" fill="none" stroke="#FFF9E6" strokeWidth="18" opacity="0.35" />
-            <circle r="38" fill="none" stroke={INK} strokeWidth="18" />
-            <circle r="38" fill="none" stroke="#F8F4E8" strokeWidth="11" />
-            <path d="M-26,-26 A36,36 0 0,1 20,-30" fill="none" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" />
+            <DiamondSnareRing r={42} rot={rot} ink={INK} haloId="kct-halo-throw" />
           </g>
           {/* Impact starburst on Wukong's head */}
           {impactFlash > 0 && (
-            <g transform={`translate(${toX}, ${toY}) scale(${0.6 + impactFlash * 0.7})`} opacity={impactFlash}>
+            <g transform={`translate(${toX}, ${toY}) scale(${0.6 + impactFlash * 0.72})`} opacity={impactFlash}>
               <polygon
-                points="0,-74 16,-24 68,-38 26,-4 64,40 12,24 -4,76 -18,22 -70,34 -26,-4 -60,-46 -12,-24"
+                points="0,-78 16,-24 72,-40 28,-4 68,42 12,24 -4,80 -18,22 -74,36 -26,-4 -64,-48 -12,-24"
                 fill="#FFF199"
                 stroke={INK}
                 strokeWidth="5"
+                strokeLinejoin="round"
               />
             </g>
           )}
@@ -307,54 +132,149 @@ const SingleStageProp: React.FC<{
       const ringY = prop.toY ?? 460;
       const fromX = prop.fromX ?? 580;
       const fromY = prop.fromY ?? 740;
+      const itemKind = prop.stolenItem ?? 'staff';
+      const isWater = itemKind === 'water';
       const pullP = interpolate(f, [6, 46], [0, 1], {
         extrapolateLeft: 'clamp',
         extrapolateRight: 'clamp',
         easing: Easing.inOut(Easing.cubic),
       });
-      const staffX = interpolate(pullP, [0, 1], [fromX, ringX]);
-      const staffY = interpolate(pullP, [0, 1], [fromY, ringY]);
-      const staffRot = interpolate(pullP, [0, 1], [12, 395]);
-      const staffScale = interpolate(pullP, [0.7, 1], [1, 0.2], {
-        extrapolateLeft: 'clamp',
-        extrapolateRight: 'clamp',
-      });
-      const pulse = 1 + Math.sin(f * 0.25) * 0.08;
+      // Water surges forward toward the ring, hits the barrier at f=26, then rebounds backward!
+      const waterP = isWater
+        ? interpolate(f, [4, 24, 48], [0, 0.82, -0.15], {
+            extrapolateLeft: 'clamp',
+            extrapolateRight: 'clamp',
+            easing: Easing.inOut(Easing.quad),
+          })
+        : pullP;
+      const itemX = interpolate(waterP, [0, 1], [fromX, ringX]);
+      const itemY = interpolate(waterP, [0, 1], [fromY, ringY]);
+      const itemRot = interpolate(pullP, [0, 1], [12, 395]);
+      const itemScale = isWater
+        ? interpolate(f, [4, 24, 48], [0.7, 1.18, 0.45], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })
+        : interpolate(pullP, [0.7, 1], [1, 0.2], {
+            extrapolateLeft: 'clamp',
+            extrapolateRight: 'clamp',
+          });
+      const pulse = 1 + Math.sin(f * 0.25) * 0.07;
+      const haloId = `kct-halo-suck-${Math.round(ringX)}-${Math.round(ringY)}`;
 
       return (
         <svg width="1920" height="1080" viewBox="0 0 1920 1080" style={{ position: 'absolute', inset: 0 }}>
+          <defs>
+            <radialGradient id={haloId}>
+              <stop offset="0%" stopColor="#FFF7D0" stopOpacity="0.62" />
+              <stop offset="65%" stopColor="#FFE196" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="#FFD26A" stopOpacity="0" />
+            </radialGradient>
+          </defs>
           {/* Swirling suction vortex */}
           <g transform={`translate(${ringX}, ${ringY})`}>
+            {/* Pull stream rays from weapon/element to ring */}
+            <path
+              d={`M${fromX - ringX},${fromY - ringY} Q${(fromX - ringX) * 0.45},${(fromY - ringY) * 0.3 - 60} 0,0`}
+              fill="none"
+              stroke={isWater ? '#9ADAF0' : itemKind === 'fire' ? '#FFB84D' : '#FFF4C2'}
+              strokeWidth="12"
+              strokeDasharray="24 18"
+              strokeDashoffset={isWater && f > 24 ? -f * 14 : f * 14}
+              strokeLinecap="round"
+              opacity={pullP < 0.96 ? 0.56 : 0}
+            />
             {[0, 1, 2].map((rIdx) => {
-              const rp = ((f * 0.03 + rIdx * 0.33) % 1);
-              const radius = interpolate(rp, [0, 1], [210, 48]);
+              const rp = ((f * 0.032 + rIdx * 0.33) % 1);
+              const radius = interpolate(rp, [0, 1], isWater ? [55, 225] : [225, 52]);
               return (
                 <circle
                   key={rIdx}
                   r={radius}
                   fill="none"
-                  stroke="#FFF2B8"
-                  strokeWidth="4"
-                  strokeDasharray="24 18"
+                  stroke={isWater ? '#9EDCF2' : rIdx === 1 ? '#FFE48C' : '#FFF8DC'}
+                  strokeWidth="5"
+                  strokeDasharray="28 20"
+                  strokeLinecap="round"
                   transform={`rotate(${rot * (rIdx % 2 === 0 ? 1 : -1)})`}
-                  opacity={interpolate(rp, [0, 0.3, 1], [0, 0.65, 0.1])}
+                  opacity={interpolate(rp, [0, 0.3, 1], [0, 0.72, 0.12])}
                 />
               );
             })}
             <g transform={`scale(${pulse})`}>
-              <circle r="66" fill="rgba(255,248,220,0.22)" />
-              <circle r="54" fill="none" stroke={INK} strokeWidth="22" />
-              <circle r="54" fill="none" stroke="#FAF6EA" strokeWidth="14" />
-              <path d="M-36,-38 A52,52 0 0,1 28,-44" fill="none" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" />
+              <DiamondSnareRing r={58} rot={rot} ink={INK} haloId={haloId} />
             </g>
           </g>
 
-          {/* Kim Cô Bổng being yanked away into the ring! */}
-          {pullP < 0.98 && (
-            <g transform={`translate(${staffX}, ${staffY}) rotate(${staffRot}) scale(${staffScale})`}>
-              <rect x="-12" y="-120" width="24" height="240" rx="12" fill="#C83E31" stroke={INK} strokeWidth="6" />
-              <rect x="-12" y="-120" width="24" height="44" rx="10" fill="#F2CC59" stroke={INK} strokeWidth="5" />
-              <rect x="-12" y="76" width="24" height="44" rx="10" fill="#F2CC59" stroke={INK} strokeWidth="5" />
+          {/* Stolen item specific to the deity/hero */}
+          {itemKind === 'staff' && pullP < 0.98 && (
+            <g transform={`translate(${itemX}, ${itemY}) rotate(${itemRot}) scale(${itemScale})`} strokeLinejoin="round">
+              <rect x="-13" y="-128" width="26" height="256" rx="12" fill="#C83E31" stroke={INK} strokeWidth="6" />
+              <rect x="-5" y="-82" width="6" height="164" fill="#EB7B62" opacity="0.55" />
+              <rect x="-15" y="-128" width="30" height="46" rx="9" fill="#F2CC59" stroke={INK} strokeWidth="5.5" />
+              <line x1="-14" y1="-102" x2="14" y2="-102" stroke={INK} strokeWidth="3.5" />
+              <rect x="-15" y="82" width="30" height="46" rx="9" fill="#F2CC59" stroke={INK} strokeWidth="5.5" />
+              <line x1="-14" y1="102" x2="14" y2="102" stroke={INK} strokeWidth="3.5" />
+            </g>
+          )}
+
+          {itemKind === 'weapons' && pullP < 0.98 && (
+            <g strokeLinejoin="round" strokeLinecap="round">
+              {/* Na Tra's Fire-Tipped Spear (Hỏa Tiêm Thương) */}
+              <g transform={`translate(${itemX}, ${itemY}) rotate(${itemRot}) scale(${itemScale})`}>
+                <rect x="-8" y="-120" width="16" height="236" rx="7" fill="#B5753C" stroke={INK} strokeWidth="5.5" />
+                <path d="M0,-168 L22,-116 L0,-102 L-22,-116 Z" fill="#E8ECEF" stroke={INK} strokeWidth="5.5" />
+                <path d="M-24,-108 Q0,-90 24,-108 L14,-82 Q0,-92 -14,-82 Z" fill="#D94532" stroke={INK} strokeWidth="4" />
+              </g>
+              {/* Na Tra's Universe Ring (Càn Khôn Quyển) */}
+              <g transform={`translate(${itemX - 42 * (1 - pullP)}, ${itemY + 34 * (1 - pullP)}) rotate(${-itemRot * 1.2}) scale(${itemScale * 0.85})`}>
+                <circle r="38" fill="none" stroke={INK} strokeWidth="18" />
+                <circle r="38" fill="none" stroke="#F4C753" strokeWidth="11" />
+                <circle r="38" fill="none" stroke="#FFF4B8" strokeWidth="4" strokeDasharray="16 14" />
+              </g>
+            </g>
+          )}
+
+          {itemKind === 'fire' && pullP < 0.98 && (
+            <g transform={`translate(${itemX}, ${itemY}) rotate(${itemRot * 0.6}) scale(${itemScale})`} strokeLinejoin="round" strokeLinecap="round">
+              {/* Hỏa Đức Tinh Quân's Fire-Spewing Gourd & Flames */}
+              <path d="M-64,20 C-80,-34 -26,-80 0,-112 C28,-74 82,-30 62,24 C36,64 -40,64 -64,20 Z" fill="#EC5824" stroke={INK} strokeWidth="5.5" />
+              <path d="M-38,18 C-46,-16 -10,-46 4,-74 C24,-44 46,-12 34,20 Z" fill="#FFB838" />
+              <path d="M-12,-48 H12 L16,-24 C34,-18 36,12 20,24 C36,42 26,74 0,74 C-26,74 -36,42 -20,24 C-36,12 -34,-18 -16,-24 Z" fill="#C93F2C" stroke={INK} strokeWidth="5.5" />
+              <path d="M-20,24 H20" stroke="#F4CB64" strokeWidth="6" />
+            </g>
+          )}
+
+          {itemKind === 'water' && f < 56 && (
+            <g transform={`translate(${itemX}, ${itemY}) scale(${itemScale})`} strokeLinejoin="round" strokeLinecap="round">
+              {/* Thủy Đức Tinh Quân's Surging Wave pushed back by the Diamond Ring */}
+              <path
+                d="M-128,44 C-112,-34 -38,-78 36,-64 C78,-56 106,-20 88,12 C72,38 38,34 46,8 C52,-12 22,-22 0,-10 C-36,8 -54,40 -42,58 L-128,44 Z"
+                fill="#5AA6C8"
+                stroke={INK}
+                strokeWidth="6"
+              />
+              <path d="M-98,26 C-76,-28 -16,-56 42,-44" fill="none" stroke="#E8F8FC" strokeWidth="7" />
+              <circle cx="92" cy="-34" r="11" fill="#BCE8F6" stroke={INK} strokeWidth="4" />
+              <circle cx="116" cy="-8" r="8" fill="#BCE8F6" stroke={INK} strokeWidth="3.5" />
+              <circle cx="72" cy="-58" r="7" fill="#E8F8FC" stroke={INK} strokeWidth="3" />
+            </g>
+          )}
+
+          {itemKind === 'sand' && pullP < 0.99 && (
+            <g strokeLinejoin="round">
+              {/* 18 Golden Kim Đan Sa beads streaming into the vortex */}
+              {Array.from({ length: 12 }, (_, idx) => {
+                const lag = Math.max(0, Math.min(1, pullP * 1.35 - idx * 0.04));
+                const bx = interpolate(lag, [0, 1], [fromX - 40 + (idx % 4) * 26, ringX]);
+                const by =
+                  interpolate(lag, [0, 1], [fromY - 40 + Math.floor(idx / 4) * 26, ringY]) -
+                  Math.sin(lag * Math.PI) * (35 + (idx % 3) * 18);
+                const r = interpolate(lag, [0.7, 1], [13, 3], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+                return (
+                  <g key={idx} transform={`translate(${bx}, ${by})`} opacity={lag < 0.98 ? 1 : 0}>
+                    <circle r={r} fill="#F5CB58" stroke={INK} strokeWidth="3.5" />
+                    <circle cx={-r * 0.3} cy={-r * 0.3} r={r * 0.3} fill="#FFF7CC" />
+                  </g>
+                );
+              })}
             </g>
           )}
         </svg>
@@ -366,45 +286,20 @@ const SingleStageProp: React.FC<{
     const cy = (prop.toY ?? 360) + Math.sin(f / 20) * 10;
     return (
       <svg width="1920" height="1080" viewBox="0 0 1920 1080" style={{ position: 'absolute', inset: 0 }}>
+        <defs>
+          <radialGradient id="kct-halo-orbit">
+            <stop offset="0%" stopColor="#FFF7D0" stopOpacity="0.6" />
+            <stop offset="100%" stopColor="#FFD26A" stopOpacity="0" />
+          </radialGradient>
+        </defs>
         <g transform={`translate(${cx}, ${cy})`}>
-          <circle r="78" fill="rgba(255, 240, 185, 0.25)" />
-          <circle r="60" fill="none" stroke={INK} strokeWidth="22" />
-          <circle r="60" fill="none" stroke="#FCF8EC" strokeWidth="14" />
-          <circle r="60" fill="none" stroke="#F5D782" strokeWidth="3" strokeDasharray="16 20" transform={`rotate(${rot * 0.4})`} />
+          <DiamondSnareRing r={62} rot={rot} ink={INK} haloId="kct-halo-orbit" />
         </g>
       </svg>
     );
   }
 
-  // 2. CÂN ĐẨU VÂN (Somersault Cloud swooping across!)
-  if (prop.type === 'can-dau-van') {
-    const dir = prop.direction ?? 'right';
-    const startX = dir === 'right' ? 280 : 1640;
-    const endX = dir === 'right' ? 1680 : 240;
-    const cx = prop.x ?? interpolate(frame, [0, Math.max(20, dur)], [startX, endX], { extrapolateRight: 'clamp', easing: Easing.inOut(Easing.cubic) });
-    const cy = (prop.y ?? 340) + Math.sin(frame / 18) * 12;
-
-    return (
-      <svg width="1920" height="1080" viewBox="0 0 1920 1080" style={{ position: 'absolute', inset: 0 }}>
-        <g transform={`translate(${cx}, ${cy}) scale(1.6)`} opacity="0.96">
-          {/* Speed lines */}
-          <line x1={dir === 'right' ? -220 : 120} y1="-8" x2={dir === 'right' ? -110 : 230} y2="-8" stroke="#FFE9A3" strokeWidth="6" strokeLinecap="round" opacity="0.7" />
-          <line x1={dir === 'right' ? -260 : 140} y1="16" x2={dir === 'right' ? -130 : 260} y2="16" stroke="#FFE9A3" strokeWidth="4" strokeLinecap="round" opacity="0.5" />
-          {/* Fluffy golden cloud */}
-          <path
-            d="M-92,24 C-112,24 -120,0 -100,-12 C-98,-36 -66,-44 -44,-32 C-30,-54 14,-56 32,-34 C58,-44 92,-28 92,-4 C114,0 112,26 88,26 Z"
-            fill="#FFF5D6"
-            stroke={INK}
-            strokeWidth="6"
-            strokeLinejoin="round"
-          />
-          <path d="M-54,10 Q-18,-4 22,10 Q52,18 76,6" fill="none" stroke="#E5B95C" strokeWidth="4" strokeLinecap="round" />
-        </g>
-      </svg>
-    );
-  }
-
-  // 3. POOF SMOKE (Transformation puff "Bùm!" / Lò Bát Quái burst)
+  // 3. POOF SMOKE (Storybook swirled auspicious cloud puff)
   if (prop.type === 'poof-smoke') {
     const f = frame - (prop.atFrame ?? 0);
     if (f < 0 || f > 42) return null;
@@ -413,182 +308,214 @@ const SingleStageProp: React.FC<{
     const op = interpolate(p, [0, 0.15, 0.7, 1], [0, 0.95, 0.85, 0]);
     return (
       <svg width="1920" height="1080" viewBox="0 0 1920 1080" style={{ position: 'absolute', inset: 0 }}>
-        <g transform={`translate(${prop.x}, ${prop.y}) scale(${sc})`} opacity={op}>
-          <circle cx="-46" cy="8" r="46" fill="#FBF7EE" stroke={INK} strokeWidth="4" />
-          <circle cx="48" cy="12" r="42" fill="#FBF7EE" stroke={INK} strokeWidth="4" />
-          <circle cx="0" cy="-34" r="52" fill="#FBF7EE" stroke={INK} strokeWidth="4" />
-          <circle cx="0" cy="12" r="54" fill="#FBF7EE" />
+        <g transform={`translate(${prop.x}, ${prop.y}) scale(${sc})`} opacity={op} strokeLinejoin="round" strokeLinecap="round">
+          <path
+            d="M-74,20 C-98,16 -104,-20 -72,-28 C-74,-66 -28,-82 -2,-58 C24,-86 78,-68 72,-26 C106,-18 98,26 66,32 C50,56 8,54 -10,40 C-30,54 -64,46 -74,20 Z"
+            fill="#FBF3DF"
+            stroke={INK}
+            strokeWidth="5.5"
+          />
+          <path
+            d="M-64,18 C-46,40 -22,38 -8,28 C12,42 44,42 58,24 C74,20 84,8 78,-4 C64,12 42,16 14,14 C-10,20 -42,16 -64,18 Z"
+            fill="#E7D3AE"
+            opacity="0.7"
+          />
+          <path d="M-40,-8 C-40,-26 -20,-30 -16,-14 C-14,-4 -24,-2 -26,-10" fill="none" stroke={INK} strokeWidth="4" opacity="0.6" />
+          <path d="M24,-16 C40,-18 48,-2 36,6 C28,12 20,2 26,-4" fill="none" stroke={INK} strokeWidth="4" opacity="0.6" />
         </g>
       </svg>
     );
   }
 
-  // 4. WEAPON CLASH SPARKS (Crisp anime/storybook impact burst)
-  if (prop.type === 'weapon-clash') {
-    const every = prop.every ?? 92;
-    const f = (frame - (prop.atFrame ?? 10)) % every;
-    if (frame < (prop.atFrame ?? 10) || f > 16) return null;
-    const p = f / 16;
-    const sc = interpolate(p, [0, 0.25, 1], [0.4, 1.45, 1.7]);
-    const op = interpolate(p, [0, 0.12, 1], [0, 1, 0]);
-    const k = Math.floor((frame - (prop.atFrame ?? 10)) / every);
-    const rot = (k * 47) % 90;
-    return (
-      <svg width="1920" height="1080" viewBox="0 0 1920 1080" style={{ position: 'absolute', inset: 0 }}>
-        {f < 3 && <rect width="1920" height="1080" fill="#FFF8DC" opacity={0.35 * (1 - f / 3)} />}
-        <g transform={`translate(${prop.x}, ${prop.y})`} opacity={op}>
-          {/* radial speed lines */}
-          {Array.from({ length: 14 }).map((_, i) => {
-            const a = (i / 14) * Math.PI * 2 + rot;
-            const r1 = 90 + p * 60;
-            const r2 = 190 + p * 160;
-            return (
-              <line
-                key={i}
-                x1={Math.cos(a) * r1}
-                y1={Math.sin(a) * r1}
-                x2={Math.cos(a) * r2}
-                y2={Math.sin(a) * r2}
-                stroke="#FFF3A8"
-                strokeWidth={9 - p * 6}
-                strokeLinecap="round"
-              />
-            );
-          })}
-          <g transform={`scale(${sc}) rotate(${rot})`}>
-            <circle r={42 + p * 55} fill="none" stroke="#FFE78C" strokeWidth={8 - p * 5} opacity={0.85} />
-            <polygon
-              points="0,-64 14,-20 56,-42 24,-6 68,14 20,16 36,60 0,24 -36,60 -20,16 -68,14 -24,-6 -56,-42 -14,-20"
-              fill="#FFF3A8"
-              stroke={INK}
-              strokeWidth="4.5"
-            />
-          </g>
-        </g>
-      </svg>
-    );
-  }
-
-  // 5. TAM MUỘI CHÂN HỎA (True Samadhi Fire + optional rain making it flare)
+  // 5. TAM MUỘI CHÂN HỎA (fallback for panels — full-stage scenes render unified fire in ChapterVisuals)
   if (prop.type === 'tam-muoi-fire') {
-    const flare = prop.rain ? 1.25 : 1.0;
+    const flare = (prop.rain ? 1.35 : 1.1) * interpolate(frame, [0, 20], [0, 1], { extrapolateRight: 'clamp' });
     const sway = Math.sin(frame * 0.22) * 8;
     return (
       <svg width="1920" height="1080" viewBox="0 0 1920 1080" style={{ position: 'absolute', inset: 0 }}>
-        {prop.rain && (
-          <g stroke="#9ED8F5" strokeWidth="3.5" strokeLinecap="round" opacity="0.55">
-            {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => {
-              const rx = ((i * 170 + 80) % 1800) + 60;
-              const ry = ((frame * 16 + i * 90) % 980);
-              return <line key={i} x1={rx} y1={ry} x2={rx - 18} y2={ry + 44} />;
-            })}
-          </g>
-        )}
-        <g transform={`translate(${prop.x}, ${prop.y}) scale(${flare})`}>
+        <g transform={`translate(${prop.x}, ${prop.y}) scale(${flare})`} strokeLinejoin="round">
           <path
-            d={`M-85,40 C-105,-20 -55,-80 ${-20 + sway},-135 C0,-90 25,-125 ${38 - sway},-150 C75,-90 105,-25 85,40 Z`}
-            fill="#FF6424"
+            d={`M-92,40 C-112,-24 -56,-84 ${-20 + sway},-142 C0,-94 26,-130 ${40 - sway},-156 C80,-92 112,-24 90,40 Z`}
+            fill="#EA5422"
             stroke={INK}
             strokeWidth="6"
-            strokeLinejoin="round"
-            opacity="0.92"
           />
-          <path
-            d={`M-52,36 C-62,-8 -25,-48 ${sway * 0.7},-88 C22,-55 56,-10 48,36 Z`}
-            fill="#FFD147"
-            opacity="0.95"
-          />
+          <path d={`M-58,36 C-68,-10 -26,-52 ${sway * 0.7},-94 C24,-58 60,-12 52,36 Z`} fill="#FFB432" />
+          <path d={`M-30,34 C-34,4 -12,-24 ${sway * 0.4},-52 C14,-28 32,2 28,34 Z`} fill="#FFF2A0" />
         </g>
       </svg>
     );
   }
 
-  // 6. KIM CÔ HAT / CIRCLET
+  // 6. KIM CÔ HAT / CIRCLET (Hoa mạo gấm đỏ + vòng Kim Cô chạm mây vàng)
   if (prop.type === 'kim-co-hat') {
     const bob = Math.sin(frame / 22) * 8;
     return (
       <svg width="1920" height="1080" viewBox="0 0 1920 1080" style={{ position: 'absolute', inset: 0 }}>
-        <g transform={`translate(${prop.x}, ${prop.y + bob})`}>
-          <circle r="66" fill="rgba(255, 224, 128, 0.24)" />
-          <path
-            d="M-54,18 C-56,-34 56,-34 54,18 Z"
-            fill="#D9533F"
-            stroke={INK}
-            strokeWidth="6"
-          />
-          <ellipse cx="0" cy="20" rx="60" ry="16" fill="#F2CC59" stroke={INK} strokeWidth="6" />
-          <circle cx="0" cy="-24" r="10" fill="#F2CC59" stroke={INK} strokeWidth="4" />
+        <defs>
+          <radialGradient id="hatGlow">
+            <stop offset="0%" stopColor="#FFE89E" stopOpacity="0.6" />
+            <stop offset="100%" stopColor="#F5BD4E" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <g transform={`translate(${prop.x}, ${prop.y + bob}) scale(1.18)`} strokeLinejoin="round" strokeLinecap="round">
+          <circle r="92" fill="url(#hatGlow)" />
+          {/* Flowing red brocade ribbons behind cap */}
+          <path d="M-42,20 Q-76,46 -94,68 L-74,76 Q-56,52 -28,30 Z" fill="#B83B2A" stroke={INK} strokeWidth="5" />
+          <path d="M42,20 Q76,46 94,68 L74,76 Q56,52 28,30 Z" fill="#B83B2A" stroke={INK} strokeWidth="5" />
+          {/* Embroidered crimson floral cap dome */}
+          <path d="M-56,20 C-62,-44 62,-44 56,20 Z" fill="#C94534" stroke={INK} strokeWidth="6" />
+          <path d="M-24,-24 Q0,-36 24,-24 M-44,0 Q0,-12 44,0" fill="none" stroke="#F4CB64" strokeWidth="4" opacity="0.85" />
+          {/* Jade/gold crown finial */}
+          <circle cx="0" cy="-36" r="11" fill="#F2CC59" stroke={INK} strokeWidth="5" />
+          <circle cx="0" cy="-36" r="4" fill="#FFF7D6" />
+          {/* Ornate Golden Kim Cô Circlet around the brim */}
+          <ellipse cx="0" cy="22" rx="64" ry="18" fill="#E8B442" stroke={INK} strokeWidth="6" />
+          <ellipse cx="0" cy="20" rx="52" ry="11" fill="#9E3124" stroke={INK} strokeWidth="3.5" />
+          {/* Twin curled cloud-ends of the Kim Cô headband in front */}
+          <path d="M-24,26 C-16,12 -4,12 -4,24 C-4,32 -14,34 -14,28 M24,26 C16,12 4,12 4,24 C4,32 14,34 14,28" fill="none" stroke="#FFF4C2" strokeWidth="4.5" />
         </g>
       </svg>
     );
   }
 
-  // 7. SỔ SINH TỬ + BÚT GẠCH TÊN
+  // 7. SỔ SINH TỬ + BÚT LÔNG GẠCH TÊN (Thread-bound classical Chinese ledger)
   if (prop.type === 'so-sinh-tu') {
     const crossP = prop.crossedOut
-      ? interpolate(frame, [18, 42], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })
+      ? interpolate(frame, [48, 78], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })
       : 0;
-    const bob = Math.sin(frame / 26) * 6;
+    const bob = Math.sin(frame / 26) * 5;
+    const brushX = interpolate(crossP, [0, 1], [-44, 60]);
+    const brushY = interpolate(crossP, [0, 1], [-48, 52]);
     return (
       <svg width="1920" height="1080" viewBox="0 0 1920 1080" style={{ position: 'absolute', inset: 0 }}>
-        <g transform={`translate(${prop.x}, ${prop.y + bob})`}>
-          <rect x="-72" y="-86" width="144" height="172" rx="12" fill="#E8D7B4" stroke={INK} strokeWidth="6" />
-          <rect x="-72" y="-86" width="24" height="172" rx="6" fill="#5D3A24" stroke={INK} strokeWidth="5" />
-          <line x1="-30" y1="-44" x2="50" y2="-44" stroke={INK} strokeWidth="5" strokeLinecap="round" />
-          <line x1="-30" y1="-12" x2="46" y2="-12" stroke={INK} strokeWidth="5" strokeLinecap="round" />
-          <line x1="-30" y1="20" x2="50" y2="20" stroke={INK} strokeWidth="5" strokeLinecap="round" />
-          <line x1="-30" y1="52" x2="36" y2="52" stroke={INK} strokeWidth="5" strokeLinecap="round" />
+        <g transform={`translate(${prop.x}, ${prop.y + bob}) scale(1.65)`} strokeLinejoin="round" strokeLinecap="round">
+          {/* Subtle mystical underworld parchment glow */}
+          <ellipse cx="0" cy="6" rx="126" ry="120" fill="#78D2C0" opacity="0.16" />
+          {/* Stacked page thickness underneath */}
+          <rect x="-86" y="-92" width="176" height="192" rx="8" fill="#C9B288" stroke={INK} strokeWidth="5" />
+          {/* Aged parchment main ledger cover/open page */}
+          <rect x="-92" y="-100" width="178" height="194" rx="7" fill="#F4E7C8" stroke={INK} strokeWidth="5.5" />
+          {/* Dark lacquer stitched binding spine */}
+          <rect x="-92" y="-100" width="28" height="194" rx="5" fill="#46322A" stroke={INK} strokeWidth="5" />
+          {/* Silk thread stitching knots along spine */}
+          {[-70, -24, 22, 68].map((sy) => (
+            <g key={sy}>
+              <line x1="-92" y1={sy} x2="-60" y2={sy} stroke="#F3D89A" strokeWidth="3.5" />
+              <circle cx="-68" cy={sy} r="2.5" fill="#F3D89A" />
+            </g>
+          ))}
+          {/* Classical double red-brown ledger frame */}
+          <rect x="-54" y="-86" width="128" height="166" fill="none" stroke="#9C4332" strokeWidth="2.8" />
+          <rect x="-48" y="-80" width="116" height="154" fill="none" stroke="#9C4332" strokeWidth="1.5" opacity="0.7" />
+          {/* Vertical ruled columns (ancient Chinese book layout) */}
+          {[-20, 8, 36].map((cx) => (
+            <line key={cx} x1={cx} y1="-80" x2={cx} y2="74" stroke="#B87A56" strokeWidth="1.6" opacity="0.65" />
+          ))}
+          {/* Simulated brush ink characters in vertical columns */}
+          <g stroke="#3A281E" strokeWidth="3.6" opacity="0.82">
+            <path d="M52,-64 h10 M57,-64 v16 M51,-40 h12 M57,-40 v14 M53,-16 h8 M52,-4 h10 M54,14 h9 M57,14 v18 M52,44 h10" />
+            <path d="M22,-64 h10 M24,-52 h8 M27,-52 v16 M22,-26 h10 M24,-12 h8 M27,-12 v18 M22,18 h10 M24,32 h8 M24,48 h9" />
+            <path d="M-8,-64 h10 M-5,-50 h8 M-3,-50 v14 M-8,-26 h10 M-6,-14 h8 M-3,-14 v16 M-8,14 h10 M-6,28 h9 M-8,46 h10" />
+            <path d="M-36,-62 h10 M-34,-48 h8 M-31,-48 v16 M-36,-22 h10 M-34,-8 h8 M-31,-8 v14 M-36,16 h10 M-34,34 h9" />
+          </g>
+          {/* Red title cartouche on top-right */}
+          <rect x="48" y="-76" width="16" height="22" fill="#B83B2A" opacity="0.85" />
+          {/* Dramatic vermilion calligraphy slash crossing out Wukong's name */}
           {crossP > 0 && (
-            <>
-              <line
-                x1="-38"
-                y1="-52"
-                x2={interpolate(crossP, [0, 1], [-38, 56])}
-                y2={interpolate(crossP, [0, 1], [-52, 56])}
-                stroke="#D93829"
-                strokeWidth="10"
+            <g>
+              <path
+                d={`M-44,-48 Q0,-6 ${brushX},${brushY}`}
+                fill="none"
+                stroke="#C93324"
+                strokeWidth="12"
                 strokeLinecap="round"
               />
-              <line
-                x1="56"
-                y1="-52"
-                x2={interpolate(crossP, [0.3, 1], [56, -38], { extrapolateLeft: 'clamp' })}
-                y2={interpolate(crossP, [0.3, 1], [-52, 56], { extrapolateLeft: 'clamp' })}
-                stroke="#D93829"
-                strokeWidth="10"
-                strokeLinecap="round"
-              />
-            </>
+              {crossP > 0.35 && (
+                <path
+                  d={`M58,-46 Q4,6 ${interpolate(crossP, [0.35, 1], [58, -44], { extrapolateLeft: 'clamp' })},${interpolate(crossP, [0.35, 1], [-46, 54], { extrapolateLeft: 'clamp' })}`}
+                  fill="none"
+                  stroke="#C93324"
+                  strokeWidth="12"
+                  strokeLinecap="round"
+                />
+              )}
+              {/* Small vermilion ink splatters */}
+              {crossP > 0.6 && (
+                <g fill="#C93324" opacity="0.85">
+                  <circle cx="-38" cy="36" r="4" />
+                  <circle cx="46" cy="40" r="3.2" />
+                  <circle cx="14" cy="-38" r="2.8" />
+                </g>
+              )}
+              {/* Animated red-dipped brush tip during slash */}
+              {crossP < 0.98 && (
+                <g transform={`translate(${brushX + 8}, ${brushY - 6}) rotate(26)`}>
+                  <rect x="-5" y="-68" width="10" height="54" rx="4" fill="#9E6838" stroke={INK} strokeWidth="2.8" />
+                  <path d="M-6,-14 L6,-14 L0,10 Z" fill="#C93324" stroke={INK} strokeWidth="2" />
+                </g>
+              )}
+            </g>
           )}
         </g>
       </svg>
     );
   }
 
-  // 8. PEACH OR KIM ĐAN GOURD
+  // 8. PEACH OR KIM ĐAN GOURD (Bàn Đào Tiên / Hồ Lô Kim Đan)
   if (prop.type === 'peach-gourd') {
     const bob = Math.sin(frame / 22) * 8;
     const isPeach = (prop.mode ?? 'peach') === 'peach';
     return (
       <svg width="1920" height="1080" viewBox="0 0 1920 1080" style={{ position: 'absolute', inset: 0 }}>
-        <g transform={`translate(${prop.x}, ${prop.y + bob})`}>
+        <g transform={`translate(${prop.x}, ${prop.y + bob}) scale(1.12)`} strokeLinejoin="round" strokeLinecap="round">
+          <circle r="76" fill={isPeach ? 'rgba(255, 198, 200, 0.28)' : 'rgba(255, 220, 128, 0.28)'} />
           {isPeach ? (
             <>
+              {/* Woody stem */}
+              <path d="M-2,-52 Q4,-72 16,-78" fill="none" stroke="#7A4C2A" strokeWidth="6" />
+              {/* Twin veined jade leaves */}
+              <path d="M2,-56 Q34,-84 58,-56 Q28,-38 2,-56 Z" fill="#7BA34B" stroke={INK} strokeWidth="4.8" />
+              <path d="M6,-56 Q28,-62 46,-56" fill="none" stroke="#537230" strokeWidth="2.6" />
+              <path d="M-4,-54 Q-32,-76 -52,-50 Q-24,-36 -4,-54 Z" fill="#8FB558" stroke={INK} strokeWidth="4.5" />
+              {/* Lush cel-shaded Immortal Peach */}
               <path
-                d="M0,-58 C46,-40 62,14 30,48 C14,62 -14,62 -30,48 C-62,14 -46,-40 0,-58 Z"
-                fill="#F78E9B"
+                d="M0,-58 C48,-40 66,12 32,48 C14,64 -14,64 -32,48 C-66,12 -48,-40 0,-58 Z"
+                fill="#F5A69E"
                 stroke={INK}
                 strokeWidth="6"
               />
-              <ellipse cx="-14" cy="-12" rx="12" ry="20" fill="#FFD0D6" opacity="0.65" />
-              <path d="M4,-54 Q30,-76 48,-52 Q24,-40 4,-54 Z" fill="#6AA85B" stroke={INK} strokeWidth="5" />
+              {/* Warm cream-gold blush + cel shadow */}
+              <path
+                d="M0,-54 C-42,-36 -56,10 -28,44 C-14,56 6,58 18,52 C-16,44 -34,8 -22,-26 C-14,-42 -6,-50 0,-54 Z"
+                fill="#FCE2B4"
+                opacity="0.72"
+              />
+              <path d="M12,-46 C44,-26 52,16 26,44 C46,24 48,-16 12,-46 Z" fill="#D96A6C" opacity="0.45" />
+              <path d="M0,-54 Q-12,-4 0,48" fill="none" stroke="#C76963" strokeWidth="3.5" opacity="0.55" />
+              <ellipse cx="-18" cy="-16" rx="9" ry="17" transform="rotate(14 -18 -16)" fill="#FFF8EE" opacity="0.72" />
             </>
           ) : (
             <>
-              <circle cx="0" cy="24" r="42" fill="#E3A84B" stroke={INK} strokeWidth="6" />
-              <circle cx="0" cy="-26" r="26" fill="#E3A84B" stroke={INK} strokeWidth="6" />
-              <rect x="-12" y="-60" width="24" height="14" rx="4" fill="#9E3B2E" stroke={INK} strokeWidth="5" />
-              <line x1="-22" y1="-2" x2="22" y2="-2" stroke="#9E3B2E" strokeWidth="7" strokeLinecap="round" />
+              {/* Sculpted Golden Calabash Elixir Gourd (Hồ Lô Kim Đan) */}
+              <path
+                d="M-12,-62 H12 L14,-46 C34,-42 38,-14 22,-4 C46,6 54,48 26,64 C10,72 -10,72 -26,64 C-54,48 -46,6 -22,-4 C-38,-14 -34,-42 -14,-46 Z"
+                fill="#E3A442"
+                stroke={INK}
+                strokeWidth="6"
+              />
+              {/* Cel shadow on right curve */}
+              <path d="M14,-40 C28,-32 28,-12 16,-4 C38,8 42,44 18,62 C36,52 44,14 20,-4 C34,-14 30,-38 14,-40 Z" fill="#B87622" opacity="0.52" />
+              {/* Sunlit highlight */}
+              <ellipse cx="-16" cy="28" rx="9" ry="20" transform="rotate(-10 -16 28)" fill="#FCE5A8" opacity="0.7" />
+              <ellipse cx="-12" cy="-24" rx="5" ry="10" fill="#FCE5A8" opacity="0.7" />
+              {/* Carved cinnabar stopper */}
+              <path d="M-14,-62 H14 L18,-76 H-18 Z" fill="#A63528" stroke={INK} strokeWidth="5" />
+              {/* Crimson silk waist cord + bow + hanging tassel */}
+              <path d="M-24,-4 Q0,4 24,-4" fill="none" stroke="#B83227" strokeWidth="9" />
+              <path d="M-24,-4 Q0,4 24,-4" fill="none" stroke="#F4CB64" strokeWidth="2.5" strokeDasharray="6 6" />
+              <path d="M14,-2 Q36,8 30,28 M12,0 Q26,18 20,36" fill="none" stroke="#B83227" strokeWidth="5" />
+              <circle cx="14" cy="-2" r="6" fill="#F2CC59" stroke={INK} strokeWidth="3" />
             </>
           )}
         </g>
@@ -596,138 +523,147 @@ const SingleStageProp: React.FC<{
     );
   }
 
-  // 9. ÁO CÀ SA (Stolen Kasaya robe)
+  // 9. ÁO CÀ SA (Embroidered Ceremonial Kasaya Robe)
   if (prop.type === 'ao-ca-sa') {
     const bob = Math.sin(frame / 24) * 7;
     return (
       <svg width="1920" height="1080" viewBox="0 0 1920 1080" style={{ position: 'absolute', inset: 0 }}>
-        <g transform={`translate(${prop.x}, ${prop.y + bob})`}>
-          <circle r="76" fill="rgba(255, 212, 102, 0.24)" />
+        <defs>
+          <radialGradient id="kasayaGlow">
+            <stop offset="0%" stopColor="#FFE89C" stopOpacity="0.6" />
+            <stop offset="100%" stopColor="#F0B542" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <g transform={`translate(${prop.x}, ${prop.y + bob}) scale(1.14)`} strokeLinejoin="round" strokeLinecap="round">
+          <circle r="102" fill="url(#kasayaGlow)" />
+          {/* Draped ceremonial robe silhouette */}
           <path
-            d="M-54,-46 L54,-46 L68,54 L-68,54 Z"
-            fill="#C83E31"
+            d="M-64,-54 C-24,-64 24,-64 64,-54 L84,48 C48,66 -48,66 -84,48 Z"
+            fill="#C43B2E"
             stroke={INK}
             strokeWidth="6"
-            strokeLinejoin="round"
           />
-          <path d="M-54,-46 L68,54" stroke="#F2CC59" strokeWidth="14" />
-          <rect x="-54" y="-46" width="108" height="18" fill="#F2CC59" stroke={INK} strokeWidth="5" />
+          {/* Cel fold shadows */}
+          <path d="M-68,48 L-44,-46 L-26,-44 L-40,56 Z M36,-46 L58,54 L76,46 L56,-48 Z" fill="#96281E" opacity="0.55" />
+          {/* Golden patchwork brocade grid ("Phúc điền y") */}
+          <g stroke="#EFC457" strokeWidth="5.5" fill="none">
+            <path d="M-62,-32 H62 M-70,6 H70 M-76,40 H76" />
+            <path d="M-32,-50 L-44,54 M0,-54 V58 M32,-50 L44,54" />
+          </g>
+          {/* Wide gold brocade collar border */}
+          <path d="M-64,-54 C-24,-64 24,-64 64,-54 L58,-34 C22,-42 -22,-42 -58,-34 Z" fill="#EBBF52" stroke={INK} strokeWidth="5" />
+          {/* Diagonal sash + jeweled lotus clasp */}
+          <path d="M-56,-44 L66,46" stroke="#F4CF67" strokeWidth="14" />
+          <path d="M-56,-44 L66,46" stroke={INK} strokeWidth="3.5" strokeDasharray="8 6" opacity="0.45" />
+          <circle cx="-18" cy="-16" r="14" fill="#F7DC84" stroke={INK} strokeWidth="4.5" />
+          <circle cx="-18" cy="-16" r="6" fill="#3D9B8B" stroke={INK} strokeWidth="2.5" />
         </g>
       </svg>
     );
   }
 
-  // 10. SỔ KIẾP NẠN (Wordless illustrated scroll with glowing checkmarks & 1 added red seal)
+  // 10. SỔ KIẾP NẠN (Ornate Illustrated Scroll + 81st Red Vermilion Seal)
   if (prop.type === 'so-kiep-nan') {
     const switched = frame > Math.floor(dur * 0.52);
     const pop = switched
-      ? interpolate(frame, [Math.floor(dur * 0.52), Math.floor(dur * 0.52) + 12], [1.14, 1], {
+      ? interpolate(frame, [Math.floor(dur * 0.52), Math.floor(dur * 0.52) + 12], [1.16, 1], {
           extrapolateLeft: 'clamp',
           extrapolateRight: 'clamp',
         })
       : 1;
     return (
       <svg width="1920" height="1080" viewBox="0 0 1920 1080" style={{ position: 'absolute', inset: 0 }}>
-        <g transform={`translate(${prop.x}, ${prop.y}) scale(${pop})`}>
-          {/* Wooden scroll rollers */}
-          <rect x="-112" y="-76" width="18" height="152" rx="6" fill="#8C5B35" stroke={INK} strokeWidth="4" />
-          <rect x="94" y="-76" width="18" height="152" rx="6" fill="#8C5B35" stroke={INK} strokeWidth="4" />
-          {/* Parchment scroll sheet */}
-          <rect x="-94" y="-64" width="188" height="128" fill="#F6ECD8" stroke={INK} strokeWidth="4" />
-          {/* Decorative brush lines representing recorded trials */}
-          {[-34, -10, 14].map((ry) => (
-            <line key={ry} x1="-66" y1={ry} x2="66" y2={ry} stroke="#7A624B" strokeWidth="5" strokeLinecap="round" opacity="0.65" />
+        <g transform={`translate(${prop.x}, ${prop.y}) scale(${pop * 1.15})`} strokeLinejoin="round" strokeLinecap="round">
+          {/* Silk brocade backing */}
+          <rect x="-120" y="-76" width="240" height="152" rx="6" fill="#C48F47" stroke={INK} strokeWidth="5" />
+          {/* Warm parchment sheet */}
+          <rect x="-106" y="-64" width="212" height="128" fill="#FAF0D8" stroke={INK} strokeWidth="4" />
+          <rect x="-98" y="-56" width="196" height="112" fill="none" stroke="#C89E56" strokeWidth="2" />
+          {/* Turned wooden scroll rollers with gold end knobs */}
+          {[-126, 108].map((rx, i) => (
+            <g key={i}>
+              <rect x={rx} y="-88" width="18" height="176" rx="6" fill="#7D4829" stroke={INK} strokeWidth="4.5" />
+              <rect x={rx - 3} y="-94" width="24" height="16" rx="4" fill="#E8B84E" stroke={INK} strokeWidth="3.5" />
+              <rect x={rx - 3} y="78" width="24" height="16" rx="4" fill="#E8B84E" stroke={INK} strokeWidth="3.5" />
+            </g>
           ))}
-          {/* Added red vermilion stamp when Quan Âm adds the 81st trial */}
-          <circle
-            cx="42"
-            cy="34"
-            r="16"
-            fill={switched ? '#C84435' : 'none'}
-            stroke={switched ? '#8E281E' : '#B89F82'}
-            strokeWidth="3.5"
-            strokeDasharray={switched ? undefined : '5 4'}
-          />
+          {/* Recorded trials brush columns & tiny red check dots */}
+          {[-72, -46, -20, 6].map((cx) => (
+            <g key={cx}>
+              <line x1={cx} y1="-42" x2={cx} y2="36" stroke="#6E523A" strokeWidth="4.5" opacity="0.7" />
+              <circle cx={cx} cy="-46" r="3.5" fill="#B83B2A" />
+            </g>
+          ))}
+          {/* 81st trial square vermilion seal stamp */}
+          <g transform="translate(56, 8) rotate(-4)">
+            <rect
+              x="-24"
+              y="-24"
+              width="48"
+              height="48"
+              rx="6"
+              fill={switched ? '#B83426' : 'none'}
+              stroke={switched ? '#7D1E14' : '#B89F82'}
+              strokeWidth="4"
+              strokeDasharray={switched ? undefined : '6 5'}
+            />
+            {switched && (
+              <>
+                <rect x="-18" y="-18" width="36" height="36" rx="3" fill="none" stroke="#F8D8B2" strokeWidth="2" />
+                <text x="0" y="7" textAnchor="middle" fontSize="22" fontWeight="900" fill="#FFF2DC" fontFamily="serif">
+                  八一
+                </text>
+              </>
+            )}
+          </g>
         </g>
       </svg>
     );
   }
 
-  // 11. HEAVENLY ARMY SILHOUETTES (Conveys scale of 100k heavenly soldiers / 36 thunder generals)
-  if (prop.type === 'heavenly-army') {
-    const side = prop.side ?? 'right';
-    const base =
-      side === 'right'
-        ? [1060, 1180, 1300, 1420, 1540, 1660, 1780, 1900]
-        : side === 'left'
-        ? [20, 140, 260, 380, 500, 620, 740]
-        : [40, 160, 280, 400, 1520, 1640, 1760, 1880];
-    const ranks = [
-      { dy: 470, sc: 0.7, op: 0.32 },
-      { dy: 560, sc: 0.95, op: 0.5 },
-    ];
-    const advance = interpolate(frame, [0, 60], [side === 'left' ? -60 : 60, 0], { extrapolateRight: 'clamp' });
-    return (
-      <svg
-        width="1920"
-        height="1080"
-        viewBox="0 0 1920 1080"
-        style={{ position: 'absolute', inset: 0, zIndex: 7 }}
-      >
-        {/* banners */}
-        {base.filter((_, i) => i % 3 === 0).map((px, i) => (
-          <g key={`b${i}`} transform={`translate(${px + advance + 30}, ${360 + Math.sin((frame + i * 20) / 22) * 4})`} opacity="0.55">
-            <line x1="0" y1="0" x2="0" y2="200" stroke="#3D2C20" strokeWidth="6" />
-            <path d={`M0,0 L${70 + Math.sin(frame / 8 + i) * 8},16 L0,48 Z`} fill="#C8452E" stroke="#3D2C20" strokeWidth="4" />
-          </g>
-        ))}
-        {ranks.map((rank, r) => (
-          <g key={r} opacity={rank.op}>
-            {base.map((px, i) => {
-              const step = Math.abs(Math.sin((frame + i * 11 + r * 7) / 9));
-              const py = rank.dy - step * 8;
-              const x = px + advance + (r % 2) * 60;
-              return (
-                <g key={i} transform={`translate(${x}, ${py}) scale(${rank.sc})`}>
-                  <line x1="-26" y1="-95" x2="-12" y2="80" stroke="#3D2C20" strokeWidth="5" />
-                  <polygon points="-26,-115 -34,-90 -18,-90" fill="#3D2C20" />
-                  <circle cx="0" cy="-28" r="28" fill="#4A3628" />
-                  <path d="M-24,4 L24,4 L30,78 L-30,78 Z" fill="#4A3628" />
-                </g>
-              );
-            })}
-          </g>
-        ))}
-      </svg>
-    );
-  }
-
-  // 12. GOLDEN HALO BURST (Đấu Chiến Thắng Phật finale!)
+  // 12. GOLDEN HALO BURST (Ornate Sacred Lotus Halo for Đấu Chiến Thắng Phật)
   if (prop.type === 'halo-burst') {
     const rot = frame * 0.35;
     const grow = interpolate(frame, [0, 24], [0.2, 1.25], { extrapolateRight: 'clamp', easing: Easing.out(Easing.back(1.6)) });
-    const pulse = grow * (0.94 + Math.sin(frame / 24) * 0.06);
+    const pulse = grow * (0.95 + Math.sin(frame / 24) * 0.05);
     return (
       <svg width="1920" height="1080" viewBox="0 0 1920 1080" style={{ position: 'absolute', inset: 0, zIndex: 8 }}>
-        <g transform={`translate(${prop.x}, ${prop.y}) rotate(${rot}) scale(${pulse})`} opacity="0.85">
-          <circle r="190" fill="rgba(255, 224, 120, 0.25)" />
-          <circle r="150" fill="none" stroke="#FFE082" strokeWidth="5" strokeDasharray="18 14" />
-          {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((deg) => (
-            <line
-              key={deg}
-              x1="0"
-              y1="-165"
-              x2="0"
-              y2="-240"
-              stroke="#FFE699"
-              strokeWidth="6"
-              strokeLinecap="round"
-              transform={`rotate(${deg})`}
-            />
-          ))}
+        <defs>
+          <radialGradient id="sacredHaloGrad">
+            <stop offset="0%" stopColor="#FFF8CC" stopOpacity="0.82" />
+            <stop offset="55%" stopColor="#FFE082" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="#F5B43B" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <g transform={`translate(${prop.x}, ${prop.y}) scale(${pulse})`} opacity="0.9">
+          <circle r="270" fill="url(#sacredHaloGrad)" />
+          <g transform={`rotate(${rot})`}>
+            {/* Concentric engraved gold rings */}
+            <circle r="158" fill="none" stroke="#B67B24" strokeWidth="9" opacity="0.6" />
+            <circle r="158" fill="none" stroke="#FFF1A8" strokeWidth="5" />
+            <circle r="134" fill="none" stroke="#FFE288" strokeWidth="3" strokeDasharray="14 10" />
+            {/* Alternating long & short sacred rays */}
+            {Array.from({ length: 24 }, (_, idx) => {
+              const deg = idx * 15;
+              const isLong = idx % 2 === 0;
+              return (
+                <path
+                  key={deg}
+                  d={isLong ? 'M-5,-168 L0,-252 L5,-168 Z' : 'M-3,-168 L0,-212 L3,-168 Z'}
+                  fill="#FFF2B0"
+                  opacity={isLong ? 0.9 : 0.65}
+                  transform={`rotate(${deg})`}
+                />
+              );
+            })}
+          </g>
         </g>
       </svg>
     );
+  }
+
+  if (prop.type === 'god-rays' || prop.type === 'clash-aura' || prop.type === 'treasure-halo') {
+    return <StageHaloProp prop={prop} frame={frame} />;
   }
 
   return <MagicProp prop={prop} frame={frame} dur={dur} />;

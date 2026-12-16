@@ -9,8 +9,8 @@ const ATTACK_PERIOD = 92;
 const STRIKE_CONTACT = 16; // frame chạm đòn trong chu kỳ attack (xem ChibiRig)
 const MAX_FIGHT_GAP = 470; // khoảng cách tối đa giữa hai người đang đánh nhau (px)
 
-const OPPONENT_ACTIONS = new Set(['attack', 'guard', 'hit', 'defeat', 'faint', 'idle']);
-const IMPACT_PROPS = new Set(['weapon-clash', 'kim-cuong-trac', 'buddha-palm', 'bat-quai-lo', 'lightning-ring']);
+const OPPONENT_ACTIONS = new Set(['attack', 'guard', 'hit', 'defeat', 'faint', 'idle', 'cower']);
+const IMPACT_PROPS = new Set(['weapon-clash', 'kim-cuong-trac', 'buddha-palm', 'bat-quai-lo', 'lightning-ring', 'shockwave']);
 
 const facing = (a: ActorPlacement) => (a.flipX ? -1 : 1);
 
@@ -36,6 +36,7 @@ export function choreographBeat(
     actors.forEach((o, i) => {
       if (i === attackerIdx || !OPPONENT_ACTIONS.has(o.action ?? 'idle')) return;
       if (facing(o) === dir) return;
+      if (Math.abs((o.y ?? 950) - (a.y ?? 950)) > 200) return;
       const gap = (o.x - a.x) * dir;
       if (gap > 0 && gap < bestGap) {
         best = i;
@@ -55,15 +56,52 @@ export function choreographBeat(
       const bothAttack = o.action === 'attack';
       if (bothAttack) {
         // Đánh xen kẽ thay vì vung cùng lúc như soi gương
-        o.actionDelayFrames = (o.actionDelayFrames ?? 0) + ATTACK_PERIOD / 2;
+        o.actionDelayFrames = (a.actionDelayFrames ?? 0) + ATTACK_PERIOD / 2;
       }
       const contact = (a.delayFrames ?? 0) + (a.actionDelayFrames ?? 0) + STRIKE_CONTACT;
-      const midX = ((a.toX ?? a.x) + (o.toX ?? o.x)) / 2;
-      props = props?.map((p) =>
-        p.type === 'weapon-clash'
-          ? { ...p, atFrame: contact, every: bothAttack ? ATTACK_PERIOD / 2 : ATTACK_PERIOD, x: midX }
-          : p
-      );
+      // A defeated or fainted opponent stays down. Strike once, then hold the guard pose.
+      const terminal = o.action === 'defeat' || o.action === 'faint';
+      if (terminal) {
+        a.singleStrike = true;
+        o.toX = undefined;
+      }
+      actors.forEach((target, i) => {
+        if (target.action === 'hit' || target.action === 'defeat') {
+          target.actionDelayFrames = Math.max(0, contact - (target.delayFrames ?? 0) + Math.max(0, i - best) * 7);
+        }
+      });
+      const contactX = o.x - dir * 125 * (o.scale ?? 0.84);
+      const contactY = o.y - 96 * (o.scale ?? 0.84);
+      const hasClash = Boolean(props?.some((p) => p.type === 'weapon-clash'));
+      if (hasClash) {
+        props = props?.map((p) =>
+          p.type === 'weapon-clash'
+            ? {
+                ...p,
+                atFrame: contact,
+                every: terminal ? Number.MAX_SAFE_INTEGER : bothAttack ? ATTACK_PERIOD / 2 : ATTACK_PERIOD,
+                x: contactX,
+                y: contactY,
+              }
+            : p
+        );
+      } else {
+        // Auto-add an expanding storybook shockwave on un-clashed attacks so every blow feels weighty
+        props = [
+          ...(props ?? []),
+          {
+            type: 'shockwave',
+            x: contactX,
+            y: contactY,
+            atFrame: contact,
+            every: terminal ? Number.MAX_SAFE_INTEGER : ATTACK_PERIOD,
+            color: 'gold',
+          },
+        ];
+      }
+    } else {
+      // Solo attack flourish (e.g., #17 đập bàn bỏ về): strike once cleanly instead of manic looping
+      a.singleStrike = true;
     }
   }
 
@@ -80,30 +118,64 @@ export function choreographBeat(
   return { actors, props };
 }
 
-/** Frames (relative to beat start) where the camera should kick */
-export function impactFrames(
+/**
+ * Đòn chạm kèm vị trí, để vẽ ngôi sao lóe và quyết định có nháy "impact frame" hay không.
+ * Theo video tham khảo: impact frame 3 khung chỉ dành cho đòn mạnh (đòn đầu tiên của một
+ * pha đánh, chưởng Như Lai, Kim cương trác, lò Bát quái nổ, hoặc shakeAt đặt tay);
+ * các đòn lặp lại trong cùng pha chỉ có sao lóe + rung nhẹ.
+ */
+export interface ImpactEvent {
+  frame: number;
+  strong: boolean;
+  x: number;
+  y: number;
+}
+
+export function impactEvents(
   beat: { actors: ActorPlacement[]; props?: StagePropSpec[]; cameraFocus?: CameraFocus; camera?: string },
   beatDur: number
-): number[] {
-  const out: number[] = [];
-  if (beat.cameraFocus?.shakeAt !== undefined) out.push(beat.cameraFocus.shakeAt);
-  if (beat.camera === 'shake') out.push(0);
+): ImpactEvent[] {
+  const out: ImpactEvent[] = [];
+  const fx = beat.cameraFocus?.x ?? 960;
+  const fy = beat.cameraFocus?.y ?? 560;
+  if (beat.cameraFocus?.shakeAt !== undefined) out.push({ frame: beat.cameraFocus.shakeAt, strong: true, x: fx, y: fy });
+  if (beat.camera === 'shake') out.push({ frame: 0, strong: false, x: fx, y: fy });
   for (const p of beat.props ?? []) {
+    const px = (p as { x?: number }).x ?? fx;
+    const py = (p as { y?: number }).y ?? fy;
     if (p.type === 'weapon-clash') {
       const every = p.every ?? ATTACK_PERIOD;
-      for (let f = p.atFrame ?? 10; f < beatDur; f += every) out.push(f);
+      let first = true;
+      for (let f = p.atFrame ?? 10; f < beatDur; f += every) {
+        const reverse=every===ATTACK_PERIOD/2 && (f-(p.atFrame??10))%ATTACK_PERIOD!==0;
+        const target=reverse ? beat.actors.find(a=>a.action==='attack') : undefined;
+        out.push({frame:f, strong:first, x:target ? target.x + facing(target)*125*(target.scale??.84) : px, y:py});
+        first = false;
+      }
     } else if (p.type === 'kim-cuong-trac' && p.mode === 'throw') {
-      out.push((p.atFrame ?? 0) + 26);
+      out.push({ frame: (p.atFrame ?? 0) + 26, strong: true, x: px, y: py });
     } else if (p.type === 'buddha-palm') {
-      out.push(p.atFrame ?? 0);
+      out.push({ frame: p.atFrame ?? 0, strong: true, x: px, y: py });
     } else if (p.type === 'bat-quai-lo' && p.burstAt !== undefined) {
-      out.push(p.burstAt);
+      out.push({ frame: p.burstAt, strong: true, x: px, y: py });
+    } else if (p.type === 'shockwave') {
+      const every = p.every ?? Number.MAX_SAFE_INTEGER;
+      for (let f = p.atFrame ?? 10; f < beatDur; f += every) {
+        out.push({ frame: f, strong: f === (p.atFrame ?? 10), x: px, y: py });
+      }
     }
   }
-  // de-dupe impacts closer than 5 frames
-  return out
-    .sort((x, y) => x - y)
-    .filter((f, i, arr) => i === 0 || f - arr[i - 1] > 5);
+  out.sort((a, b) => a.frame - b.frame);
+  const dedup: ImpactEvent[] = [];
+  for (const e of out) {
+    const last = dedup[dedup.length - 1];
+    if (last && e.frame - last.frame <= 5) {
+      last.strong = last.strong || e.strong;
+      continue;
+    }
+    dedup.push({ ...e });
+  }
+  return dedup;
 }
 
 export interface SfxEvent {
@@ -123,7 +195,7 @@ export function collectSfx(direction: SceneDirection, dur: number, cloudEntrance
   const events: SfxEvent[] = [];
   const add = (frame: number, sound: string, volume: number, limit = dur) => {
     const f = Math.round(frame);
-    if (f < 0 || f >= limit) return;
+    if (f < 0 || f >= Math.min(limit,dur)) return;
     events.push({ frame: f, sound, volume, lengthFrames: LEN[sound] ?? 60 });
   };
 
@@ -148,7 +220,7 @@ export function collectSfx(direction: SceneDirection, dur: number, cloudEntrance
     const { actors, props } = choreographBeat(rawBeat.actors ?? direction.actors, rawBeat.props ?? direction.props, cameraFocus);
     const at = (f: number, sound: string, vol: number) => add(start + f, sound, vol, end + 20);
 
-    if (prev && (bg !== prevBg || Boolean(split) !== Boolean(prev.splitScreen)) && !overlay) at(0, 'whoosh', 0.3);
+    if (prev && props?.some(p=>p.type==='can-dau-van') && (bg !== prevBg || Boolean(split) !== Boolean(prev.splitScreen)) && !overlay) at(0, 'whoosh', 0.3);
 
     if (overlay && JSON.stringify(overlay) !== JSON.stringify(prevOverlay)) {
       if (overlay.type === 'title-card') at(2, 'gong', 0.45);
@@ -156,7 +228,7 @@ export function collectSfx(direction: SceneDirection, dur: number, cloudEntrance
       else at(2, 'drum', 0.45);
     }
     if (split && (!prev || !prev.splitScreen)) at(2, 'drum', 0.4);
-    if (cameraFocus?.shakeAt !== undefined) at(cameraFocus.shakeAt, 'boom', 0.42);
+    if (cameraFocus?.shakeAt !== undefined) at(cameraFocus.shakeAt, 'boom', 0.26);
 
     let hasAttackSound = false;
     for (const p of props ?? []) {
@@ -166,8 +238,8 @@ export function collectSfx(direction: SceneDirection, dur: number, cloudEntrance
           const every = p.every ?? ATTACK_PERIOD;
           let n = 0;
           for (let f = p.atFrame ?? 10; f < len && n < 6; f += every, n++) {
-            at(f, 'clash', 0.36);
-            at(f, 'hit', 0.32);
+            at(f, 'clash', n === 0 ? .33 : .22);
+            at(f, 'hit', 0.26);
           }
           hasAttackSound = true;
           break;
@@ -198,7 +270,7 @@ export function collectSfx(direction: SceneDirection, dur: number, cloudEntrance
           at(6, 'ding', 0.38);
           break;
         case 'so-sinh-tu':
-          at(10, 'scribble', 0.4);
+          at(48, 'scribble', 0.32);
           break;
         case 'peach-gourd':
           at(4, 'pop', 0.35);
@@ -252,6 +324,14 @@ export function collectSfx(direction: SceneDirection, dur: number, cloudEntrance
         case 'pop-label':
           at(af, 'pop', 0.45);
           break;
+        case 'daoist-duel':
+          at(af, 'poof', 0.42);
+          at(af + 68, 'poof', 0.4);
+          at(af + 148, 'boing', 0.34);
+          break;
+        case 'shockwave':
+          at(af, 'hit', 0.32);
+          break;
       }
     }
 
@@ -261,23 +341,27 @@ export function collectSfx(direction: SceneDirection, dur: number, cloudEntrance
       if (a.enterFrom === 'left' || a.enterFrom === 'right') at(a.delayFrames ?? 0, 'swish', 0.18);
       switch (a.action) {
         case 'attack':
-          for (let f = d + 9, n = 0; f < len && n < 4; f += ATTACK_PERIOD, n++) at(f, 'swish', 0.45);
+          for (let f = d + 9, n = 0; f < len && n < 4; f += a.singleStrike ? len : ATTACK_PERIOD, n++) at(f, 'swish', .31);
           if (!hasAttackSound) for (let f = d + STRIKE_CONTACT, n = 0; f < len && n < 4; f += ATTACK_PERIOD, n++) at(f, 'hit', 0.3);
           break;
         case 'hit':
+          if (hasAttackSound) break;
           for (let f = d, n = 0; f < len && n < 4; f += ATTACK_PERIOD, n++) at(f, 'hit', 0.45);
           break;
         case 'defeat':
-          if (a.knockback) at(d, 'hit', 0.45);
+          if (a.knockback && !hasAttackSound) at(d, 'hit', 0.28);
           break;
         case 'faint':
           at(d + 4, 'boing', 0.35);
           break;
         case 'cry':
-          at(d + 6, 'sad-trombone', 0.22);
+          at(d + 53, 'ding', 0.10);
+          break;
+        case 'pain':
+          at(d + 4, 'zap', 0.32);
           break;
       }
-      if (a.vfx === 'headache') at(d + 4, 'zap', 0.32);
+      if (a.vfx === 'headache' && a.action !== 'pain') at(d + 4, 'zap', 0.32);
     }
   });
 

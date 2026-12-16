@@ -10,6 +10,7 @@ import {
   drawFilledCircle,
   drawFilledEllipse,
   drawQuadBezierStroke,
+  drawTaperedQuadBezier,
   drawSoftRadialGlow,
   mixRgba,
   paintSdfToMask,
@@ -95,10 +96,7 @@ export function createSupportingRenderers({
       });
       const headRes = renderOutlinedMask(headMask, OUTLINE_W, () => colors.skin);
       applyHeadCelShading(headRes.rgba, headRes.smoothed, { shadowStrength: 0.13, highlightStrength: 0.30 });
-      // Bald scalp shine
-      const hOv = createRgba(CHAR_W, CHAR_H);
-      drawFilledEllipse(hOv, CHAR_W, CHAR_H, headCx - D * 0.10, headCy - D * 0.33, D * 0.11, D * 0.055, [255, 252, 242, 160]);
-      applyClampedOverlay(headRes.rgba, hOv, headRes.smoothed);
+
 
       return { prop: propRes.rgba, body: bodyRes.rgba, head: headRes.rgba, hairHat: null, mouthOpts: { mode: "standard" } };
     },
@@ -157,7 +155,7 @@ export function createSupportingRenderers({
       drawFilledCircle(headRes.rgba, CHAR_W, CHAR_H, faceCx, eyeY - D * 0.21, D * 0.032, colors.secondary);
 
       // HairHat: Black Bodhisattva hair + Five-Buddha gold crown with teal jewel
-      const VT_CAP = { topBrimD: 0.28, leftSideD: 0.24, bottomCutD: 0.42, cornerSmoothD: 0.12, archCurve: 0.11, fringeDepthD: 0.065 };
+      const VT_CAP = { topBrimD: 0.306, leftSideD: 0.24, bottomCutD: 0.42, cornerSmoothD: 0.12, archCurve: 0.11, fringeDepthD: 0.065 };
       const hatMask = createMask(CHAR_W, CHAR_H);
       paintSdfToMask(hatMask, CHAR_W, CHAR_H, (x, y) => {
         const cap = sdHairCap(x, y, VT_CAP);
@@ -232,7 +230,7 @@ export function createSupportingRenderers({
       drawFilledCircle(headRes.rgba, CHAR_W, CHAR_H, faceCx, eyeY - D * 0.21, D * 0.032, colors.secondary);
 
       // HairHat: Black soft hair + golden lotus crown with crimson jewel
-      const PH_CAP = { topBrimD: 0.275, leftSideD: 0.23, bottomCutD: 0.44, cornerSmoothD: 0.13, archCurve: 0.11, fringeDepthD: 0.065 };
+      const PH_CAP = { topBrimD: 0.306, leftSideD: 0.23, bottomCutD: 0.44, cornerSmoothD: 0.13, archCurve: 0.11, fringeDepthD: 0.065 };
       const hatMask = createMask(CHAR_W, CHAR_H);
       paintSdfToMask(hatMask, CHAR_W, CHAR_H, (x, y) => {
         const cap = sdHairCap(x, y, PH_CAP);
@@ -307,7 +305,7 @@ export function createSupportingRenderers({
         const earR = sdCircle(x, y, headCx + D * 0.32, headCy - D * 0.36, D * 0.115);
         return Math.min(Math.max(d, faceCut), earL, earR);
       });
-      const maneRes = renderOutlinedMask(maneMask, OUTLINE_W * 0.88, (x, y) => {
+      const maneRes = ctx.renderHairBlock(maneMask, (x, y) => {
         if (sdCircle(x, y, headCx - D * 0.34, headCy - D * 0.36, D * 0.07) < 0 || sdCircle(x, y, headCx + D * 0.32, headCy - D * 0.36, D * 0.065) < 0) {
           return colors.skin;
         }
@@ -390,10 +388,10 @@ export function createSupportingRenderers({
         const crest = sdEllipse(x, y, headCx + D * 0.03, headCy - D * 0.49, D * 0.11, D * 0.10);
         return smin(band, crest, D * 0.025);
       });
-      const hatRes = renderOutlinedMask(hatMask, OUTLINE_W * 0.85, (x, y) => {
+      const hatRes = ctx.renderHairBlock(hatMask, (x, y) => {
         if (sdCircle(x, y, headCx + D * 0.03, headCy - D * 0.47, D * 0.042) < 0) return colors.primary;
         return colors.secondary;
-      });
+      }, { headMask });
       applyHairHatCelShading(hatRes.rgba, hatRes.smoothed, { glossStrength: 0.26, glossY: headCy - D * 0.50 });
 
       return { prop: propRes.rgba, body: bodyRes.rgba, head: headRes.rgba, hairHat: hatRes.rgba, handCol: colors.skin, mouthOpts: { mode: "snout", yOffsetD: 0.30 } };
@@ -471,10 +469,10 @@ export function createSupportingRenderers({
         const pin = sdSegment(x, y, headCx - D * 0.22, headCy - D * 0.54, headCx + D * 0.22, headCy - D * 0.54) - D * 0.024;
         return Math.min(bun, pin);
       });
-      const hatRes = renderOutlinedMask(hatMask, OUTLINE_W * 0.85, (x, y) => {
+      const hatRes = ctx.renderHairBlock(hatMask, (x, y) => {
         if (Math.abs(x - headCx) > D * 0.12) return colors.secondary;
         return colors.stripe;
-      });
+      }, { headMask });
       applyHairHatCelShading(hatRes.rgba, hatRes.smoothed, { glossStrength: 0.22, glossY: headCy - D * 0.56 });
 
       return { prop: propRes.rgba, body: bodyRes.rgba, head: headRes.rgba, hairHat: hatRes.rgba, handCol: colors.skin, mouthOpts: { mode: "snout" } };
@@ -548,10 +546,10 @@ export function createSupportingRenderers({
         const crown = sdRoundedBox(x, y, headCx, headCy - D * 0.48, D * 0.13, D * 0.08, D * 0.04);
         return Math.min(deerAntler(x, y, -1), deerAntler(x, y, 1), crown);
       });
-      const hatRes = renderOutlinedMask(hatMask, OUTLINE_W * 0.86, (x, y) => {
+      const hatRes = ctx.renderHairBlock(hatMask, (x, y) => {
         if (Math.abs(x - headCx) < D * 0.14 && y > headCy - D * 0.56) return colors.accent;
         return colors.horn;
-      });
+      }, { headMask });
       applyHairHatCelShading(hatRes.rgba, hatRes.smoothed, { glossStrength: 0.20, glossY: headCy - D * 0.58 });
 
       return { prop: propRes.rgba, body: bodyRes.rgba, head: headRes.rgba, hairHat: hatRes.rgba, handCol: colors.skin, mouthOpts: { mode: "snout" } };
@@ -606,18 +604,21 @@ export function createSupportingRenderers({
 
       // HairHat: Curved back-swept goat horns + pointed white goatee beard
       const hatMask = createMask(CHAR_W, CHAR_H);
-      paintSdfToMask(hatMask, CHAR_W, CHAR_H, (x, y) => {
-        const hL1 = sdSegment(x, y, headCx - D * 0.22, headCy - D * 0.38, headCx - D * 0.36, headCy - D * 0.64) - D * 0.056;
-        const hL2 = sdSegment(x, y, headCx - D * 0.36, headCy - D * 0.64, headCx - D * 0.50, headCy - D * 0.56) - D * 0.040;
-        const hR1 = sdSegment(x, y, headCx + D * 0.22, headCy - D * 0.38, headCx + D * 0.36, headCy - D * 0.64) - D * 0.056;
-        const hR2 = sdSegment(x, y, headCx + D * 0.36, headCy - D * 0.64, headCx + D * 0.48, headCy - D * 0.56) - D * 0.040;
-        const crown = sdEllipse(x, y, headCx, headCy - D * 0.48, D * 0.11, D * 0.08);
-        return Math.min(smin(hL1, hL2, D * 0.03), smin(hR1, hR2, D * 0.03), crown);
-      });
-      const hatRes = renderOutlinedMask(hatMask, OUTLINE_W * 0.86, (x, y) => {
-        if (Math.abs(x - headCx) < D * 0.12 && y > headCy - D * 0.56) return colors.accent;
+      const horns = createRgba(CHAR_W, CHAR_H);
+      for (const side of [-1, 1]) {
+        drawTaperedQuadBezier(horns, CHAR_W, CHAR_H,
+          headCx + side * D * 0.22, headCy - D * 0.38,
+          headCx + side * D * 0.256, headCy - D * 0.805,
+          headCx + side * D * 0.51, headCy - D * 0.55,
+          D * 0.124, D * 0.11, D * 0.012, colors.horn);
+      }
+      for (let i = 0; i < hatMask.length; i++) hatMask[i] = horns[i * 4 + 3] / 255;
+      paintSdfToMask(hatMask, CHAR_W, CHAR_H, (x, y) =>
+        sdEllipse(x, y, headCx, headCy - D * 0.48, D * 0.11, D * 0.08));
+      const hatRes = ctx.renderHairBlock(hatMask, (x, y) => {
+        if (Math.abs(x - headCx) < D * 0.12) return colors.accent;
         return colors.horn;
-      });
+      }, { headMask });
       const beardMask = createMask(CHAR_W, CHAR_H);
       paintSdfToMask(beardMask, CHAR_W, CHAR_H, (x, y) => {
         const b1 = sdEllipse(x, y, faceCx, eyeY + D * 0.33, D * 0.11, D * 0.15);
@@ -981,7 +982,7 @@ export function createSupportingRenderers({
         const gem = sdEllipse(x, y, headCx + D * 0.06, headCy - D * 0.42, D * 0.09, D * 0.09);
         return smin(band, gem, D * 0.02);
       });
-      const hatRes = renderOutlinedMask(hatMask, OUTLINE_W * 0.85, (x, y) => {
+      const hatRes = ctx.renderHairBlock(hatMask, (x, y) => {
         if (sdCircle(x, y, headCx + D * 0.06, headCy - D * 0.41, D * 0.042) < 0) return colors.accent;
         return colors.gold;
       });
@@ -1044,7 +1045,7 @@ export function createSupportingRenderers({
         const earR = sdRotatedEllipse(x, y, headCx + D * 0.32, headCy - D * 0.44, D * 0.085, D * 0.16, 0.35);
         return Math.min(Math.max(d, -sdCircle(x, y, headCx + D * 0.08, headCy + D * 0.03, D * 0.44)), earL, earR);
       });
-      const maneRes = renderOutlinedMask(maneMask, OUTLINE_W * 0.88, () => colors.secondary);
+      const maneRes = ctx.renderHairBlock(maneMask, () => colors.secondary);
       applyHairHatCelShading(maneRes.rgba, maneRes.smoothed, { glossStrength: 0.25, glossY: headCy - D * 0.50 });
 
       return { prop: propRes.rgba, body: bodyRes.rgba, head: headRes.rgba, hairHat: maneRes.rgba, handCol: colors.skin, mouthOpts: { mode: "snout" } };
@@ -1114,7 +1115,7 @@ export function createSupportingRenderers({
         const tuft = sdEllipse(x, y, headCx + D * 0.02, headCy - D * 0.45, D * 0.17, D * 0.09);
         return Math.min(earL, earR, tuft);
       });
-      const hatRes = renderOutlinedMask(hatMask, OUTLINE_W * 0.85, () => colors.maneDark);
+      const hatRes = ctx.renderHairBlock(hatMask, () => colors.maneDark);
       applyHairHatCelShading(hatRes.rgba, hatRes.smoothed, { glossStrength: 0.20, glossY: headCy - D * 0.48 });
 
       return { back: backRes.rgba, prop: propRes.rgba, body: bodyRes.rgba, head: headRes.rgba, hairHat: hatRes.rgba, handCol: colors.skin, mouthOpts: { mode: "snout" } };
@@ -1174,13 +1175,16 @@ export function createSupportingRenderers({
       // HairHat: Silver hair + Golden Nine-Lotus Daoist crown
       const hatMask = createMask(CHAR_W, CHAR_H);
       paintSdfToMask(hatMask, CHAR_W, CHAR_H, (x, y) => {
-        const cap = sdHairCap(x, y, { topBrimD: 0.27, leftSideD: 0.22, bottomCutD: 0.40, cornerSmoothD: 0.12, fringeDepthD: 0.06 });
+        const cap = sdHairCap(x, y, { topBrimD: 0.304, leftSideD: 0.22, bottomCutD: 0.40, cornerSmoothD: 0.12, fringeDepthD: 0.06 });
         const crown = sdEllipse(x, y, headCx + D * 0.01, headCy - D * 0.54, D * 0.18, D * 0.16);
         const topGem = sdCircle(x, y, headCx + D * 0.01, headCy - D * 0.68, D * 0.06);
         return smin(cap, smin(crown, topGem, D * 0.025), D * 0.03);
       });
       const hatRes = renderHairBlock(hatMask, (x, y) => {
-        if (y < headCy - D * 0.40 && Math.abs(x - headCx) < D * 0.22) return colors.secondary;
+        if (sdCircle(x, y, headCx + D * 0.01, headCy - D * 0.668, D * 0.038) < 0) return colors.primary;
+        const rim = sdRoundedBox(x, y, headCx + D * 0.01, headCy - D * 0.56, D * 0.19, D * 0.166, D * 0.058);
+        if (rim < 0 || y < headCy - D * 0.62) return colors.secondary;
+        if (rim < D * 0.009) return ctx.colInnerInk;
         return colors.accent;
       });
       applyHairHatCelShading(hatRes.rgba, hatRes.smoothed, { glossStrength: 0.26, glossY: headCy - D * 0.56 });
@@ -1230,15 +1234,17 @@ export function createSupportingRenderers({
       // HairHat: Tall white rabbit ears with pink inner lining + tiny golden princess tiara
       const hatMask = createMask(CHAR_W, CHAR_H);
       paintSdfToMask(hatMask, CHAR_W, CHAR_H, (x, y) => {
-        const earL = sdRotatedEllipse(x, y, headCx - D * 0.19, headCy - D * 0.64, D * 0.115, D * 0.30, -0.18);
-        const earR = sdRotatedEllipse(x, y, headCx + D * 0.19, headCy - D * 0.64, D * 0.115, D * 0.30, 0.18);
+        const earL = sdRotatedEllipse(x, y, headCx - D * 0.19, headCy - D * 0.604, D * 0.104, D * 0.262, -0.18);
+        const earR = sdRotatedEllipse(x, y, headCx + D * 0.19, headCy - D * 0.604, D * 0.104, D * 0.262, 0.18);
         const tiara = sdEllipse(x, y, headCx + D * 0.01, headCy - D * 0.45, D * 0.13, D * 0.09);
         return Math.min(earL, earR, tiara);
       });
-      const hatRes = renderOutlinedMask(hatMask, OUTLINE_W * 0.86, (x, y) => {
-        if (sdEllipse(x, y, headCx + D * 0.01, headCy - D * 0.45, D * 0.125, D * 0.085) < 0) return colors.secondary;
-        if (sdRotatedEllipse(x, y, headCx - D * 0.19, headCy - D * 0.62, D * 0.058, D * 0.19, -0.18) < 0) return colors.primary;
-        if (sdRotatedEllipse(x, y, headCx + D * 0.19, headCy - D * 0.62, D * 0.058, D * 0.19, 0.18) < 0) return colors.primary;
+      const hatRes = ctx.renderHairBlock(hatMask, (x, y) => {
+        const jewel = sdEllipse(x, y, headCx + D * 0.01, headCy - D * 0.45, D * 0.126, D * 0.082);
+        if (jewel < 0) return colors.secondary;
+        if (jewel < D * 0.009) return ctx.colInnerInk;
+        if (sdRotatedEllipse(x, y, headCx - D * 0.19, headCy - D * 0.60, D * 0.054, D * 0.164, -0.18) < 0) return colors.primary;
+        if (sdRotatedEllipse(x, y, headCx + D * 0.19, headCy - D * 0.60, D * 0.054, D * 0.164, 0.18) < 0) return colors.primary;
         return colors.skin;
       });
       applyHairHatCelShading(hatRes.rgba, hatRes.smoothed, { glossStrength: 0.22, glossY: headCy - D * 0.56 });
@@ -1292,7 +1298,7 @@ export function createSupportingRenderers({
       const headRes = renderStandardHead(ctx, colors.skin, { shadowStrength: 0.12 });
 
       // HairHat: Graceful dark fairy updo (two loops + high bun) + golden crescent hairpin
-      const HN_CAP = { topBrimD: 0.27, leftSideD: 0.23, bottomCutD: 0.44, cornerSmoothD: 0.13, archCurve: 0.11, fringeDepthD: 0.07, sideTaperD: 0.08 };
+      const HN_CAP = { topBrimD: 0.306, leftSideD: 0.23, bottomCutD: 0.44, cornerSmoothD: 0.13, archCurve: 0.11, fringeDepthD: 0.07, sideTaperD: 0.08 };
       const hatMask = createMask(CHAR_W, CHAR_H);
       paintSdfToMask(hatMask, CHAR_W, CHAR_H, (x, y) => {
         const cap = sdHairCap(x, y, HN_CAP);
@@ -1373,7 +1379,7 @@ export function createSupportingRenderers({
         const ornament = sdCircle(x, y, headCx + D * 0.02, headCy - D * 0.46, D * 0.10);
         return Math.min(earL, earR, ornament);
       });
-      const hatRes = renderOutlinedMask(hatMask, OUTLINE_W * 0.86, (x, y) => {
+      const hatRes = ctx.renderHairBlock(hatMask, (x, y) => {
         if (sdCircle(x, y, headCx + D * 0.02, headCy - D * 0.46, D * 0.095) < 0) return colors.secondary;
         if (sdCircle(x, y, headCx - D * 0.36, headCy - D * 0.40, D * 0.115) < 0 || sdCircle(x, y, headCx + D * 0.34, headCy - D * 0.40, D * 0.108) < 0) return colors.earPink;
         return colors.skin;

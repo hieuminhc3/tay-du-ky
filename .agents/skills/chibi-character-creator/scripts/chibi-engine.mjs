@@ -3,17 +3,15 @@
  * Pure Node.js (zero external npm dependencies):
  * - High-res 2x export with supersampled anti-aliasing
  * - Signed-distance mask rasterization + smooth bevel / capsule / bezier primitives
- * - Separable Gaussian mask smoothing (~0.010D)
- * - Exact Euclidean Distance Transform warm-ink outline (#2B1D14)
- * - Multi-tone cel-shading, warm rim highlights, neck contact shadow, feathered ground shadow
- * - Rich two-sparkle eyes with lower iris crescent
+ * - Gaussian mask smoothing and distance-transform outlines
+ * - Single cel shadow, small catchlights and tapered expression strokes
  * - Transparent PNG layer export + meta.json + full character sheet.png
  */
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 
-export const WARM_INK_HEX = "#4D3B2E";
+export const WARM_INK_HEX = "#3A2418";
 
 /**
  * Gently harmonize raw digital hex colors into a warm storybook watercolor/gouache
@@ -25,7 +23,7 @@ export function harmonizeStorybookColor(rgba) {
   const min = Math.min(r, g, b);
   const sat = max > 0 ? (max - min) / max : 0;
   const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-  const desatAmt = sat > 0.42 ? (sat - 0.42) * 0.24 : 0;
+  const desatAmt = sat > 0.42 ? (sat - 0.42) * 0.22 : 0;
   let dr = r + (lum - r) * desatAmt;
   let dg = g + (lum - g) * desatAmt;
   let db = b + (lum - b) * desatAmt;
@@ -35,23 +33,13 @@ export function harmonizeStorybookColor(rgba) {
     dg = dg * 0.72 + 50 * 0.28;
     db = db * 0.72 + 42 * 0.28;
   }
-  const warmPull = lum > 55 ? 0.085 : 0.05;
+  const warmPull = lum > 55 ? 0.045 : 0.055;
   return [
     clampByte(dr * (1 - warmPull) + 246 * warmPull),
     clampByte(dg * (1 - warmPull) + 235 * warmPull),
     clampByte(db * (1 - warmPull) + 214 * warmPull),
     a
   ];
-}
-
-/**
- * Deterministic fine watercolor paper texture (-1 .. +1) for organic hand-painted feel.
- */
-export function paperGrain(x, y) {
-  const n1 = Math.sin(x * 0.19 + y * 0.13) * Math.cos(x * 0.07 - y * 0.23);
-  const n2 = Math.sin(x * 0.47 - y * 0.31 + n1 * 1.7) * 0.5;
-  const n3 = Math.sin(x * 0.045 + y * 0.052) * Math.cos(x * 0.038 - y * 0.041) * 0.65;
-  return (n1 * 0.35 + n2 * 0.30 + n3 * 0.35);
 }
 
 export function hexToRgba(hex, alpha = 255) {
@@ -245,12 +233,25 @@ export function gaussianBlurMask(mask, w, h, sigma) {
   }
   for (let i = 0; i < kLen; i += 1) kernel[i] /= sum;
 
+  // Most masks occupy a small fraction of the canvas. Only convolve their support.
+  let left = w, right = -1, top = h, bottom = -1;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (mask[y * w + x] === 0) continue;
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+      top = Math.min(top, y);
+      bottom = Math.max(bottom, y);
+    }
+  }
+  left = Math.max(0, left - radius);
+  right = Math.min(w - 1, right + radius);
   const tmp = new Float32Array(w * h);
   const out = new Float32Array(w * h);
 
-  for (let y = 0; y < h; y += 1) {
+  for (let y = top; y <= bottom; y += 1) {
     const row = y * w;
-    for (let x = 0; x < w; x += 1) {
+    for (let x = left; x <= right; x += 1) {
       let acc = 0;
       for (let k = -radius; k <= radius; k += 1) {
         const sx = x + k < 0 ? 0 : (x + k >= w ? w - 1 : x + k);
@@ -259,8 +260,8 @@ export function gaussianBlurMask(mask, w, h, sigma) {
       tmp[row + x] = acc;
     }
   }
-  for (let y = 0; y < h; y += 1) {
-    for (let x = 0; x < w; x += 1) {
+  for (let y = Math.max(0, top - radius); y <= Math.min(h - 1, bottom + radius); y += 1) {
+    for (let x = left; x <= right; x += 1) {
       let acc = 0;
       for (let k = -radius; k <= radius; k += 1) {
         const sy = y + k < 0 ? 0 : (y + k >= h ? h - 1 : y + k);
@@ -595,12 +596,13 @@ export function createChibiContext(cfg, opts = {}) {
   const handCx = headCx + D * P.handOffsetFromHeadXD;
   const handCy = bodyTopY + D * (P.bodyHeightD * 0.5);
 
-  // Refined, delicate storybook ink line weights matching hand-illustrated backgrounds
-  const OUTLINE_W = D * 0.0148;
-  const EYE_STROKE_W = D * 0.0205;
-  const INNER_STROKE_W = D * 0.0092;
-  const MOUTH_STROKE_W = D * 0.0165;
-  const GAUSS_SIGMA = D * 0.0068;
+  // Rig displays D at 193 px. The facial group is enlarged together at export.
+  const HEAD_SCALE = 1.19;
+  const OUTLINE_W = D * 0.0175;
+  const EYE_STROKE_W = D * 0.028;
+  const INNER_STROKE_W = D * 0.010;
+  const MOUTH_STROKE_W = D * 0.017;
+  const GAUSS_SIGMA = D * 0.005;
 
   const colors = {};
   for (const [key, v] of Object.entries(PAL)) {
@@ -611,16 +613,15 @@ export function createChibiContext(cfg, opts = {}) {
         : harmonizeStorybookColor(raw);
     }
   }
-  // Warm sepia ink matching watercolor storybook backgrounds (#433327)
   const warmInk = hexToRgba(opts.warmInkHex || WARM_INK_HEX);
   colors.outline = warmInk;
   colors.innerInk = mixRgba(warmInk, [106, 78, 56, 255], 0.34);
   colors.white = [255, 252, 244, 255];
-  colors.blush = [235, 146, 134, 145];
-  colors.subtleBlush = [235, 148, 134, 72];
+  colors.blush = [242, 114, 111, 174];
+  colors.subtleBlush = [239, 118, 110, 119];
   colors.mouthFill = [194, 96, 88, 255];
   colors.shadow = [62, 44, 30, 58];
-  colors.irisWarm = [118, 74, 48, 255];
+  colors.irisWarm = [143, 80, 44, 255];
 
   const colOutline = colors.outline;
   const colInnerInk = colors.innerInk;
@@ -685,227 +686,70 @@ export function createChibiContext(cfg, opts = {}) {
     }
   }
 
-  /**
-   * Apply soft storybook watercolor/gouache shading, warm paper grain, vertical drape depth,
-   * and head-to-body contact shadow onto any rendered body layer.
-   */
-  function applyBodyCelShading(bodyRgba, smoothedMask, opts = {}) {
-    const shadowStrength = opts.shadowStrength ?? 0.17;
-    const rimStrength = opts.rimStrength ?? 0.13;
-    const neckShadowStrength = opts.neckShadowStrength ?? 0.22;
-    const h = D * P.bodyHeightD;
-    const topW = D * P.bodyTopWidthD;
-    const botW = D * P.bodyBottomWidthD;
-
-    const shadeOverlay = createRgba(CHAR_W, CHAR_H);
-    const shadeCol = [68, 46, 34, 255];
-    const rimCol = [255, 248, 232, 255];
-
-    for (let y = Math.max(0, Math.floor(bodyTopY - D * 0.05)); y < Math.min(CHAR_H, Math.ceil(bodyBottomY + D * 0.05)); y += 1) {
-      const ty = Math.max(0, Math.min(1, (y - bodyTopY) / h));
-      const halfW = (topW * (1 - ty) + botW * ty) * 0.5;
-      const row = y * CHAR_W;
-
-      for (let x = Math.max(0, Math.floor(bodyCx - halfW - D * 0.05)); x < Math.min(CHAR_W, Math.ceil(bodyCx + halfW + D * 0.05)); x += 1) {
-        const idx = row + x;
-        const m = smoothstep(0.45, 0.55, smoothedMask[idx]);
-        if (m <= 0) continue;
-
-        const nx = (x - bodyCx) / (halfW || 1);
-        const pi = idx * 4;
-        const grain = paperGrain(x / SS, y / SS);
-
-        // 1. Velvety watercolor side shadow on left + gentle bottom wash
-        const sideWash = (1 - smoothstep(-0.75, 0.15, nx)) * shadowStrength * 0.78;
-        const bottomWash = smoothstep(0.55, 1.0, ty) * shadowStrength * 0.34;
-        const sideShadowA = Math.max(0, sideWash + bottomWash + grain * 0.022);
-        if (sideShadowA > 0.002) {
-          blendPixel(shadeOverlay, pi, shadeCol[0], shadeCol[1], shadeCol[2], sideShadowA * m);
-        }
-
-        // 2. Soft head contact shadow cast onto upper chest/collar
-        const dHeadShadow = sdEllipse(x, y, headCx - D * 0.02, bodyTopY - D * 0.02, D * 0.48, D * 0.20);
-        const neckA = (1 - smoothstep(-D * 0.09, D * 0.08, dHeadShadow)) * neckShadowStrength;
-        if (neckA > 0.002) {
-          blendPixel(shadeOverlay, pi, shadeCol[0], shadeCol[1], shadeCol[2], neckA * m);
-        }
-
-        // 3. Soft warm storybook daylight lift on upper-right + gentle paper grain highlight
-        const lightWash = smoothstep(0.10, 0.85, nx) * (1 - smoothstep(0.55, 0.96, ty)) * rimStrength;
-        const grainHi = grain < -0.15 ? (-grain - 0.15) * 0.03 : 0;
-        const rimA = lightWash + grainHi;
-        if (rimA > 0.002) {
-          blendPixel(shadeOverlay, pi, rimCol[0], rimCol[1], rimCol[2], rimA * m);
-        }
-      }
+  // Sample the same silhouette a short distance toward the light. A single
+  // coverage value combines the side and collar shadows, even at intersections.
+  function shadeCel(rgba, mask, dx, dy, strength, ink, cast = null) {
+    const offset = Math.round(D * dx) + CHAR_W * Math.round(D * dy);
+    for (let i = 0; i < mask.length; ++i) {
+      if (mask[i] <= 0.5) continue;
+      const edge = 1 - (mask[i - offset] ?? 0);
+      const coverage = cast ? Math.max(edge, cast(i % CHAR_W, Math.floor(i / CHAR_W))) : edge;
+      if (coverage > 0) blendPixel(rgba, i * 4, ink[0], ink[1], ink[2], strength * coverage);
     }
-
-    compositeRgba(bodyRgba, CHAR_W, CHAR_H, shadeOverlay, CHAR_W, CHAR_H);
   }
 
-  /**
-   * Apply velvety storybook gouache shading, soft warm cheek tint, and paper texture
-   * onto a rendered head layer (replaces harsh plastic cel-gloss).
-   */
-  function applyHeadCelShading(headRgba, smoothedMask, opts = {}) {
-    const headR = D * 0.5;
-    const shadowStrength = opts.shadowStrength ?? 0.13;
-    const highlightStrength = opts.highlightStrength ?? 0.11;
-    const addSubtleCheeks = opts.subtleCheeks ?? true;
-    const shadeCol = opts.shadeCol || [142, 86, 66, 255];
-    const hiCol = [255, 250, 238, 255];
+  function applyBodyCelShading(rgba, mask, opts = {}) {
+    const radius = D * 0.64;
+    shadeCel(rgba, mask, 0.092, -0.042, opts.shadowStrength ?? 0.21, [62, 27, 35],
+      (x, y) => 1 - smoothstep(-0.01 * D, 0.01 * D, sdCircle(x, y, headCx - D * 0.04, headCy + D * 0.045, radius)));
+  }
 
+  function applyHeadCelShading(rgba, mask, opts = {}) {
+    shadeCel(rgba, mask, 0.056, -0.068, opts.shadowStrength ?? 0.17, opts.shadeCol ?? [160, 64, 51]);
     const overlay = createRgba(CHAR_W, CHAR_H);
-    const y0 = Math.max(0, Math.floor(headCy - headR - 4));
-    const y1 = Math.min(CHAR_H - 1, Math.ceil(headCy + headR + 4));
-    const x0 = Math.max(0, Math.floor(headCx - headR - 4));
-    const x1 = Math.min(CHAR_W - 1, Math.ceil(headCx + headR + 4));
-
-    for (let y = y0; y <= y1; y += 1) {
-      const ny = (y - headCy) / headR;
-      const row = y * CHAR_W;
-      for (let x = x0; x <= x1; x += 1) {
-        const idx = row + x;
-        const m = smoothstep(0.45, 0.55, smoothedMask[idx]);
-        if (m <= 0) continue;
-        const nx = (x - headCx) / headR;
-        const pi = idx * 4;
-        const grain = paperGrain(x / SS, y / SS);
-
-        // Smooth velvety watercolor crescent on lower-left (wide transition, zero hard band)
-        const lightDot = nx * 0.62 - ny * 0.58;
-        const softShadow = (1 - smoothstep(-0.72, 0.18, lightDot)) * shadowStrength;
-        const chinShadow = smoothstep(0.60, 0.98, ny) * shadowStrength * 0.55;
-        const sA = Math.max(0, Math.min(1, softShadow + chinShadow + grain * 0.018));
-        if (sA > 0.002) {
-          blendPixel(overlay, pi, shadeCol[0], shadeCol[1], shadeCol[2], sA * m);
-        }
-
-        // Gentle matte paper-warm daylight wash on upper-right (NOT a plastic oval blob!)
-        const softLight = smoothstep(0.15, 0.85, lightDot) * highlightStrength;
-        if (softLight > 0.002) {
-          blendPixel(overlay, pi, hiCol[0], hiCol[1], hiCol[2], softLight * m);
-        }
-      }
+    const cheeks = opts.cheekCol ?? colors.subtleBlush;
+    for (const dir of [-1, 1]) {
+      const x = faceCx + dir * D * 0.207;
+      const y = eyeY + D * 0.124;
+      drawFilledEllipse(overlay, CHAR_W, CHAR_H, x, y, D * 0.067, D * 0.031,
+        [...cheeks.slice(0, 3), opts.subtleCheeks === false ? 55 : cheeks[3]]);
     }
-
-    // Soft warm watercolor cheek tint
-    if (addSubtleCheeks) {
-      const blushCol = opts.cheekCol || colors.subtleBlush;
-      for (const dir of [-1, 1]) {
-        const cx = faceCx + dir * D * 0.215;
-        const cy = eyeY + D * 0.118;
-        drawSoftRadialGlow(overlay, CHAR_W, CHAR_H, cx, cy, D * 0.105, D * 0.062, blushCol, 1.9);
-      }
-    }
-
-    applyClampedOverlay(headRgba, overlay, smoothedMask);
+    drawFilledEllipse(overlay, CHAR_W, CHAR_H, headCx + D * 0.21, headCy - D * 0.35,
+      D * 0.033, D * 0.016, [255, 253, 230, Math.round(255 * (opts.highlightStrength ?? 0.58))]);
+    applyClampedOverlay(rgba, overlay, mask);
   }
 
-  /**
-   * Apply matte storybook watercolor shading + subtle paper grain on hair, hats, crowns, helmets.
-   */
-  function applyHairHatCelShading(layerRgba, smoothedMask, opts = {}) {
-    const headR = D * 0.5;
-    const shadowStrength = opts.shadowStrength ?? 0.16;
-    const glossStrength = (opts.glossStrength ?? 0.16) * 0.58;
-    const shadeCol = [48, 32, 24, 255];
-    const hiCol = [255, 249, 234, 255];
-
+  function applyHairHatCelShading(rgba, mask, opts = {}) {
+    shadeCel(rgba, mask, 0.034, -0.03, opts.shadowStrength ?? 0.20, [35, 14, 25]);
+    const y = opts.glossY ?? headCy - D * 0.38;
+    const x = opts.glossX ?? headCx + D * 0.19;
     const overlay = createRgba(CHAR_W, CHAR_H);
-    const y0 = Math.max(0, Math.floor(headCy - D * 0.92));
-    const y1 = Math.min(CHAR_H - 1, Math.ceil(headCy + D * 0.72));
-    const x0 = Math.max(0, Math.floor(headCx - D * 0.85));
-    const x1 = Math.min(CHAR_W - 1, Math.ceil(headCx + D * 0.85));
-
-    for (let y = y0; y <= y1; y += 1) {
-      const ny = (y - headCy) / headR;
-      const row = y * CHAR_W;
-      for (let x = x0; x <= x1; x += 1) {
-        const idx = row + x;
-        const m = smoothstep(0.45, 0.55, smoothedMask[idx]);
-        if (m <= 0) continue;
-        const nx = (x - headCx) / headR;
-        const pi = idx * 4;
-        const grain = paperGrain(x / SS, y / SS);
-
-        // Smooth left watercolor shade
-        const leftShade = Math.max(0, (1 - smoothstep(-0.78, 0.12, nx - ny * 0.22)) * shadowStrength + grain * 0.02);
-        if (leftShade > 0.002) {
-          blendPixel(overlay, pi, shadeCol[0], shadeCol[1], shadeCol[2], leftShade * m);
-        }
-
-        // Soft matte top-right daylight wash (replaces plastic glossy pill)
-        const topLight = smoothstep(-0.10, 0.75, nx * 0.55 - ny * 0.70) * glossStrength;
-        if (topLight > 0.002) {
-          blendPixel(overlay, pi, hiCol[0], hiCol[1], hiCol[2], topLight * m);
-        }
-      }
-    }
-    applyClampedOverlay(layerRgba, overlay, smoothedMask);
+    drawTaperedQuadBezier(overlay, CHAR_W, CHAR_H, x - D * 0.048, y - D * 0.017,
+      x, y - D * 0.012, x + D * 0.04, y + D * 0.016,
+      D * 0.018, D * 0.042, D * 0.012, [255, 246, 219, Math.round(255 * (opts.glossStrength ?? 0.25))]);
+    applyClampedOverlay(rgba, overlay, mask);
   }
 
-  /**
-   * Apply subtle painterly highlight, shadow & paper grain on prop layer.
-   */
-  function applyPropCelShading(propRgba, smoothedMask, opts = {}) {
-    const shadeCol = [56, 38, 26, 255];
-    const hiCol = [255, 250, 236, 255];
-    const overlay = createRgba(CHAR_W, CHAR_H);
-    const refX = opts.refX ?? handCx;
-    const refY = opts.refY ?? (bodyTopY + D * 0.2);
-
-    for (let y = 0; y < CHAR_H; y += 1) {
-      const row = y * CHAR_W;
-      for (let x = 0; x < CHAR_W; x += 1) {
-        const idx = row + x;
-        const m = smoothstep(0.45, 0.55, smoothedMask[idx]);
-        if (m <= 0) continue;
-        const pi = idx * 4;
-        const dx = (x - refX) / D;
-        const dy = (y - refY) / D;
-        const grain = paperGrain(x / SS, y / SS);
-        const hi = smoothstep(-0.08, 0.18, dx - dy * 0.18) * 0.13;
-        const sh = Math.max(0, (1 - smoothstep(-0.22, 0.04, dx)) * 0.13 + grain * 0.018);
-        if (hi > 0.002) blendPixel(overlay, pi, hiCol[0], hiCol[1], hiCol[2], hi * m);
-        if (sh > 0.002) blendPixel(overlay, pi, shadeCol[0], shadeCol[1], shadeCol[2], sh * m);
-      }
-    }
-    applyClampedOverlay(propRgba, overlay, smoothedMask);
+  function applyPropCelShading(rgba, mask) {
+    shadeCel(rgba, mask, 0.024, -0.015, 0.21, [57, 30, 29]);
   }
 
-  /**
-   * Soft feathered multi-layer warm-sepia contact shadow beneath feet.
-   */
   function renderShadow() {
     const rgba = createRgba(CHAR_W, CHAR_H);
-    drawSoftRadialGlow(rgba, CHAR_W, CHAR_H, bodyCx, groundY + D * 0.01, D * 0.54, D * 0.115, [62, 42, 26, 48], 1.8);
-    drawSoftRadialGlow(rgba, CHAR_W, CHAR_H, bodyCx, groundY + D * 0.005, D * 0.36, D * 0.065, [48, 32, 20, 68], 1.5);
+    drawSoftRadialGlow(rgba, CHAR_W, CHAR_H, bodyCx, groundY + D * 0.018, D * 0.55, D * 0.098, [62, 42, 26, 98], 1.65);
     return rgba;
   }
 
-  /**
-   * Painterly storybook round chibi hand with delicate ink outline.
-   */
   function renderHand(handCol = colors.skin) {
     const mask = createMask(CHAR_W, CHAR_H);
-    const handR = (D * P.handDiameterD) * 0.5;
-    paintSdfToMask(mask, CHAR_W, CHAR_H, (x, y) => sdCircle(x, y, handCx, handCy, handR));
-    const { rgba, smoothed } = renderOutlinedMask(mask, OUTLINE_W * 0.94, (x, y) => {
-      const nx = (x - handCx) / handR;
-      const ny = (y - handCy) / handR;
-      const light = nx * 0.55 - ny * 0.65;
-      if (light < -0.35) return mixRgba(handCol, warmShade(handCol, 0.13), smoothstep(-0.35, -0.85, light));
-      if (light > 0.35) return mixRgba(handCol, warmTint(handCol, 0.12), smoothstep(0.35, 0.85, light));
-      return handCol;
-    });
+    const r = D * P.handDiameterD * 0.5;
+    paintSdfToMask(mask, CHAR_W, CHAR_H, (x, y) => sdCircle(x, y, handCx, handCy, r));
+    const { rgba, smoothed } = renderOutlinedMask(mask, OUTLINE_W, () => handCol);
+    shadeCel(rgba, smoothed, 0.024, -0.033, 0.19, [136, 63, 46]);
+    drawFilledEllipse(rgba, CHAR_W, CHAR_H, handCx + r * 0.38, handCy - r * 0.54, r * 0.17, r * 0.11, [255, 250, 232, 190]);
     return rgba;
   }
 
-  /**
-   * Expressive storybook chibi eyes: fine curved upper lash line, faint eyelid crease,
-   * rich layered chestnut iris, crisp dual specular sparkles, and watercolor blush.
-   */
   function renderDefaultEyes(expr, opts = {}) {
     const rgba = createRgba(CHAR_W, CHAR_H);
     const eyeCol = opts.eyeCol || colOutline;
@@ -914,45 +758,29 @@ export function createChibiContext(cfg, opts = {}) {
     const yShift = opts.yShift || 0;
     const ey = eyeY + yShift;
 
-    const drawRichOvalEye = (ex, cy, rx, ry, dir, lashLift = 1.0) => {
-      // Main warm espresso-ink iris oval
+    const drawRichOvalEye = (ex, cy, rx, ry, dir) => {
       drawFilledEllipse(rgba, CHAR_W, CHAR_H, ex, cy, rx, ry, eyeCol);
-      // Warm luminous lower-iris crescent
-      drawFilledEllipse(rgba, CHAR_W, CHAR_H, ex + rx * 0.03, cy + ry * 0.34, rx * 0.68, ry * 0.42, irisCol);
-      // Deep central pupil core
-      drawFilledEllipse(rgba, CHAR_W, CHAR_H, ex, cy - ry * 0.04, rx * 0.44, ry * 0.44, [38, 24, 18, 235]);
-      // Delicate curved upper lash line hugging top edge (storybook charm!)
-      drawTaperedQuadBezier(
-        rgba, CHAR_W, CHAR_H,
-        ex - rx * 1.18, cy - ry * 0.42,
-        ex, cy - ry * (1.16 * lashLift),
-        ex + rx * 1.24, cy - ry * 0.36,
-        INNER_STROKE_W * 0.65, INNER_STROKE_W * 1.65, INNER_STROKE_W * 0.72,
-        colOutline, 22
-      );
-      // Subtle delicate upper eyelid crease
-      const creaseCol = [colInnerInk[0], colInnerInk[1], colInnerInk[2], 95];
-      drawTaperedQuadBezier(
-        rgba, CHAR_W, CHAR_H,
-        ex - rx * 0.72, cy - ry * 1.08,
-        ex, cy - ry * 1.38,
-        ex + rx * 0.76, cy - ry * 1.04,
-        INNER_STROKE_W * 0.35, INNER_STROKE_W * 0.68, INNER_STROKE_W * 0.32,
-        creaseCol, 16
-      );
-      // Primary crisp catchlight (upper-left)
-      drawFilledCircle(rgba, CHAR_W, CHAR_H, ex - rx * 0.28, cy - ry * 0.32, rx * 0.38, dotCol);
-      // Secondary lower-right sparkle
-      drawFilledCircle(rgba, CHAR_W, CHAR_H, ex + rx * 0.30, cy + ry * 0.30, rx * 0.17, dotCol);
+      drawFilledEllipse(rgba, CHAR_W, CHAR_H, ex, cy + ry * 0.37, rx * 0.72, ry * 0.43, irisCol);
+      const pupil = expr === "ngac-nhien" ? 0.43 : 0.65;
+      drawFilledEllipse(rgba, CHAR_W, CHAR_H, ex, cy - ry * 0.14, rx * pupil, ry * pupil, [40, 23, 21, 255]);
+      if (expr !== "ngac-nhien") {
+        const tilt = expr === "gian" ? 0.29 : expr === "buon" ? -0.23 : 0;
+        drawTaperedQuadBezier(rgba, CHAR_W, CHAR_H,
+          ex - dir * rx, cy - ry * (0.34 - tilt),
+          ex, cy - ry * 1.39,
+          ex + dir * rx * 1.23, cy - ry * (0.48 + tilt),
+          D * 0.008, D * 0.035, D * 0.009, eyeCol, 20);
+      }
+      drawFilledCircle(rgba, CHAR_W, CHAR_H, ex + rx * 0.29, cy - ry * 0.37, rx * 0.345, dotCol);
     };
 
     if (expr === "binh-thuong" || expr === "gian") {
       const gap = D * 0.315;
-      const rx = D * 0.067;
-      const ry = D * 0.082;
+      const rx = D * 0.076;
+      const ry = D * (expr === "gian" ? 0.078 : 0.094);
       for (const dir of [-1, 1]) {
         const ex = faceCx + dir * (gap * 0.5);
-        drawRichOvalEye(ex, ey, rx, ry, dir, expr === "gian" ? 0.92 : 1.0);
+        drawRichOvalEye(ex, ey, rx, ry, dir);
       }
     } else if (expr === "vui") {
       const gap = D * 0.375;
@@ -968,25 +796,24 @@ export function createChibiContext(cfg, opts = {}) {
           EYE_STROKE_W * 0.52, EYE_STROKE_W * 1.12, EYE_STROKE_W * 0.52,
           colOutline, 24
         );
-        // Soft watercolor rosy blush
-        drawSoftRadialGlow(rgba, CHAR_W, CHAR_H, ex + dir * D * 0.02, ey + D * 0.115, D * 0.115, D * 0.065, colors.blush, 1.7);
+        drawFilledEllipse(rgba, CHAR_W, CHAR_H, ex + dir * D * 0.02, ey + D * 0.124, D * 0.071, D * 0.034, colors.blush);
       }
     } else if (expr === "buon") {
       const gap = D * 0.315;
-      const rx = D * 0.064;
-      const ry = D * 0.074;
+      const rx = D * 0.071;
+      const ry = D * 0.084;
       const yOff = ey + D * 0.022;
       for (const dir of [-1, 1]) {
         const ex = faceCx + dir * (gap * 0.5);
-        drawRichOvalEye(ex, yOff, rx, ry, dir, 0.95);
+        drawRichOvalEye(ex, yOff, rx, ry, dir);
       }
     } else if (expr === "ngac-nhien") {
       const gap = D * 0.315;
-      const rx = D * 0.072;
-      const ry = D * 0.094;
+      const rx = D * 0.087;
+      const ry = D * 0.108;
       for (const dir of [-1, 1]) {
         const ex = faceCx + dir * (gap * 0.5);
-        drawRichOvalEye(ex, ey, rx, ry, dir, 1.06);
+        drawRichOvalEye(ex, ey, rx, ry, dir);
       }
     } else if (expr === "nham") {
       const gap = D * 0.32;
@@ -1013,9 +840,16 @@ export function createChibiContext(cfg, opts = {}) {
   function renderDefaultBrows(expr, opts = {}) {
     const rgba = createRgba(CHAR_W, CHAR_H);
     const browCol = opts.browCol || colOutline;
+    // Pale brows need a fine keyline to stay visible over peach skin.
+    const drawBrow = (x0, y0, x1, y1, x2, y2, start, mid, end) => {
+      const stroke = (ink, extra) => drawTaperedQuadBezier(rgba, CHAR_W, CHAR_H,
+        x0, y0, x1, y1, x2, y2, start + extra, mid + extra, end + extra, ink, 22);
+      if (opts.browCol) stroke(colInnerInk, D * 0.012);
+      stroke(browCol, 0);
+    };
     const gap = expr === "vui" ? D * 0.36 : D * 0.315;
     const browHalfW = D * 0.082;
-    const thick = EYE_STROKE_W * (opts.thickScale || 0.94);
+    const thick = EYE_STROKE_W * (opts.thickScale || 1.02);
     const yShift = opts.yShift || 0;
     const ey = eyeY + yShift;
 
@@ -1024,44 +858,36 @@ export function createChibiContext(cfg, opts = {}) {
       const innerX = bx - dir * browHalfW;
       const outerX = bx + dir * browHalfW;
       if (expr === "binh-thuong" || expr === "vui" || expr === "nham") {
-        const by = ey - D * 0.16;
-        drawTaperedQuadBezier(
-          rgba, CHAR_W, CHAR_H,
+        const by = ey - D * 0.151;
+        drawBrow(
           innerX, by + D * 0.012,
           bx, by - D * 0.036,
           outerX, by + D * 0.016,
-          thick * 1.08, thick * 0.95, thick * 0.42,
-          browCol, 22
+          thick * 1.08, thick * 0.95, thick * 0.42
         );
       } else if (expr === "gian") {
         const by = ey - D * 0.15;
-        drawTaperedQuadBezier(
-          rgba, CHAR_W, CHAR_H,
-          innerX, by + D * 0.032,
+        drawBrow(
+          innerX, by + D * 0.051,
           bx, by - D * 0.004,
           outerX, by - D * 0.032,
-          thick * 1.15, thick * 1.0, thick * 0.45,
-          browCol, 22
+          thick * 1.15, thick * 1.0, thick * 0.45
         );
       } else if (expr === "buon") {
         const by = ey - D * 0.15;
-        drawTaperedQuadBezier(
-          rgba, CHAR_W, CHAR_H,
-          innerX, by - D * 0.028,
+        drawBrow(
+          innerX, by - D * 0.036,
           bx, by - D * 0.004,
-          outerX, by + D * 0.026,
-          thick * 1.02, thick * 0.9, thick * 0.42,
-          browCol, 22
+          outerX, by + D * 0.038,
+          thick * 1.02, thick * 0.9, thick * 0.42
         );
       } else if (expr === "ngac-nhien") {
-        const by = ey - D * 0.235;
-        drawTaperedQuadBezier(
-          rgba, CHAR_W, CHAR_H,
+        const by = ey - D * 0.199;
+        drawBrow(
           innerX, by + D * 0.018,
           bx, by - D * 0.044,
           outerX, by + D * 0.022,
-          thick * 1.05, thick * 0.92, thick * 0.40,
-          browCol, 22
+          thick * 1.05, thick * 0.92, thick * 0.40
         );
       }
     }
@@ -1142,7 +968,7 @@ export function createChibiContext(cfg, opts = {}) {
       archCurve: opts.archCurve ?? 0.09,
       fringe: opts.fringe ?? true,
       fringePeriod: opts.fringePeriodD ?? 0.22,
-      fringeDepth: opts.fringeDepthD ?? 0.095,
+      fringeDepth: opts.fringeDepthD ?? 0.067,
       fringePhase: opts.fringePhaseD ?? -0.04,
       sideTaper: opts.sideTaperD ?? 0.075
     };
@@ -1179,19 +1005,13 @@ export function createChibiContext(cfg, opts = {}) {
     return Math.max(dHead, hairRegion);
   }
 
-  /**
-   * Hair detail pass: short curved strand lines rising from each fringe cusp,
-   * a broken "angel ring" sheen band, and a soft shadow under the fringe tufts.
-   * opts: same cap opts + { strandLenD, ring, ringRadiusD, ringStrength, hairCol, clipFn }
-   * clipFn(x,y) -> true where details may be drawn (keeps them off crowns/ribbons).
-   */
+  // Keep the fringe strands separate from the single cel shadow.
   function applyHairDetails(layerRgba, smoothedMask, opts = {}) {
     const g = hairGeom(opts);
     const ov = createRgba(CHAR_W, CHAR_H);
     const base = opts.hairCol || [30, 24, 22, 255];
     const lum = (base[0] * 0.3 + base[1] * 0.59 + base[2] * 0.11) / 255;
     const strandCol = lum < 0.25 ? [92, 84, 92, 170] : [...shadeColor(base, 0.66).slice(0, 3), 170];
-    const sheenCol = lum < 0.25 ? [176, 168, 186, 255] : [255, 252, 240, 255];
     const strandLen = D * (opts.strandLenD ?? 0.15);
     const clip = opts.clipFn || (() => true);
 
@@ -1216,39 +1036,6 @@ export function createChibiContext(cfg, opts = {}) {
       }
     }
 
-    // 2) Sheen: a few soft curved highlight strokes along an arc concentric with the head
-    const ringStrength = opts.ringStrength ?? 0.20;
-    if (opts.ring !== false && ringStrength > 0) {
-      const ringR = D * (opts.ringRadiusD ?? 0.385);
-      const sheen = [...sheenCol.slice(0, 3), Math.round(255 * ringStrength)];
-      const arcs = opts.ringArcs ?? [[-2.50, -2.05], [-1.92, -1.40]];
-      for (const [a0, a1] of arcs) {
-        const am = (a0 + a1) / 2;
-        const p0 = [headCx + Math.cos(a0) * ringR, headCy + Math.sin(a0) * ringR];
-        const p1 = [headCx + Math.cos(a1) * ringR, headCy + Math.sin(a1) * ringR];
-        const bulge = ringR / Math.cos((a1 - a0) / 2);
-        const q = [headCx + Math.cos(am) * bulge, headCy + Math.sin(am) * bulge];
-        if (!clip(q[0], q[1])) continue;
-        drawQuadBezierStroke(ov, CHAR_W, CHAR_H, p0[0], p0[1], q[0], q[1], p1[0], p1[1], D * 0.042, sheen, 20);
-      }
-    }
-
-    // 3) Soft contact shadow on the skin side is handled by head shading; here a
-    //    subtle darker rim just above the fringe edge gives the tufts thickness.
-    if (g.fringe) {
-      const shade = [...shadeColor(base, 0.55).slice(0, 3), 255];
-      const x0 = Math.max(0, Math.floor(headCx - D * 0.5));
-      const x1 = Math.min(CHAR_W - 1, Math.ceil(headCx + D * 0.5));
-      for (let x = x0; x <= x1; x += 1) {
-        const by = hairBrimY(x, g);
-        for (let y = Math.floor(by - D * 0.07); y <= Math.ceil(by); y += 1) {
-          if (y < 0 || y >= CHAR_H) continue;
-          const t = smoothstep(by - D * 0.07, by, y) * 0.16;
-          if (t > 0.003 && clip(x, y)) blendPixel(ov, (y * CHAR_W + x) * 4, shade[0], shade[1], shade[2], t);
-        }
-      }
-    }
-
     applyClampedOverlay(layerRgba, ov, smoothedMask);
   }
 
@@ -1264,7 +1051,7 @@ export function createChibiContext(cfg, opts = {}) {
     const R = D * 0.5;
     const sigma = opts.sigma ?? GAUSS_SIGMA;
     const outerW = opts.outlineW ?? OUTLINE_W;
-    const innerW = opts.innerW ?? OUTLINE_W * 0.82;
+    const innerW = opts.innerW ?? INNER_STROKE_W;
     const N = CHAR_W * CHAR_H;
 
     // 1) Extend hair across the head rim so it reaches the outer outline.
@@ -1289,7 +1076,7 @@ export function createChibiContext(cfg, opts = {}) {
       for (let x = 0; x < CHAR_W; x += 1) {
         const idx = y * CHAR_W + x;
         if (!(distOut[idx] < bandOut && distIn[idx] < probeDepth)) continue;
-        const dx = headCx - x, dy = headCy - y;
+        const dx = (opts.centerX ?? headCx) - x, dy = (opts.centerY ?? headCy) - y;
         const len = Math.hypot(dx, dy) || 1;
         const ux = dx / len, uy = dy / len;
         let px = x, py = y, found = -1;
@@ -1317,6 +1104,12 @@ export function createChibiContext(cfg, opts = {}) {
       const inSil = smoothstep(0.42, 0.58, silS[i]);
       const pi = i * 4;
       if (inSil > 0) {
+        // The distance field is zero on the first row inside the mask.
+        // Underpaint that row with ink before blending the fractional fill.
+        // Otherwise the background shows through between hair and outline.
+        if (silDist[i] === 0 && hairDist[i] === 0 && (silS[i] < 0.58 || hairS[i] < 0.58)) {
+          blendPixel(rgba, pi, ink[0], ink[1], ink[2], 1);
+        }
         const hairA = smoothstep(0.42, 0.58, hairS[i]) * inSil;
         smoothed[i] = Math.min(hairS[i], silS[i]);
         if (hairA > 0) {
@@ -1330,9 +1123,9 @@ export function createChibiContext(cfg, opts = {}) {
           if (a > 0) blendPixel(rgba, pi, ink[0], ink[1], ink[2], a);
         }
       }
-      // outer contour of the merged head+hair block
+      // Leave the bare jaw on dau only, so hair lag cannot move a second jaw contour.
       const dS = silDist[i];
-      if (dS > 0 && dS < outerW + 1.5) {
+      if (dS > 0 && dS < outerW + 1.5 && hairDist[i] <= outerW + 2) {
         const a = 1 - smoothstep(outerW - 0.85, outerW + 0.85, dS);
         if (a > 0) blendPixel(rgba, pi, ink[0], ink[1], ink[2], a);
       }
@@ -1340,15 +1133,62 @@ export function createChibiContext(cfg, opts = {}) {
     return { rgba, smoothed };
   }
 
+  // Enlarge the entire facial rig around its existing pivot while reducing
+  // supersamples to PNG size. Integrate fractional pixel coverage with premultiplied
+  // alpha so the transparent perimeter does not pick up a dark fringe.
+  function sampleArea(src, width, height, step, cx, cy) {
+    const data = createRgba(width, height);
+    for (let y = 0; y < height; y++) {
+      const y0 = cy + (y - height / 2) * step;
+      const y1 = y0 + step;
+      for (let x = 0; x < width; x++) {
+        const x0 = cx + (x - width / 2) * step;
+        const x1 = x0 + step;
+        let a = 0, r = 0, g = 0, b = 0;
+        for (let sy = Math.floor(y0); sy < y1; sy++) {
+          if (sy < 0 || sy >= CHAR_H) continue;
+          const wy = Math.min(sy + 1, y1) - Math.max(sy, y0);
+          for (let sx = Math.floor(x0); sx < x1; sx++) {
+            if (sx < 0 || sx >= CHAR_W) continue;
+            const p = (sy * CHAR_W + sx) * 4;
+            const w = src[p + 3] * wy * (Math.min(sx + 1, x1) - Math.max(sx, x0));
+            a += w;
+            r += src[p] * w;
+            g += src[p + 1] * w;
+            b += src[p + 2] * w;
+          }
+        }
+        if (a === 0) continue;
+        const i = (y * width + x) * 4;
+        data[i] = Math.round(r / a);
+        data[i + 1] = Math.round(g / a);
+        data[i + 2] = Math.round(b / a);
+        data[i + 3] = Math.round(a / (step * step));
+      }
+    }
+    return data;
+  }
+
   function exportCharacterPack(charDir, layers) {
     const layersDir = path.join(charDir, "layers");
     fs.mkdirSync(layersDir, { recursive: true });
 
-    const saveLayer = (filename, bufSS) => {
-      if (!bufSS) return false;
-      const ds = downsampleRgba(bufSS, CHAR_W, CHAR_H, SS);
-      writePng(path.join(layersDir, filename), ds.width, ds.height, ds.data);
-      return true;
+    // Keep clearance for tall ears, horns and crowns. Use one zoom for all
+    // facial layers, including mouths, so switching variants never moves the face.
+    const top = layers.hairHat?.findIndex((v, i) => i % 4 === 3 && v > 0) ?? -1;
+    const highest = top < 0 ? headCy - 0.53 * D : Math.floor(top / (CHAR_W * 4));
+    const zoom = Math.max(1, Math.min(HEAD_SCALE, (headCy - 3 * SS) / Math.max(1, headCy - highest)));
+    const metaPath = path.join(charDir, "meta.json");
+    const rig = fs.existsSync(metaPath) ? JSON.parse(fs.readFileSync(metaPath, "utf8")) : null;
+    const png = new Map();
+    const pending = new Map();
+    const saveLayer = (filename, bufSS, facial = false) => {
+      if (!bufSS) return;
+      if (!png.has(bufSS)) {
+        png.set(bufSS, facial ? sampleArea(bufSS, CHAR_W1, CHAR_H1, SS / zoom,
+          headCx + (CHAR_W / 2 - headCx) / zoom, headCy + (CHAR_H / 2 - headCy) / zoom) : downsampleRgba(bufSS, CHAR_W, CHAR_H, SS).data);
+      }
+      pending.set(filename, png.get(bufSS));
     };
 
     const exportedOrder = [];
@@ -1371,26 +1211,26 @@ export function createChibiContext(cfg, opts = {}) {
     saveLayer("than.png", layers.body);
     addMetaLayer("than", "than.png", "body-bottom-center");
 
-    saveLayer("dau.png", layers.head);
+    saveLayer("dau.png", layers.head, true);
     addMetaLayer("dau", "dau.png", "neck-joint");
 
     if (layers.hairHat) {
-      saveLayer("toc-sung.png", layers.hairHat);
+      saveLayer("toc-sung.png", layers.hairHat, true);
       addMetaLayer("toc-sung", "toc-sung.png", "neck-joint");
     }
 
     for (const expr of cfg.expressions) {
-      saveLayer(`mat-${expr}.png`, layers.eyes[expr]);
-      saveLayer(`may-${expr}.png`, layers.brows[expr]);
+      saveLayer(`mat-${expr}.png`, layers.eyes[expr], true);
+      saveLayer(`may-${expr}.png`, layers.brows[expr], true);
     }
-    saveLayer("may.png", layers.brows["binh-thuong"]);
+    saveLayer("may.png", layers.brows["binh-thuong"], true);
     addMetaLayer("mat", "mat-binh-thuong.png", "neck-joint", { variants: cfg.expressions.map((e) => `mat-${e}.png`) });
     addMetaLayer("may", "may-binh-thuong.png", "neck-joint", { variants: cfg.expressions.map((e) => `may-${e}.png`) });
 
     if (layers.mouths) {
       const mouthKeys = Object.keys(layers.mouths);
       for (const mk of mouthKeys) {
-        saveLayer(`mieng-${mk}.png`, layers.mouths[mk]);
+        saveLayer(`mieng-${mk}.png`, layers.mouths[mk], true);
       }
       addMetaLayer("mieng", "mieng-noi.png", "neck-joint", {
         defaultVisible: false,
@@ -1419,7 +1259,14 @@ export function createChibiContext(cfg, opts = {}) {
       pivots,
       layers: exportedOrder
     };
-    fs.writeFileSync(path.join(charDir, "meta.json"), `${JSON.stringify(meta, null, 2)}\n`, "utf8");
+    // Reject a mismatched renderer before replacing any PNGs in an existing rig.
+    if (rig && JSON.stringify(rig) !== JSON.stringify(meta)) {
+      throw new Error("Incompatible rig for " + cfg.slug + ". Check layers, pivots and canvas.");
+    }
+    if (!rig) fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2) + "\n", "utf8");
+    for (const [name, pixels] of pending) {
+      writePng(path.join(layersDir, name), CHAR_W1, CHAR_H1, pixels);
+    }
 
     // Compose sheet.png at comfortable 1x preview resolution (head=193px) so sheets stay snappy to view
     const sheetDown = Math.round(D / 193);
@@ -1430,19 +1277,18 @@ export function createChibiContext(cfg, opts = {}) {
     const sheet = createRgba(sheetW1, sheetH1);
     drawBackgroundGrid(sheet, sheetW1, sheetH1, Math.round(Dsheet * 0.25), colors.background, colors.backgroundGrid);
 
-    const composePose1x = (withProp, expr) => {
-      const tmpSS = createRgba(CHAR_W, CHAR_H);
-      compositeRgba(tmpSS, CHAR_W, CHAR_H, layers.shadow, CHAR_W, CHAR_H);
-      if (layers.back) compositeRgba(tmpSS, CHAR_W, CHAR_H, layers.back, CHAR_W, CHAR_H);
-      if (withProp && layers.prop) compositeRgba(tmpSS, CHAR_W, CHAR_H, layers.prop, CHAR_W, CHAR_H);
-      compositeRgba(tmpSS, CHAR_W, CHAR_H, layers.body, CHAR_W, CHAR_H);
-      compositeRgba(tmpSS, CHAR_W, CHAR_H, layers.head, CHAR_W, CHAR_H);
-      if (layers.hairHat) compositeRgba(tmpSS, CHAR_W, CHAR_H, layers.hairHat, CHAR_W, CHAR_H);
-      compositeRgba(tmpSS, CHAR_W, CHAR_H, layers.eyes[expr], CHAR_W, CHAR_H);
-      compositeRgba(tmpSS, CHAR_W, CHAR_H, layers.brows[expr], CHAR_W, CHAR_H);
-      if (withProp && layers.hand) compositeRgba(tmpSS, CHAR_W, CHAR_H, layers.hand, CHAR_W, CHAR_H);
-      return downsampleRgba(tmpSS, CHAR_W, CHAR_H, sheetDown);
+    // Compose the preview from exactly the pixels written to the rig files.
+    const compose = (...parts) => {
+      const tmp = createRgba(CHAR_W1, CHAR_H1);
+      for (const part of parts) {
+        if (part) compositeRgba(tmp, CHAR_W1, CHAR_H1, png.get(part), CHAR_W1, CHAR_H1);
+      }
+      return downsampleRgba(tmp, CHAR_W1, CHAR_H1, sheetDown / SS);
     };
+    const composePose1x = (withProp, expr) => compose(
+      layers.shadow, layers.back, withProp && layers.prop, layers.body, layers.head,
+      layers.hairHat, layers.eyes[expr], layers.brows[expr], withProp && layers.hand
+    );
 
     const poseProp = composePose1x(true, "binh-thuong");
     const poseIdle = composePose1x(false, "binh-thuong");
@@ -1454,10 +1300,23 @@ export function createChibiContext(cfg, opts = {}) {
     compositeRgba(sheet, sheetW1, sheetH1, poseProp.data, poseProp.width, poseProp.height, pose1X, poseY);
     compositeRgba(sheet, sheetW1, sheetH1, poseIdle.data, poseIdle.width, poseIdle.height, pose2X, poseY);
 
-    const headCropX1 = Math.round((headCx - D * 0.72) / sheetDown);
-    const headCropY1 = Math.round((headCy - D * 0.84) / sheetDown);
-    const headCropW1 = Math.round(Dsheet * 1.44);
-    const headCropH1 = Math.round(Dsheet * 1.48);
+    // Fit the full silhouette (including the tips of ears and beards) into
+    // a single fixed frame for all six expressions.
+    let left = CHAR_W, right = 0, topY = CHAR_H, bottom = 0;
+    for (const buf of [layers.head, layers.hairHat]) {
+      if (!buf) continue;
+      for (let i = 0; i < buf.length; i += 4) {
+        if (buf[i + 3] === 0) continue;
+        const x = (i / 4) % CHAR_W, y = Math.floor(i / 4 / CHAR_W);
+        left = Math.min(x, left);
+        right = Math.max(x + 1, right);
+        topY = Math.min(y, topY);
+        bottom = Math.max(y + 1, bottom);
+      }
+    }
+    const headCropW1 = Math.round(Dsheet * 1.48);
+    const headCropH1 = Math.round(Dsheet * 1.51);
+    const tileStep = Math.max(sheetDown / zoom, (right - left) / (headCropW1 - 14), (bottom - topY) / (headCropH1 - 14));
 
     const gridStartX = Math.round(Dsheet * 5.45);
     const gridStartY = Math.round(Dsheet * 0.22);
@@ -1472,17 +1331,11 @@ export function createChibiContext(cfg, opts = {}) {
     };
 
     cfg.expressions.forEach((expr, idx) => {
-      const tmpSS = createRgba(CHAR_W, CHAR_H);
-      compositeRgba(tmpSS, CHAR_W, CHAR_H, layers.head, CHAR_W, CHAR_H);
-      if (layers.hairHat) compositeRgba(tmpSS, CHAR_W, CHAR_H, layers.hairHat, CHAR_W, CHAR_H);
-      compositeRgba(tmpSS, CHAR_W, CHAR_H, layers.eyes[expr], CHAR_W, CHAR_H);
-      compositeRgba(tmpSS, CHAR_W, CHAR_H, layers.brows[expr], CHAR_W, CHAR_H);
-      const mKey = exprToMouth[expr];
-      if (layers.mouths && mKey && layers.mouths[mKey]) {
-        compositeRgba(tmpSS, CHAR_W, CHAR_H, layers.mouths[mKey], CHAR_W, CHAR_H);
+      const face = createRgba(CHAR_W, CHAR_H);
+      for (const part of [layers.head, layers.hairHat, layers.eyes[expr], layers.brows[expr], layers.mouths?.[exprToMouth[expr]]]) {
+        if (part) compositeRgba(face, CHAR_W, CHAR_H, part, CHAR_W, CHAR_H);
       }
-      const ds = downsampleRgba(tmpSS, CHAR_W, CHAR_H, sheetDown);
-      const tile = cropRgba(ds.data, ds.width, ds.height, headCropX1, headCropY1, headCropW1, headCropH1);
+      const tile = sampleArea(face, headCropW1, headCropH1, tileStep, (left + right) / 2, (topY + bottom) / 2);
 
       const col = idx % 3;
       const row = Math.floor(idx / 3);

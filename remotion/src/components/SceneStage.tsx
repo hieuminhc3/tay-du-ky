@@ -9,6 +9,7 @@ import {
   staticFile,
   useCurrentFrame,
 } from 'remotion';
+import { BODY_FONT } from '../fonts';
 import type {
   ActorPlacement,
   AudioSegment,
@@ -22,10 +23,16 @@ import type {
   SplitScreenSpec,
   StagePropSpec,
 } from '../types';
+import { ChapterVisuals, PalaceDesk } from './ChapterVisuals';
 import { ChibiRig } from './ChibiRig';
-import { AmbientEffects, StagePropsLayer } from './Effects';
+import { choreographBeat, collectSfx, impactEvents, type SfxEvent } from './Choreography';
+import { StagePropsLayer } from './Effects';
+import { BackgroundAtmosphere, ForegroundAtmosphere } from './EnvironmentEffects';
+import { StageHaloProp } from './HaloEffects';
+import { StudyLight, StudySources } from './NarratorIntro';
+import { openingAudio, openingCamera, openingHits } from './Opening';
+import { ContactSparks, OpeningFx } from './OpeningFx';
 import { SceneOverlay } from './Overlays';
-import { choreographBeat, impactFrames, collectSfx, type SfxEvent } from './Choreography';
 
 const MOOD_OVERLAY: Record<MoodTint, string> = {
   neutral: 'radial-gradient(circle at 50% 45%, rgba(0,0,0,0) 48%, rgba(12,8,5,0.42) 100%)',
@@ -129,13 +136,20 @@ function resolveActiveBeat(
 
 const SplitHalfPanel: React.FC<{
   panel: SplitPanelSpec;
+  desk?: boolean;
   side: 'left' | 'right';
   beatFrame: number;
   beatDurationFrames: number;
-}> = ({ panel, side, beatFrame, beatDurationFrames }) => {
+  segmentIndex: number;
+  segmentFrame: number;
+}> = ({ panel, desk, side, beatFrame, beatDurationFrames, segmentIndex, segmentFrame }) => {
   const bgScale = interpolate(beatFrame, [0, beatDurationFrames], [1.03, 1.09], {
     extrapolateRight: 'clamp',
   });
+  const choreographed = React.useMemo(
+    () => choreographBeat(panel.actors, panel.props),
+    [panel.actors, panel.props]
+  );
 
   return (
     <div
@@ -167,22 +181,45 @@ const SplitHalfPanel: React.FC<{
             objectFit: 'cover',
           }}
         />
+        {/* Split-panel ambient environment atmosphere */}
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            transform: 'translateX(-480px)',
+            pointerEvents: 'none',
+            zIndex: 6,
+          }}
+        >
+          <BackgroundAtmosphere
+            background={panel.background}
+            mood={panel.mood ?? 'neutral'}
+            frame={beatFrame}
+          />
+        </div>
         <div
           style={{
             position: 'absolute',
             inset: 0,
             background: MOOD_OVERLAY[panel.mood ?? 'neutral'],
+            zIndex: 7,
           }}
         />
         {/* Actors placed in 960x1080 panel space (x = 480 is panel center) */}
-        {panel.actors.map((actor, idx) => (
+        {choreographed.actors.map((actor, idx) => (
           <ChibiRig
             key={`${actor.slug}-${idx}`}
             {...actor}
+            instanceId={actor.instanceId ?? idx}
             beatFrame={beatFrame}
             beatDurationFrames={beatDurationFrames}
+            segmentIndex={segmentIndex}
+            segmentFrame={segmentFrame}
+            background={panel.background}
+            mood={panel.mood ?? 'neutral'}
           />
         ))}
+        {desk && <PalaceDesk/>}
       </div>
 
       {/* Panel tag (e.g. "LÚC TRẺ" / "LÚC ĐI LÀM") */}
@@ -206,7 +243,7 @@ const SplitHalfPanel: React.FC<{
               background: panel.accent === 'red' ? '#B84434' : panel.accent === 'blue' ? '#2F6FA6' : '#B8842E',
               border: '5px solid #2A1B10',
               color: '#FFF6E0',
-              fontFamily: "'Be Vietnam Pro', 'Segoe UI', sans-serif",
+              fontFamily: BODY_FONT,
               fontWeight: 900,
               fontSize: 46,
               letterSpacing: 1,
@@ -218,19 +255,18 @@ const SplitHalfPanel: React.FC<{
         </div>
       )}
 
-      {/* Props in panel space (scaled to fit 960px half if needed) */}
-      {panel.props && panel.props.length > 0 && (
+      {/* Props in 960x1080 panel space (no horizontal squash distortion!) */}
+      {choreographed.props && choreographed.props.length > 0 && (
         <div
           style={{
             position: 'absolute',
             inset: 0,
-            transform: 'scale(0.5, 1)',
-            transformOrigin: 'top left',
             pointerEvents: 'none',
+            overflow: 'hidden',
           }}
         >
           <StagePropsLayer
-            props={panel.props}
+            props={choreographed.props}
             beatFrame={beatFrame}
             beatDurationFrames={beatDurationFrames}
           />
@@ -263,14 +299,14 @@ export const SceneStage: React.FC<SceneStageProps> = ({
   // Fight choreography: pull fighters into striking range, desync attackers, sync clash sparks
   const choreographed = React.useMemo(
     () => choreographBeat(rawActive.actors, rawActive.props, rawActive.cameraFocus),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [direction, rawActive.beatIndex]
+    [rawActive.actors, rawActive.props, rawActive.cameraFocus]
   );
   const active = { ...rawActive, ...choreographed };
   const { beatFrame, beatDurationFrames, camera, cameraFocus, mood, background } = active;
+  const opening = segment.sectionIndex===1 ? {segment:segment.index,beat:active.beatIndex,length:beatDurationFrames}:undefined;
   const sfxEvents: SfxEvent[] = React.useMemo(
-    () => collectSfx(direction, dur, transitionIn !== 'fade' && fadeIn),
-    [direction, dur, transitionIn, fadeIn]
+    () => segment.sectionIndex===1 ? openingAudio(segment.index,direction,dur) : collectSfx(direction, dur, transitionIn !== 'fade' && fadeIn),
+    [direction, dur, transitionIn, fadeIn, segment.index, segment.sectionIndex]
   );
 
   // Unified Camera Rig transform (wraps BOTH background and actors -> ZERO foot sliding!)
@@ -279,48 +315,45 @@ export const SceneStage: React.FC<SceneStageProps> = ({
   let stageTy = 0;
   let focusX = cameraFocus?.x ?? 960;
   let focusY = cameraFocus?.y ?? 620;
-  const smooth = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.inOut(Easing.sin) } as const;
+
+  // Camera theo video tham khảo: đứng yên phần lớn thời gian, cứ ~5s (150 khung) lại có
+  // một cú dịch ngắn 27 khung với vận tốc hình chuông (ease-in-out), thay vì trôi đều cả beat.
+  const stepped = (from: number, to: number) => steppedMove(beatFrame, beatDurationFrames, from, to);
+  const pushCurve = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.inOut(Easing.cubic) } as const;
 
   if (camera === 'ken-burns-in') {
-    stageScale = interpolate(beatFrame, [0, beatDurationFrames], [1.02, 1.16], smooth);
+    stageScale = stepped(1.02, 1.14);
   } else if (camera === 'ken-burns-out') {
-    stageScale = interpolate(beatFrame, [0, beatDurationFrames], [1.18, 1.02], smooth);
+    stageScale = stepped(1.16, 1.02);
   } else if (camera === 'pan-left') {
     stageScale = 1.14;
-    stageTx = interpolate(beatFrame, [0, beatDurationFrames], [110, -110], smooth);
+    stageTx = stepped(110, -110);
   } else if (camera === 'pan-right') {
     stageScale = 1.14;
-    stageTx = interpolate(beatFrame, [0, beatDurationFrames], [-110, 110], smooth);
+    stageTx = stepped(-110, 110);
   } else if (camera === 'close-up') {
-    const targetZoom = cameraFocus?.zoom ?? 1.36;
-    stageScale = interpolate(beatFrame, [0, Math.min(14, beatDurationFrames)], [1.06, targetZoom], {
-      extrapolateRight: 'clamp',
-      easing: Easing.out(Easing.cubic),
-    }) + interpolate(beatFrame, [14, beatDurationFrames], [0, 0.06], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+    // Đẩy vào nhân vật trong 24 khung, chậm-nhanh-chậm, rồi giữ yên
+    const targetZoom = cameraFocus?.zoom ?? 1.24;
+    stageScale = interpolate(beatFrame, [0, Math.min(24, beatDurationFrames)], [1.04, targetZoom], pushCurve);
   } else if (camera === 'pull-back') {
-    const startZoom = cameraFocus?.zoom ?? 1.4;
-    stageScale = interpolate(beatFrame, [0, Math.min(36, beatDurationFrames)], [startZoom, 1.02], {
-      extrapolateRight: 'clamp',
-      easing: Easing.out(Easing.cubic),
-    });
+    // Kéo ra lộ toàn cảnh trong 36 khung (video tham khảo: -16% trong 1,2s)
+    const startZoom = cameraFocus?.zoom ?? 1.3;
+    stageScale = interpolate(beatFrame, [0, Math.min(36, beatDurationFrames)], [startZoom, 1.02], pushCurve);
   } else if (camera === 'push-in') {
-    // Fast dramatic push toward focus
-    stageScale = interpolate(beatFrame, [0, Math.min(20, beatDurationFrames)], [1.0, cameraFocus?.zoom ?? 1.45], {
-      extrapolateRight: 'clamp',
-      easing: Easing.in(Easing.quad),
-    });
+    // Cú đẩy mạnh dành cho cao trào: vẫn lớn nhưng có gia tốc mềm ở hai đầu
+    stageScale = interpolate(beatFrame, [0, Math.min(24, beatDurationFrames)], [1.0, cameraFocus?.zoom ?? 1.4], pushCurve);
   } else if (camera === 'low-angle') {
-    // Looking up at someone mighty: tilt the frame down & zoom slowly
-    stageScale = interpolate(beatFrame, [0, beatDurationFrames], [1.22, 1.3], smooth);
-    stageTy = interpolate(beatFrame, [0, beatDurationFrames], [90, 60], smooth);
+    // Looking up at someone mighty: tilt the frame down, then one slow step closer
+    stageScale = stepped(1.22, 1.3);
+    stageTy = stepped(90, 60);
     focusY = cameraFocus?.y ?? 980;
   } else if (camera === 'shake') {
     stageScale = 1.05;
   } else {
-    stageScale = interpolate(beatFrame, [0, beatDurationFrames], [1.02, 1.06], smooth);
+    stageScale = stepped(1.02, 1.06);
   }
 
-  // Long wide shots (> 6s): cut in to a medium shot on the main actor half-way, so the frame keeps changing
+  // Long wide shots (> 6s): push in to a medium shot on the main actor half-way (27-frame eased move)
   const isWide = ['ken-burns-in', 'ken-burns-out', 'pan-left', 'pan-right', 'static'].includes(camera);
   if (isWide && beatDurationFrames > 180 && !active.overlay && !active.splitScreen && active.actors.length > 0) {
     const cutAt = Math.floor(beatDurationFrames * 0.52);
@@ -329,31 +362,110 @@ export const SceneStage: React.FC<SceneStageProps> = ({
         active.actors.find((a) => a.action === 'talk' || a.action === 'attack') ??
         active.actors.find((a) => a.slug === 'ton-ngo-khong') ??
         active.actors[0];
-      const t = interpolate(beatFrame, [cutAt, cutAt + 4], [0, 1], { extrapolateRight: 'clamp' });
-      focusX = main.toX ?? main.x;
-      focusY = main.y - 230;
-      stageTx = 0;
-      stageScale = interpolate(t, [0, 1], [stageScale, 1.34]) + interpolate(beatFrame, [cutAt, beatDurationFrames], [0, 0.05], { extrapolateRight: 'clamp' });
+      const t = interpolate(beatFrame, [cutAt, cutAt + 27], [0, 1], pushCurve);
+      focusX = interpolate(t, [0, 1], [focusX, main.toX ?? main.x]);
+      focusY = interpolate(t, [0, 1], [focusY, main.y - 230]);
+      stageTx = interpolate(t, [0, 1], [stageTx, 0]);
+      stageScale = interpolate(t, [0, 1], [stageScale, 1.26]);
     }
   }
 
-  // Impact punches: quick zoom kick + shake on every strike / clash / shakeAt
-  const impacts = impactFrames(active, beatDurationFrames);
-  let flashOpacity = 0;
-  for (const at of impacts) {
-    const sf = beatFrame - at;
-    if (sf >= 0 && sf <= 22) {
-      const decay = interpolate(sf, [0, 22], [1, 0], { extrapolateRight: 'clamp', easing: Easing.out(Easing.quad) });
-      stageScale += 0.07 * decay * (sf < 3 ? sf / 3 : 1);
-      stageTx += Math.sin(sf * 2.1) * 16 * decay;
-      stageTy += Math.cos(sf * 2.5) * 10 * decay;
-      if (sf < 3) flashOpacity = Math.max(flashOpacity, 0.28 * (1 - sf / 3));
-    }
+  // Chỉ dùng hai khung tương phản cho lần va chạm mạnh.
+  const shot=opening && openingCamera(opening,beatFrame);
+  if(shot){
+    stageScale=shot.zoom;
+    stageTx=shot.x;
+    stageTy=shot.y;
+    focusX=shot.origin?0:960;
+    focusY=shot.origin?0:790;
   }
+  const clash = active.props?.some(p=>p.type==='weapon-clash');
+  const mounted = active.props?.some(p=>p.type==='can-dau-van');
+  const reactionCut = segment.index===51 && active.beatIndex===2 && beatFrame>=52;
+  const crying = active.actors.find(a=>a.action==='cry');
+  if (!opening && !active.overlay && !active.splitScreen) {
+    const walking = active.actors.find(a=>a.action==='walk' && a.toX!==undefined);
+    const group = active.actors.length>=3;
+    const crowded = group || clash || active.props?.some(p=>p.type==='heavenly-army');
+    if (mounted || camera==='static') {
+      stageScale=1.02;
+      stageTx=stageTy=0;
+    } else if (walking) {
+      const travel=(walking.toX??walking.x)-walking.x;
+      const shift=Math.max(-80,Math.min(80,travel*.3));
+      stageScale=1.12;
+      stageTx=interpolate(beatFrame,[0,beatDurationFrames],[shift,-shift],pushCurve);
+      focusX=960;
+    } else if (crowded) {
+      stageScale=Math.min(stageScale,group?1.08:1.16);
+      stageTx=Math.max(-36,Math.min(36,stageTx));
+      stageTy=0;
+      focusX=960;
+      focusY=770;
+    } else if (camera==='close-up' && active.actors.length>0) {
+      const target=active.actors.reduce((a,b)=>Math.abs(a.x-focusX)<Math.abs(b.x-focusX)?a:b);
+      focusY=target.y-230;
+      stageTx=(960-focusX)*(stageScale-1)*.8;
+      stageTy=(540-focusY)*(stageScale-1)*.45;
+    }
+    if (reactionCut) {
+      // Once the ring has taken the prop, cut to the expression of the empty-handed god.
+      focusX=focusY=0;
+      stageScale=2.2;
+      stageTx=-365;
+      stageTy=-956;
+    }
+    if (crying) {
+      // Smooth emotional push-in without violently cropping out co-actors like Buddha in #82.b2
+      const z = interpolate(beatFrame, [16, Math.min(72, beatDurationFrames)], [1.06, 1.38], pushCurve);
+      focusX = active.actors.length > 1 ? crying.x + 140 : crying.x;
+      focusY = crying.y - 230;
+      stageScale = z;
+      stageTx = (960 - focusX) * (z - 1) * 0.55;
+      stageTy = (540 - focusY) * (z - 1) * 0.35;
+    }
+    if(segment.index===35 && active.beatIndex===3){
+      focusY=350;
+      stageScale=Math.min(stageScale,1.15);
+      stageTy=0;
+    }
+    if(segment.index===14){
+      const zoom=interpolate(beatFrame,[24,49,105,130],[1.07,1.66,1.66,1.08],pushCurve);
+      stageScale=zoom;
+      focusX=960;
+      focusY=520;
+    }
+    // Keep every edge covered, even when the subject is off-center.
+    stageTx=Math.max(-(1920-focusX)*(stageScale-1),Math.min(focusX*(stageScale-1),stageTx));
+    stageTy=Math.max(-(1080-focusY)*(stageScale-1),Math.min(focusY*(stageScale-1),stageTy));
+  }
+  const impacts = opening ? openingHits(segment.index,active.beatIndex) : impactEvents(active, beatDurationFrames);
+  let impactFrameStep = -1;
+  let impactBoost = 0;
+  const glints: { x: number; y: number; f: number }[] = [];
+  for (const ev of impacts) {
+    const sf = beatFrame - ev.frame;
+    if (sf >= 0 && sf <= 14) {
+      const decay = interpolate(sf, [0, 14], [1, 0], { extrapolateRight: 'clamp', easing: Easing.out(Easing.quad) });
+      impactBoost = Math.max(impactBoost, decay);
+      stageScale += 0.035 * decay * (sf < 2 ? sf / 2 : 1);
+      stageTx += Math.sin(sf * 2.1) * 9 * decay;
+      stageTy += Math.cos(sf * 2.5) * 6 * decay;
+    }
+    if (ev.strong && sf >= 0 && sf < 2) impactFrameStep = sf+1;
+    const gf = sf - (ev.strong ? 2 : 0);
+    if (!opening && !clash && gf >= 0 && gf < 12) glints.push({ x: ev.x, y: ev.y, f: gf });
+  }
+  const impactFilter =
+    impactFrameStep === 1
+      ? 'grayscale(1) contrast(14) brightness(1.1) invert(1)'
+      : impactFrameStep === 2
+      ? 'grayscale(1) contrast(14) brightness(1.15)'
+      : undefined;
 
   // Scene fade-in / fade-out + sub-beat transitions
   const inOpacity =
-    fadeIn && transitionIn === 'fade'
+    fadeIn && segment.index !== 1 && transitionIn === 'fade'
       ? interpolate(frame, [0, 8], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })
       : 1;
   const outOpacity = fadeOut
@@ -366,7 +478,7 @@ export const SceneStage: React.FC<SceneStageProps> = ({
   // Cloud sweep on background change inside a segment, or as the segment's entrance
   // Quick montage beats (< 2.2s) hard-cut instead, so the clouds never smother the picture
   const cloudFrame =
-    active.bgChangedFromPrevBeat && beatDurationFrames >= 66
+    !opening && mounted && active.bgChangedFromPrevBeat && beatDurationFrames >= 66
       ? beatFrame
       : !active.bgChangedFromPrevBeat && active.beatIndex === 0 && fadeIn && transitionIn !== 'fade'
       ? frame
@@ -386,26 +498,33 @@ export const SceneStage: React.FC<SceneStageProps> = ({
       ))}
 
       {/* Strict Separation: Dedicated Full-Screen Text Explainer Scene vs Pure Visual Character Scene */}
-      {active.overlay ? (
+      {active.props?.some(p=>p.type==='source-book') ? (
+        <StudySources frame={beatFrame} duration={beatDurationFrames}/>
+      ) : active.overlay ? (
         <SceneOverlay overlay={active.overlay} beatFrame={beatFrame} overlayFrame={active.overlayFrame} />
       ) : active.splitScreen ? (
         <AbsoluteFill style={{ display: 'flex', flexDirection: 'row' }}>
           <SplitHalfPanel
+            desk={segment.index===80}
             panel={active.splitScreen.left}
             side="left"
             beatFrame={beatFrame}
             beatDurationFrames={beatDurationFrames}
+            segmentIndex={segment.index}
+            segmentFrame={frame}
           />
           <SplitHalfPanel
             panel={active.splitScreen.right}
             side="right"
             beatFrame={beatFrame}
             beatDurationFrames={beatDurationFrames}
+            segmentIndex={segment.index}
+            segmentFrame={frame}
           />
         </AbsoluteFill>
       ) : (
         /* Unified Stage Camera Container (Pure visual storytelling — ZERO text!) */
-        <AbsoluteFill style={{ overflow: 'hidden' }}>
+        <AbsoluteFill style={{ overflow: 'hidden', filter: impactFilter }}>
           <div
             style={{
               position: 'absolute',
@@ -428,8 +547,13 @@ export const SceneStage: React.FC<SceneStageProps> = ({
               }}
             />
 
-            {/* Atmospheric ambient VFX */}
-            <AmbientEffects background={background} mood={mood} />
+            {/* Layer 1: Background atmospheric VFX (9 bespoke biomes, mood-reactive) */}
+            <BackgroundAtmosphere
+              background={background}
+              mood={mood}
+              frame={frame}
+              impactBoost={impactBoost}
+            />
 
             {/* Atmospheric vignette & mood */}
             <AbsoluteFill
@@ -440,42 +564,89 @@ export const SceneStage: React.FC<SceneStageProps> = ({
               }}
             />
 
+            {/* Stage-level Dynamic Halos & Halo Burst behind characters (zIndex: 8) */}
+            {active.props
+              ?.filter(
+                (p): p is Extract<StagePropSpec, { type: 'god-rays' | 'clash-aura' | 'treasure-halo' }> =>
+                  p.type === 'god-rays' || p.type === 'clash-aura' || p.type === 'treasure-halo'
+              )
+              .map((hp, i) => (
+                <StageHaloProp key={`halo-${hp.type}-${i}`} prop={hp} frame={beatFrame} />
+              ))}
+            {active.props?.some((p) => p.type === 'halo-burst') && (
+              <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 8 }}>
+                <StagePropsLayer
+                  props={active.props.filter((p) => p.type === 'halo-burst')}
+                  beatFrame={beatFrame}
+                  beatDurationFrames={beatDurationFrames}
+                />
+              </div>
+            )}
+
+            {opening ? <OpeningFx cue={opening} frame={beatFrame}/> : <ChapterVisuals props={active.props} actors={active.actors} frame={beatFrame} length={beatDurationFrames} hit={impacts[0]?.frame}/>}
             {/* Character Actors (locked to camera floor -> zero foot sliding!) */}
             <AbsoluteFill style={{ pointerEvents: 'none', zIndex: 12 }}>
               {active.actors.map((actor, idx) => (
                 <ChibiRig
                   key={`${active.beatIndex}-${actor.slug}-${idx}`}
                   {...actor}
+                  instanceId={actor.instanceId ?? idx}
+                  hideShadow={mounted && actor.slug==='ton-ngo-khong'}
+                  opening={opening}
                   beatFrame={beatFrame}
                   beatDurationFrames={beatDurationFrames}
+                  segmentIndex={segment.index}
+                  segmentFrame={frame}
+                  background={background}
+                  mood={mood}
+                  windImpulseAt={impacts[0]?.frame}
                 />
               ))}
             </AbsoluteFill>
 
+            {active.props?.some(p=>p.type==='tam-muoi-fire') && <AbsoluteFill style={{
+              zIndex:16,background:'radial-gradient(ellipse at 50% 75%,#ff7d21,transparent 63%)',
+              opacity:.18+.045*Math.sin(beatFrame*.45),mixBlendMode:'screen'}}/>}
+
+            {/* Layer 2: 2.5D Foreground depth atmosphere with parallax (in front of characters, clear of faces) */}
+            <ForegroundAtmosphere
+              background={background}
+              mood={mood}
+              frame={frame}
+              stageTx={stageTx}
+              impactBoost={impactBoost}
+            />
             {/* Standalone Narrative Props & Action VFX */}
             <StagePropsLayer
-              props={active.props?.filter((p) => p.type !== 'pop-label')}
+              props={reactionCut ? [] : active.props?.filter(p=>!['pop-label','speed-lines','god-rays','clash-aura','treasure-halo','halo-burst','weapon-clash','heavenly-army','can-dau-van','source-book','tam-muoi-fire'].includes(p.type))}
               beatFrame={beatFrame}
               beatDurationFrames={beatDurationFrames}
             />
+            {!opening && clash && <ContactSparks hits={impacts} frame={beatFrame}/>}
+            {glints.map((g, i) => (
+              <StarGlint key={`glint-${i}`} x={g.x} y={g.y} frame={g.f} />
+            ))}
           </div>
-          {/* On-screen captions stay fixed to the screen, never cropped by the camera */}
+          {/* Screen-fixed captions & radial action speed-lines never cropped by the camera */}
           <StagePropsLayer
-            props={active.props?.filter((p) => p.type === 'pop-label')}
+            props={active.props?.filter((p) => p.type === 'pop-label' || p.type === 'speed-lines')}
             beatFrame={beatFrame}
             beatDurationFrames={beatDurationFrames}
           />
         </AbsoluteFill>
       )}
-      {flashOpacity > 0 && (
-        <AbsoluteFill style={{ backgroundColor: '#FFF8E8', opacity: flashOpacity, pointerEvents: 'none' }} />
+      {beatFrame<11 && direction.beats?.[active.beatIndex-1]?.props?.some(p=>p.type==='source-book') && (
+        <StudyLight opacity={(1-beatFrame/11)**2}/>
+      )}
+      {impactFrameStep === 2 && (
+        <AbsoluteFill style={{ backgroundColor: '#FBF3DF', mixBlendMode: 'multiply', pointerEvents: 'none' }} />
       )}
       {cloudFrame >= 0 && cloudFrame < 13 && <CloudSweep frame={cloudFrame} dir={cloudDir} />}
     </AbsoluteFill>
   );
 };
 
-/** Storybook cloud sweep: clouds cover the frame then roll away sideways (0..15 frames) */
+/** Storybook cloud sweep: swirled auspicious clouds cover the frame then roll away sideways */
 const CloudSweep: React.FC<{ frame: number; dir: number }> = ({ frame, dir }) => {
   const p = interpolate(frame, [0, 12], [0.08, 1], { extrapolateRight: 'clamp', easing: Easing.inOut(Easing.quad) });
   const tx = p * 2300 * dir;
@@ -488,15 +659,63 @@ const CloudSweep: React.FC<{ frame: number; dir: number }> = ({ frame, dir }) =>
     <AbsoluteFill style={{ pointerEvents: 'none', zIndex: 60 }}>
       <svg width="1920" height="1080" viewBox="0 0 1920 1080" style={{ position: 'absolute', inset: 0, overflow: 'visible' }}>
         <g transform={`translate(${tx}, 0)`}>
-          <rect x={dir > 0 ? -400 : -200} y="-50" width="2520" height="1180" fill="#FBF3DF" opacity={interpolate(p, [0, 0.25], [1, 0], { extrapolateRight: 'clamp' })} />
+          <rect x={dir > 0 ? -400 : -200} y="-50" width="2520" height="1180" fill="#F7E8C5" opacity={interpolate(p, [0, 0.25], [1, 0], { extrapolateRight: 'clamp' })} />
           {puffs.map(([x, y, r], i) => (
-            <g key={i}>
-              <circle cx={x} cy={y} r={r} fill="#FBF3DF" stroke="#4D3B2E" strokeWidth="7" />
-              <circle cx={x - r * 0.25} cy={y - r * 0.2} r={r * 0.55} fill="#FFFDF6" />
+            <g key={i} strokeLinecap="round">
+              <circle cx={x} cy={y} r={r} fill="#F7E8C5" stroke="#4D3B2E" strokeWidth="7" />
+              <circle cx={x - r * 0.22} cy={y - r * 0.18} r={r * 0.58} fill="#FFF7E4" />
+              <path
+                d={`M${x - r * 0.28},${y + r * 0.12} C${x - r * 0.28},${y - r * 0.16} ${x + r * 0.08},${y - r * 0.2} ${x + r * 0.12},${y + r * 0.04} C${x + r * 0.14},${y + r * 0.18} ${x - r * 0.04},${y + r * 0.2} ${x - r * 0.08},${y + r * 0.1}`}
+                fill="none"
+                stroke="#6E4E36"
+                strokeWidth="5"
+                opacity="0.45"
+              />
             </g>
           ))}
         </g>
       </svg>
     </AbsoluteFill>
+  );
+};
+
+/**
+ * Camera "đứng rồi dịch": chia beat thành các khối ~150 khung; mỗi khối giữ yên rồi dịch
+ * một bước trong 27 khung với Easing.inOut(cubic). Tổng hành trình from -> to giữ nguyên.
+ */
+function steppedMove(frame: number, dur: number, from: number, to: number): number {
+  const steps = Math.max(1, Math.round(dur / 150));
+  const block = dur / steps;
+  const k = Math.min(steps - 1, Math.floor(frame / block));
+  const local = frame - k * block;
+  const moveLen = Math.min(27, block * 0.6);
+  const moveStart = Math.max(0, block * 0.55 - moveLen / 2);
+  const e = interpolate(local, [moveStart, moveStart + moveLen], [0, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+    easing: Easing.inOut(Easing.cubic),
+  });
+  return from + ((to - from) * (k + e)) / steps;
+}
+
+/** Ngôi sao lóe 4 cánh ở điểm chạm: bật lên trong 2 khung, giữ rồi mờ dần tới khung 12 */
+const StarGlint: React.FC<{ x: number; y: number; frame: number }> = ({ x, y, frame }) => {
+  const sc = interpolate(frame, [0, 2, 12], [0.3, 1.15, 0.7], { extrapolateRight: 'clamp' });
+  const op = interpolate(frame, [0, 1, 6, 12], [0, 1, 0.9, 0], { extrapolateRight: 'clamp' });
+  const rot = interpolate(frame, [0, 12], [0, 18]);
+  const star = 'M0,-120 C8,-20 20,-8 120,0 C20,8 8,20 0,120 C-8,20 -20,8 -120,0 C-20,-8 -8,-20 0,-120 Z';
+  return (
+    <svg
+      width="1920"
+      height="1080"
+      viewBox="0 0 1920 1080"
+      style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 40, overflow: 'visible' }}
+    >
+      <g transform={`translate(${x}, ${y}) rotate(${rot}) scale(${sc})`} opacity={op}>
+        <circle r="70" fill="#FFF2C4" opacity="0.35" />
+        <path d={star} fill="#FFFDF4" stroke="#FFD46B" strokeWidth="4" />
+        <path d={star} transform="rotate(45) scale(0.45)" fill="#FFFDF4" />
+      </g>
+    </svg>
   );
 };

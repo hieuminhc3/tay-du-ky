@@ -1,15 +1,16 @@
 #!/usr/bin/env node
 /**
  * Standalone custom 2D cel-shaded renderer for Hạo Thiên Khuyển (Celestial Hound).
- * Completely independent from chibi-character-creator skill:
+ * Uses the shared silhouette for the head and ears, with a custom quadruped rig.
  * - True four-legged alert celestial hound silhouette (seated/standing ready to pounce)
  * - Fluffy wagging tail (phia-sau), four paws + crimson collar + golden bell (than),
  *   tapered hound head + snout + dark nose (dau), expressive hound ears + celestial mark (toc-sung),
  *   6 eye/brow expressions, 5 dog-specific mouths (:3 smile, fanged snarl, bark, etc.)
- * - Warm umber ink (#2B1D14) & multi-tone cel-shading harmonized with project backgrounds
+ * - Warm umber ink (#3A2418) & one cel shadow harmonized with project backgrounds
  * - Exports 2x transparent PNG layers (984x1100), meta.json, config.json, and preview sheet.png
  */
 import fs from "node:fs";
+import { createChibiContext, paintSdfToMask, WARM_INK_HEX } from "../../.agents/skills/chibi-character-creator/scripts/chibi-engine.mjs";
 import path from "node:path";
 import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
@@ -32,7 +33,7 @@ const NECK_Y1 = 682;
 const HEAD_CX1 = 596;
 const HEAD_CY1 = 576;
 
-const INK = [77, 59, 46, 255]; // #4D3B2E warm sepia storybook ink
+const INK = [58, 36, 24, 255];
 const INNER_INK = [98, 76, 58, 255];
 const WHITE_FUR = [250, 245, 235, 255];
 const FUR_CREAM = [255, 251, 244, 255];
@@ -42,11 +43,11 @@ const COLLAR_RED = [204, 56, 46, 255];
 const GOLD = [242, 196, 76, 255];
 const GOLD_HI = [255, 238, 168, 255];
 const NOSE_DARK = [46, 32, 26, 255];
-const IRIS_WARM = [96, 58, 38, 255];
+const IRIS_WARM = [143, 80, 44, 255];
 const MOUTH_PINK = [208, 96, 94, 255];
 const TONGUE_PINK = [242, 134, 132, 255];
 const BLUSH = [242, 146, 138, 165];
-const SUBTLE_BLUSH = [240, 148, 138, 56];
+const SUBTLE_BLUSH = [242, 130, 126, 125];
 const PURE_WHITE = [255, 253, 248, 255];
 
 // ---------- PNG Encoder ----------
@@ -333,9 +334,9 @@ function renderSdfShape(rgba, bbox, outlineW, sdfFn, fillFn, outlineCol = INK) {
   }
 }
 
-const OUTLINE = 5.8 * S; // Fine sepia storybook ink matching upgraded 2x characters (~5.8px at 2x canvas)
+const OUTLINE = 6.9 * S;
 const INNER_LINE = 3.8 * S;
-const EYE_STROKE = 7.8 * S;
+const EYE_STROKE = 9.6 * S;
 const MOUTH_STROKE = 6.2 * S;
 
 // ---------- Layer Renderers ----------
@@ -420,26 +421,9 @@ function renderBody() {
     const inSaddle = (smin(saddleD, haunchPatch, 24 * S) < 0) && (y < 932 * S);
     let col = inSaddle ? SLATE_FUR : WHITE_FUR;
 
-    // Fluffy cream chest ruff highlight
-    if (x > 555 * S && y > 715 * S && y < 860 * S) {
-      col = mixCol(col, FUR_CREAM, 0.45);
-    }
-
-    // Soft cel-shading on belly underside & left haunch shadow
-    const bellyShadow = smoothstep(825 * S, 895 * S, y) * smoothstep(540 * S, 360 * S, x);
-    const leftShadow = smoothstep(320 * S, 240 * S, x);
-    const sAmt = Math.min(1, bellyShadow * 0.24 + leftShadow * 0.20);
-    if (sAmt > 0.01) col = mixCol(col, [48, 30, 24, 255], sAmt);
-
-    // Head contact shadow cast onto neck/shoulders
-    const headSh = 1 - smoothstep(-20 * S, 45 * S, sdEllipse(x, y, 578 * S, 684 * S, 95 * S, 46 * S));
-    if (headSh > 0.01) col = mixCol(col, [46, 28, 22, 255], headSh * 0.22);
-
-    // Subtle warm sunlight rim highlight along upper back & right chest
-    const backRim = (1 - smoothstep(0, 32 * S, Math.abs(y - (755 * S - (x - 320 * S) * 0.28)))) * smoothstep(290 * S, 510 * S, x);
-    if (backRim > 0.25) col = mixCol(col, FUR_CREAM, 0.20);
-
-    return col;
+    const side = smoothstep(-4 * S, 4 * S, torsoSdf(x - 21 * S, y + 16 * S));
+    const collar = 1 - smoothstep(-3 * S, 3 * S, sdEllipse(x, y, 568 * S, 684 * S, 106 * S, 65 * S));
+    return mixCol(col, [53, 30, 27, 255], 0.19 * Math.max(side, collar));
   });
 
   // Subtle paw toe crease lines & thigh contour fold
@@ -450,11 +434,7 @@ function renderBody() {
   // 3. Crimson collar wrapped cleanly around neck
   const collarSdf = (x, y) => sdQuadBezier(x, y, 494 * S, 694 * S, 575 * S, 738 * S, 646 * S, 706 * S, 23 * S, 21 * S, 20);
   renderSdfShape(rgba, { x0: 460 * S, y0: 660 * S, x1: 685 * S, y1: 775 * S }, OUTLINE * 0.88, collarSdf, (x, y) => {
-    const shade = smoothstep(565 * S, 490 * S, x) * 0.26;
-    const hi = smoothstep(585 * S, 635 * S, x) * smoothstep(725 * S, 695 * S, y) * 0.25;
-    let c = mixCol(COLLAR_RED, [48, 16, 12, 255], shade);
-    if (hi > 0.01) c = mixCol(c, [255, 210, 180, 255], hi);
-    return c;
+    return mixCol(COLLAR_RED, [48, 16, 12, 255], smoothstep(525 * S, 516 * S, x) * 0.22);
   });
 
   // 4. Gleaming golden celestial bell hanging from front of collar
@@ -479,7 +459,7 @@ function renderBody() {
   return rgba;
 }
 
-function renderHead() {
+function renderHead(headMask) {
   const rgba = createRgba();
   const cx = HEAD_CX1 * S;
   const cy = HEAD_CY1 * S;
@@ -504,30 +484,18 @@ function renderHead() {
     return smin(smin(cranium, cheeks, 36 * S), muzzle, 34 * S);
   };
 
+  paintSdfToMask(headMask, W, H, (x, y) => Math.min(headSdf(x, y), earRSdf(x, y)));
   renderSdfShape(rgba, { x0: cx - 190 * S, y0: cy - 180 * S, x1: cx + 215 * S, y1: cy + 175 * S }, OUTLINE, headSdf, (x, y) => {
     // Classic charming slate-grey hound patch around left eye/temple
     const patchD = sdRotEllipse(x, y, cx - 72 * S, cy - 12 * S, 84 * S, 92 * S, -0.18);
     let col = patchD < 0 ? mixCol(SLATE_FUR, WHITE_FUR, 0.12) : WHITE_FUR;
 
-    // Spherical cel-shading on lower-left jaw & cheek
-    const nx = (x - cx) / (155 * S);
-    const ny = (y - cy) / (140 * S);
-    const light = nx * 0.60 - ny * 0.58;
-    const celS = (1 - smoothstep(-0.42, -0.04, light)) * 0.16;
-    const chinS = smoothstep(0.54, 0.96, ny) * 0.12;
-    const totS = Math.min(1, celS + chinS);
-    if (totS > 0.005) col = mixCol(col, [110, 72, 58, 255], totS);
-
-    // Upper-right soft warm forehead highlight
-    const hi = 1 - smoothstep(-16 * S, 24 * S, sdRotEllipse(x, y, cx + 48 * S, cy - 72 * S, 52 * S, 26 * S, 0.45));
-    if (hi > 0.01) col = mixCol(col, FUR_CREAM, hi * 0.35);
-
-    return col;
+    const shadow = smoothstep(-4 * S, 4 * S, headSdf(x - 19 * S, y + 22 * S));
+    return mixCol(col, [110, 72, 58, 255], shadow * 0.19);
   });
 
-  // Subtle cute warm cheek tint (always-on, soft)
-  drawSoftGlow(rgba, cx - 34 * S, cy + 44 * S, 30 * S, 18 * S, SUBTLE_BLUSH, 1.8);
-  drawSoftGlow(rgba, cx + 106 * S, cy + 46 * S, 28 * S, 17 * S, SUBTLE_BLUSH, 1.8);
+  drawFilledEllipse(rgba, cx - 41 * S, cy + 36 * S, 24 * S, 11 * S, SUBTLE_BLUSH);
+  drawFilledEllipse(rgba, cx + 69 * S, cy + 39 * S, 18 * S, 10 * S, SUBTLE_BLUSH);
 
   // Cute glossy dark hound nose at tip of muzzle
   const noseX = cx + 128 * S;
@@ -538,7 +506,7 @@ function renderHead() {
   return rgba;
 }
 
-function renderEarsAndCrest() {
+function renderEarsAndCrest(ctx, headMask) {
   // Near/left expressive hound ear + crisp centered golden celestial diamond crest
   const rgba = createRgba();
   const cx = HEAD_CX1 * S;
@@ -550,16 +518,14 @@ function renderEarsAndCrest() {
     const tip = sdTaperedCapsule(x, y, cx - 118 * S, cy - 110 * S, cx - 170 * S, cy - 14 * S, 36 * S, 22 * S);
     return smin(upper, tip, 22 * S);
   };
-  renderSdfShape(rgba, { x0: cx - 220 * S, y0: cy - 205 * S, x1: cx - 35 * S, y1: cy + 30 * S }, OUTLINE * 0.95, earLSdf, (x, y) => {
-    const shade = smoothstep(cx - 110 * S, cx - 175 * S, x) * 0.24;
-    const hi = 1 - smoothstep(-10 * S, 20 * S, sdRotEllipse(x, y, cx - 108 * S, cy - 122 * S, 26 * S, 13 * S, -0.52));
-    let c = mixCol(SLATE_FUR, [34, 38, 48, 255], shade);
-    if (hi > 0.01) c = mixCol(c, [185, 194, 210, 255], hi * 0.40);
-    return c;
-  });
+  const earMask = createMask();
+  paintSdfToMask(earMask, W, H, earLSdf);
+  const ear = ctx.renderHairBlock(earMask, () => SLATE_FUR, { headMask, centerX: cx, centerY: cy });
+  ctx.applyHairHatCelShading(ear.rgba, ear.smoothed, { glossX: cx - 104 * S, glossY: cy - 135 * S });
+  compositeRgba(rgba, W, H, ear.rgba, W, H);
 
   // Clean golden celestial diamond crest centered cleanly on forehead between the brows
-  const mx = cx + 52 * S;
+  const mx = cx + 26 * S;
   const my = cy - 94 * S;
   renderSdfShape(rgba, { x0: mx - 24 * S, y0: my - 30 * S, x1: mx + 24 * S, y1: my + 30 * S }, OUTLINE * 0.45,
     (x, y) => sdEllipse(x, y, mx, my, 9.5 * S, 16 * S),
@@ -572,37 +538,36 @@ function renderEarsAndCrest() {
 
 function renderEyes(expr) {
   const rgba = createRgba();
-  const faceX = (HEAD_CX1 + 52) * S;
+  const faceX = (HEAD_CX1 + 32) * S;
   const eyeY = (HEAD_CY1 - 12) * S;
 
   const drawRichEye = (ex, ey, rx, ry) => {
     drawFilledEllipse(rgba, ex, ey, rx, ry, INK);
     drawFilledEllipse(rgba, ex + rx * 0.05, ey + ry * 0.36, rx * 0.58, ry * 0.35, IRIS_WARM);
-    drawFilledCircle(rgba, ex - rx * 0.28, ey - ry * 0.34, rx * 0.38, PURE_WHITE);
-    drawFilledCircle(rgba, ex + rx * 0.30, ey + ry * 0.28, rx * 0.17, PURE_WHITE);
+    drawFilledCircle(rgba, ex + rx * 0.28, ey - ry * 0.34, rx * 0.38, PURE_WHITE);
   };
 
   if (expr === "binh-thuong" || expr === "gian") {
     const gap = 108 * S;
     for (const dir of [-1, 1]) {
-      drawRichEye(faceX + dir * gap * 0.5, eyeY, 22 * S, 27 * S);
+      drawRichEye(faceX + dir * gap * 0.5, eyeY, 25 * S, 30 * S);
     }
   } else if (expr === "vui") {
     const gap = 122 * S;
     for (const dir of [-1, 1]) {
       const ex = faceX + dir * gap * 0.5;
       drawQuadStroke(rgba, ex - 36 * S, eyeY + 12 * S, ex, eyeY - 26 * S, ex + 36 * S, eyeY + 12 * S, EYE_STROKE, INK);
-      drawSoftGlow(rgba, ex + dir * 8 * S, eyeY + 42 * S, 36 * S, 20 * S, BLUSH, 1.5);
+      drawFilledEllipse(rgba, faceX + (dir > 0 ? 37 : -73) * S, eyeY + 49 * S, 21 * S, 12 * S, BLUSH);
     }
   } else if (expr === "buon") {
     const gap = 108 * S;
     for (const dir of [-1, 1]) {
-      drawRichEye(faceX + dir * gap * 0.5, eyeY + 9 * S, 21 * S, 24 * S);
+      drawRichEye(faceX + dir * gap * 0.5, eyeY + 9 * S, 24 * S, 27 * S);
     }
   } else if (expr === "ngac-nhien") {
     const gap = 108 * S;
     for (const dir of [-1, 1]) {
-      drawRichEye(faceX + dir * gap * 0.5, eyeY, 24 * S, 31 * S);
+      drawRichEye(faceX + dir * gap * 0.5, eyeY, 28 * S, 34 * S);
     }
   } else if (expr === "nham") {
     const gap = 112 * S;
@@ -616,14 +581,14 @@ function renderEyes(expr) {
 
 function renderBrows(expr) {
   const rgba = createRgba();
-  const faceX = (HEAD_CX1 + 52) * S;
+  const faceX = (HEAD_CX1 + 32) * S;
   const eyeY = (HEAD_CY1 - 12) * S;
   const gap = expr === "vui" ? 118 * S : 108 * S;
-  const halfW = 26 * S;
-  const thick = EYE_STROKE * 0.88;
+  const halfW = 23 * S;
+  const thick = EYE_STROKE * 1.07;
 
   for (const dir of [-1, 1]) {
-    const bx = faceX + dir * gap * 0.5;
+    const bx = faceX + dir * gap * 0.5 - (dir > 0 ? (expr === "ngac-nhien" ? 27 : 14) * S : 0);
     if (expr === "binh-thuong" || expr === "vui" || expr === "nham") {
       const by = eyeY - 52 * S;
       drawQuadStroke(rgba, bx - halfW, by + 6 * S, bx, by - 13 * S, bx + halfW, by + 6 * S, thick, INK);
@@ -713,18 +678,18 @@ function cropRgba(src, sw, sh, cx0, cy0, cw, ch) {
 const t0 = Date.now();
 fs.mkdirSync(LAYERS_DIR, { recursive: true });
 
-// Remove obsolete human-hand / prop files if present
-for (const obsolete of ["ban-tay.png", "dao-cu.png"]) {
-  const p = path.join(LAYERS_DIR, obsolete);
-  if (fs.existsSync(p)) fs.unlinkSync(p);
-}
+const cfgPath = path.join(__dirname, "config.json");
+const cfg = JSON.parse(fs.readFileSync(cfgPath, "utf8"));
+cfg.palette.outline = WARM_INK_HEX;
+const ctx = createChibiContext(cfg, { ss: SS });
+const headMask = createMask();
 
 const expressions = ["binh-thuong", "vui", "gian", "buon", "ngac-nhien", "nham"];
 const shadow = renderShadow();
 const tail = renderTail();
 const body = renderBody();
-const head = renderHead();
-const ears = renderEarsAndCrest();
+const head = renderHead(headMask);
+const ears = renderEarsAndCrest(ctx, headMask);
 const eyes = {};
 const brows = {};
 for (const e of expressions) {
@@ -732,25 +697,6 @@ for (const e of expressions) {
   brows[e] = renderBrows(e);
 }
 const mouths = renderMouths();
-
-const saveLayer = (filename, buf) => {
-  const ds = downsampleRgba(buf, W, H, SS);
-  writePng(path.join(LAYERS_DIR, filename), ds.width, ds.height, ds.data);
-};
-
-saveLayer("bong-do.png", shadow);
-saveLayer("phia-sau.png", tail);
-saveLayer("than.png", body);
-saveLayer("dau.png", head);
-saveLayer("toc-sung.png", ears);
-for (const e of expressions) {
-  saveLayer(`mat-${e}.png`, eyes[e]);
-  saveLayer(`may-${e}.png`, brows[e]);
-}
-saveLayer("may.png", brows["binh-thuong"]);
-for (const [k, buf] of Object.entries(mouths)) {
-  saveLayer(`mieng-${k}.png`, buf);
-}
 
 const pivots = {
   center: { x: BODY_CX1, y: GROUND_Y1 },
@@ -778,33 +724,32 @@ const meta = {
   pivots,
   layers: layersMeta
 };
-fs.writeFileSync(path.join(__dirname, "meta.json"), `${JSON.stringify(meta, null, 2)}\n`, "utf8");
+const metaPath = path.join(__dirname, "meta.json");
+if (!fs.existsSync(metaPath)) fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2) + "\n");
+else if (JSON.stringify(JSON.parse(fs.readFileSync(metaPath, "utf8"))) !== JSON.stringify(meta)) {
+  throw new Error("Unexpected Hạo Thiên Khuyển rig");
+}
 
-// Update config.json cleanly
-const cfgPath = path.join(__dirname, "config.json");
-const cfg = fs.existsSync(cfgPath) ? JSON.parse(fs.readFileSync(cfgPath, "utf8")) : {};
-cfg.slug = "hao-thien-khuyen";
-cfg.name = "Hạo Thiên Khuyển";
-cfg.role = "Chó thần của Nhị Lang Thần, cắn chân Ngộ Không (Hồi 6)";
-cfg.isHumanoid = false;
-cfg.scaleFactor = 2;
-cfg.headDiameterPx = 386;
-cfg.palette = {
-  outline: "#4D3B2E",
-  background: "#f7f6f1",
-  backgroundGrid: "#ecebe6",
-  skin: "#faf5eb",
-  primary: "#5c6372",
-  secondary: "#cc382e",
-  accent: "#f2c44c"
+const saveLayer = (filename, buf) => {
+  const ds = downsampleRgba(buf, W, H, SS);
+  writePng(path.join(LAYERS_DIR, filename), ds.width, ds.height, ds.data);
 };
-cfg.traits = [
-  "Thân chó thần bốn chân linh hoạt, lông trắng ngà đốm xám đá",
-  "Vòng cổ lụa đỏ đeo chuông vàng sáng trước ngực",
-  "Đuôi xù cong hai màu vẫy phía sau và dấu kim ấn trên trán"
-];
-cfg.prop = null;
-fs.writeFileSync(cfgPath, `${JSON.stringify(cfg, null, 2)}\n`, "utf8");
+
+saveLayer("bong-do.png", shadow);
+saveLayer("phia-sau.png", tail);
+saveLayer("than.png", body);
+saveLayer("dau.png", head);
+saveLayer("toc-sung.png", ears);
+for (const e of expressions) {
+  saveLayer(`mat-${e}.png`, eyes[e]);
+  saveLayer(`may-${e}.png`, brows[e]);
+}
+saveLayer("may.png", brows["binh-thuong"]);
+for (const [k, buf] of Object.entries(mouths)) {
+  saveLayer(`mieng-${k}.png`, buf);
+}
+
+fs.writeFileSync(cfgPath, JSON.stringify(cfg, null, 2) + "\n");
 
 // Compose visual preview sheet.png (Full pose normal + Full pose fierce bark + 6 expressions)
 const sheetW = 1950;
@@ -825,7 +770,7 @@ const composePose = (expr, mouthKey) => {
   return downsampleRgba(buf, W, H, 4); // 492x550 preview pose
 };
 
-const poseNormal = composePose("binh-thuong", "cuoi");
+const poseNormal = composePose("binh-thuong", null);
 const poseFierce = composePose("gian", "gian");
 compositeRgba(sheet, sheetW, sheetH, poseNormal.data, poseNormal.width, poseNormal.height, 28, 70);
 compositeRgba(sheet, sheetW, sheetH, poseFierce.data, poseFierce.width, poseFierce.height, 490, 70);

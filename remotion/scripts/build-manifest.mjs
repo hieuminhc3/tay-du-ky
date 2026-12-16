@@ -65,6 +65,53 @@ function probeDurationSec(filePath) {
   return sec;
 }
 
+/**
+ * Extract deterministic 30fps normalized RMS voice energy envelope ('0'..'9' per frame)
+ * from an MP3 file using ffmpeg -> 3000Hz mono s16le (100 samples per video frame).
+ */
+function extractVoiceEnvelope(filePath, audioFrames) {
+  const SAMPLE_RATE = 3000;
+  const SAMPLES_PER_FRAME = Math.round(SAMPLE_RATE / FPS); // 100
+  const raw = execFileSync(
+    'ffmpeg',
+    [
+      '-v', 'error',
+      '-i', filePath,
+      '-ac', '1',
+      '-ar', String(SAMPLE_RATE),
+      '-f', 's16le',
+      'pipe:1',
+    ],
+    { maxBuffer: 64 * 1024 * 1024 }
+  );
+
+  const totalSamples = Math.floor(raw.length / 2);
+  const rmsValues = new Array(audioFrames).fill(0);
+  for (let f = 0; f < audioFrames; f++) {
+    const startSample = f * SAMPLES_PER_FRAME;
+    const endSample = Math.min(totalSamples, startSample + SAMPLES_PER_FRAME);
+    if (startSample >= endSample) continue;
+    let sumSq = 0;
+    for (let s = startSample; s < endSample; s++) {
+      const v = raw.readInt16LE(s * 2) / 32768;
+      sumSq += v * v;
+    }
+    rmsValues[f] = Math.sqrt(sumSq / (endSample - startSample));
+  }
+
+  // Normalize against the 92nd percentile non-silent peak so speech sits nicely in 3..9
+  const sorted = [...rmsValues].sort((a, b) => a - b);
+  const refPeak = Math.max(0.04, sorted[Math.floor(sorted.length * 0.92)] || 0.15);
+  let digits = '';
+  for (let f = 0; f < audioFrames; f++) {
+    const norm = Math.min(1, rmsValues[f] / refPeak);
+    // Gate very quiet room noise (< 8%) to 0
+    const q = norm < 0.08 ? 0 : Math.min(9, Math.max(1, Math.round(norm * 9)));
+    digits += String(q);
+  }
+  return digits;
+}
+
 function parseScript(mdPath) {
   const raw = fs.readFileSync(mdPath, 'utf8');
   const mainPart = raw.split('## Phụ lục')[0];
@@ -132,6 +179,7 @@ function buildAudioManifest() {
   }
 
   let cursorFrame = 0;
+  const envelopes = {};
   const segments = entries.map((entry, idx) => {
     const audioFile = `giong-doc/${entry.index}.mp3`;
     const absAudio = path.join(audioDir, `${entry.index}.mp3`);
@@ -140,6 +188,7 @@ function buildAudioManifest() {
     }
     const durationSec = probeDurationSec(absAudio);
     const audioFrames = Math.ceil(durationSec * FPS);
+    envelopes[String(entry.index)] = extractVoiceEnvelope(absAudio, audioFrames);
 
     const gapFrames = computeGapFrames(entry, entries[idx + 1]);
 
@@ -161,13 +210,16 @@ function buildAudioManifest() {
   });
 
   return {
-    fps: FPS,
-    width: 1920,
-    height: 1080,
-    totalSegments: segments.length,
-    totalFrames: cursorFrame,
-    totalDurationSec: Number((cursorFrame / FPS).toFixed(2)),
-    segments,
+    envelopes,
+    manifest: {
+      fps: FPS,
+      width: 1920,
+      height: 1080,
+      totalSegments: segments.length,
+      totalFrames: cursorFrame,
+      totalDurationSec: Number((cursorFrame / FPS).toFixed(2)),
+      segments,
+    },
   };
 }
 
@@ -196,13 +248,22 @@ function buildCharactersMeta() {
   return result;
 }
 
-const outDir = path.join(REMOTION_ROOT, 'src', 'data');
+// Allow an isolated asset check without touching the bundled production data.
+const outDir = process.env.REMOTION_MANIFEST_DIR
+  ? path.resolve(REMOTION_ROOT, process.env.REMOTION_MANIFEST_DIR)
+  : path.join(REMOTION_ROOT, 'src', 'data');
 fs.mkdirSync(outDir, { recursive: true });
 
-const manifest = buildAudioManifest();
+const { manifest, envelopes } = buildAudioManifest();
 fs.writeFileSync(
   path.join(outDir, 'audio-manifest.json'),
   JSON.stringify(manifest, null, 2),
+  'utf8'
+);
+
+fs.writeFileSync(
+  path.join(outDir, 'audio-envelopes.json'),
+  JSON.stringify(envelopes),
   'utf8'
 );
 
@@ -215,6 +276,9 @@ fs.writeFileSync(
 
 console.log(
   `Generated audio-manifest.json (${manifest.totalSegments} segments, ${manifest.totalFrames} frames = ${(manifest.totalDurationSec / 60).toFixed(2)} min)`
+);
+console.log(
+  `Generated audio-envelopes.json (${Object.keys(envelopes).length} voice envelopes)`
 );
 console.log(
   `Generated characters-meta.json (${Object.keys(charsMeta).length} characters)`

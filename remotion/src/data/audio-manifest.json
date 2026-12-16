@@ -3,8 +3,8 @@
   "width": 1920,
   "height": 1080,
   "totalSegments": 88,
-  "totalFrames": 24614,
-  "totalDurationSec": 820.47,
+  "totalFrames": 24379,
+  "totalDurationSec": 812.63,
   "segments": [
     {
       "index": 1,
@@ -16,11 +16,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/1.mp3",
-      "durationSec": 7.575,
-      "audioFrames": 228,
+      "durationSec": 7.676,
+      "audioFrames": 231,
       "gapFrames": 15,
       "from": 0,
-      "durationInFrames": 243
+      "durationInFrames": 246
     },
     {
       "index": 2,
@@ -32,11 +32,11 @@
       "citation": null,
       "pauseAfterFrames": 21,
       "audioFile": "giong-doc/2.mp3",
-      "durationSec": 10.58,
-      "audioFrames": 318,
+      "durationSec": 10.256,
+      "audioFrames": 308,
       "gapFrames": 21,
-      "from": 243,
-      "durationInFrames": 339
+      "from": 246,
+      "durationInFrames": 329
     },
     {
       "index": 3,
@@ -48,11 +48,11 @@
       "citation": null,
       "pauseAfterFrames": 36,
       "audioFile": "giong-doc/3.mp3",
-      "durationSec": 2.508,
-      "audioFrames": 76,
+      "durationSec": 2.307,
+      "audioFrames": 70,
       "gapFrames": 36,
-      "from": 582,
-      "durationInFrames": 112
+      "from": 575,
+      "durationInFrames": 106
     },
     {
       "index": 4,
@@ -64,11 +64,11 @@
       "citation": null,
       "pauseAfterFrames": 36,
       "audioFile": "giong-doc/4.mp3",
-      "durationSec": 3.082,
-      "audioFrames": 93,
+      "durationSec": 3.006,
+      "audioFrames": 91,
       "gapFrames": 36,
-      "from": 694,
-      "durationInFrames": 129
+      "from": 681,
+      "durationInFrames": 127
     },
     {
       "index": 5,
@@ -80,11 +80,11 @@
       "citation": null,
       "pauseAfterFrames": 21,
       "audioFile": "giong-doc/5.mp3",
-      "durationSec": 12.121,
-      "audioFrames": 364,
+      "durationSec": 11.749,
+      "audioFrames": 353,
       "gapFrames": 21,
-      "from": 823,
-      "durationInFrames": 385
+      "from": 808,
+      "durationInFrames": 374
     },
     {
       "index": 6,
@@ -96,11 +96,11 @@
       "citation": null,
       "pauseAfterFrames": 21,
       "audioFile": "giong-doc/6.mp3",
-      "durationSec": 2.273,
-      "audioFrames": 69,
+      "durationSec": 2.164,
+      "audioFrames": 65,
       "gapFrames": 21,
-      "from": 1208,
-      "durationInFrames": 90
+      "from": 1182,
+      "durationInFrames": 86
     },
     {
       "index": 7,
@@ -112,11 +112,11 @@
       "citation": null,
       "pauseAfterFrames": 27,
       "audioFile": "giong-doc/7.mp3",
-      "durationSec": 2.586,
-      "audioFrames": 78,
+      "durationSec": 2.787,
+      "audioFrames": 84,
       "gapFrames": 27,
-      "from": 1298,
-      "durationInFrames": 105
+      "from": 1268,
+      "durationInFrames": 111
     },
     {
       "index": 8,
@@ -128,11 +128,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/8.mp3",
-      "durationSec": 13.061,
-      "audioFrames": 392,
+      "durationSec": 13.067,
+      "audioFrames": 393,
       "gapFrames": 15,
-      "from": 1403,
-      "durationInFrames": 407
+      "from": 1379,
+      "durationInFrames": 408
     },
     {
       "index": 9,
@@ -144,27 +144,27 @@
       "citation": null,
       "pauseAfterFrames": 36,
       "audioFile": "giong-doc/9.mp3",
-      "durationSec": 4.389,
-      "audioFrames": 132,
+      "durationSec": 4.241,
+      "audioFrames": 128,
       "gapFrames": 36,
-      "from": 1810,
-      "durationInFrames": 168
+      "from": 1787,
+      "durationInFrames": 164
     },
     {
       "index": 10,
       "sectionIndex": 3,
       "sectionTitle": "Ngộ Không thời đỉnh cao",
       "isSectionStart": true,
-      "text": "Các bác chắc đều biết Ngộ Không là con khỉ đá, sinh ra từ một hòn đá trên núi Hoa Quả.",
-      "rawText": "Các bác chắc đều biết Ngộ Không là con khỉ đá, sinh ra từ một hòn đá trên núi Hoa Quả.",
+      "text": "Các bác chắc đều biết Ngộ Không là con khỉ đá, sinh ra từ một hòn đá trên Hoa Quả Sơn.",
+      "rawText": "Các bác chắc đều biết Ngộ Không là con khỉ đá, sinh ra từ một hòn đá trên Hoa Quả Sơn.",
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/10.mp3",
-      "durationSec": 4.885,
-      "audioFrames": 147,
+      "durationSec": 4.668,
+      "audioFrames": 141,
       "gapFrames": 15,
-      "from": 1978,
-      "durationInFrames": 162
+      "from": 1951,
+      "durationInFrames": 156
     },
     {
       "index": 11,
@@ -176,11 +176,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/11.mp3",
-      "durationSec": 15.856,
-      "audioFrames": 476,
+      "durationSec": 16.114,
+      "audioFrames": 484,
       "gapFrames": 15,
-      "from": 2140,
-      "durationInFrames": 491
+      "from": 2107,
+      "durationInFrames": 499
     },
     {
       "index": 12,
@@ -192,11 +192,11 @@
       "citation": "Hồi 1–2",
       "pauseAfterFrames": 18,
       "audioFile": "giong-doc/12.mp3",
-      "durationSec": 4.911,
-      "audioFrames": 148,
+      "durationSec": 4.842,
+      "audioFrames": 146,
       "gapFrames": 18,
-      "from": 2631,
-      "durationInFrames": 166
+      "from": 2606,
+      "durationInFrames": 164
     },
     {
       "index": 13,
@@ -208,11 +208,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/13.mp3",
-      "durationSec": 17.162,
-      "audioFrames": 515,
+      "durationSec": 17.19,
+      "audioFrames": 516,
       "gapFrames": 15,
-      "from": 2797,
-      "durationInFrames": 530
+      "from": 2770,
+      "durationInFrames": 531
     },
     {
       "index": 14,
@@ -224,11 +224,11 @@
       "citation": "Hồi 3",
       "pauseAfterFrames": 18,
       "audioFile": "giong-doc/14.mp3",
-      "durationSec": 9.169,
-      "audioFrames": 276,
+      "durationSec": 8.565,
+      "audioFrames": 257,
       "gapFrames": 18,
-      "from": 3327,
-      "durationInFrames": 294
+      "from": 3301,
+      "durationInFrames": 275
     },
     {
       "index": 15,
@@ -240,11 +240,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/15.mp3",
-      "durationSec": 9.796,
-      "audioFrames": 294,
+      "durationSec": 9.714,
+      "audioFrames": 292,
       "gapFrames": 15,
-      "from": 3621,
-      "durationInFrames": 309
+      "from": 3576,
+      "durationInFrames": 307
     },
     {
       "index": 16,
@@ -256,11 +256,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/16.mp3",
-      "durationSec": 7.131,
-      "audioFrames": 214,
+      "durationSec": 6.214,
+      "audioFrames": 187,
       "gapFrames": 15,
-      "from": 3930,
-      "durationInFrames": 229
+      "from": 3883,
+      "durationInFrames": 202
     },
     {
       "index": 17,
@@ -272,11 +272,11 @@
       "citation": "Hồi 4",
       "pauseAfterFrames": 18,
       "audioFile": "giong-doc/17.mp3",
-      "durationSec": 5.851,
-      "audioFrames": 176,
+      "durationSec": 5.674,
+      "audioFrames": 171,
       "gapFrames": 18,
-      "from": 4159,
-      "durationInFrames": 194
+      "from": 4085,
+      "durationInFrames": 189
     },
     {
       "index": 18,
@@ -288,11 +288,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/18.mp3",
-      "durationSec": 10.136,
-      "audioFrames": 305,
+      "durationSec": 9.958,
+      "audioFrames": 299,
       "gapFrames": 15,
-      "from": 4353,
-      "durationInFrames": 320
+      "from": 4274,
+      "durationInFrames": 314
     },
     {
       "index": 19,
@@ -304,11 +304,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/19.mp3",
-      "durationSec": 9.3,
-      "audioFrames": 279,
+      "durationSec": 9.329,
+      "audioFrames": 280,
       "gapFrames": 15,
-      "from": 4673,
-      "durationInFrames": 294
+      "from": 4588,
+      "durationInFrames": 295
     },
     {
       "index": 20,
@@ -320,11 +320,11 @@
       "citation": null,
       "pauseAfterFrames": 27,
       "audioFile": "giong-doc/20.mp3",
-      "durationSec": 3.944,
-      "audioFrames": 119,
+      "durationSec": 3.858,
+      "audioFrames": 116,
       "gapFrames": 27,
-      "from": 4967,
-      "durationInFrames": 146
+      "from": 4883,
+      "durationInFrames": 143
     },
     {
       "index": 21,
@@ -336,11 +336,11 @@
       "citation": null,
       "pauseAfterFrames": 21,
       "audioFile": "giong-doc/21.mp3",
-      "durationSec": 13.897,
-      "audioFrames": 417,
+      "durationSec": 13.623,
+      "audioFrames": 409,
       "gapFrames": 21,
-      "from": 5113,
-      "durationInFrames": 438
+      "from": 5026,
+      "durationInFrames": 430
     },
     {
       "index": 22,
@@ -352,27 +352,27 @@
       "citation": "Hồi 5",
       "pauseAfterFrames": 21,
       "audioFile": "giong-doc/22.mp3",
-      "durationSec": 2.403,
-      "audioFrames": 73,
+      "durationSec": 2.393,
+      "audioFrames": 72,
       "gapFrames": 21,
-      "from": 5551,
-      "durationInFrames": 94
+      "from": 5456,
+      "durationInFrames": 93
     },
     {
       "index": 23,
       "sectionIndex": 3,
       "sectionTitle": "Ngộ Không thời đỉnh cao",
       "isSectionStart": false,
-      "text": "Lần này thiên đình đánh thật. Mười vạn thiên binh, Tứ Đại Thiên Vương, Nhị Thập Bát Tú, Cửu Diệu Tinh Quân, giăng mười tám tấm lưới trời vây núi Hoa Quả.",
-      "rawText": "Lần này thiên đình đánh thật. Mười vạn thiên binh, Tứ Đại Thiên Vương, Nhị Thập Bát Tú, Cửu Diệu Tinh Quân, giăng mười tám tấm lưới trời vây núi Hoa Quả.",
+      "text": "Lần này thiên đình đánh thật. Mười vạn thiên binh, Tứ Đại Thiên Vương, Nhị Thập Bát Tú, Cửu Diệu Tinh Quân, giăng mười tám tấm lưới trời vây Hoa Quả Sơn.",
+      "rawText": "Lần này thiên đình đánh thật. Mười vạn thiên binh, Tứ Đại Thiên Vương, Nhị Thập Bát Tú, Cửu Diệu Tinh Quân, giăng mười tám tấm lưới trời vây Hoa Quả Sơn.",
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/23.mp3",
-      "durationSec": 8.725,
-      "audioFrames": 262,
+      "durationSec": 9.253,
+      "audioFrames": 278,
       "gapFrames": 15,
-      "from": 5645,
-      "durationInFrames": 277
+      "from": 5549,
+      "durationInFrames": 293
     },
     {
       "index": 24,
@@ -384,11 +384,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/24.mp3",
-      "durationSec": 6.504,
-      "audioFrames": 196,
+      "durationSec": 5.535,
+      "audioFrames": 167,
       "gapFrames": 15,
-      "from": 5922,
-      "durationInFrames": 211
+      "from": 5842,
+      "durationInFrames": 182
     },
     {
       "index": 25,
@@ -400,11 +400,11 @@
       "citation": null,
       "pauseAfterFrames": 36,
       "audioFile": "giong-doc/25.mp3",
-      "durationSec": 5.224,
-      "audioFrames": 157,
+      "durationSec": 5.741,
+      "audioFrames": 173,
       "gapFrames": 36,
-      "from": 6133,
-      "durationInFrames": 193
+      "from": 6024,
+      "durationInFrames": 209
     },
     {
       "index": 26,
@@ -416,11 +416,11 @@
       "citation": null,
       "pauseAfterFrames": 21,
       "audioFile": "giong-doc/26.mp3",
-      "durationSec": 1.802,
-      "audioFrames": 55,
+      "durationSec": 1.413,
+      "audioFrames": 43,
       "gapFrames": 21,
-      "from": 6326,
-      "durationInFrames": 76
+      "from": 6233,
+      "durationInFrames": 64
     },
     {
       "index": 27,
@@ -432,11 +432,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/27.mp3",
-      "durationSec": 3.997,
-      "audioFrames": 120,
+      "durationSec": 4.314,
+      "audioFrames": 130,
       "gapFrames": 15,
-      "from": 6402,
-      "durationInFrames": 135
+      "from": 6297,
+      "durationInFrames": 145
     },
     {
       "index": 28,
@@ -448,11 +448,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/28.mp3",
-      "durationSec": 14.42,
-      "audioFrames": 433,
+      "durationSec": 14.815,
+      "audioFrames": 445,
       "gapFrames": 15,
-      "from": 6537,
-      "durationInFrames": 448
+      "from": 6442,
+      "durationInFrames": 460
     },
     {
       "index": 29,
@@ -464,11 +464,11 @@
       "citation": "Hồi 6",
       "pauseAfterFrames": 18,
       "audioFile": "giong-doc/29.mp3",
-      "durationSec": 13.192,
-      "audioFrames": 396,
+      "durationSec": 12.623,
+      "audioFrames": 379,
       "gapFrames": 18,
-      "from": 6985,
-      "durationInFrames": 414
+      "from": 6902,
+      "durationInFrames": 397
     },
     {
       "index": 30,
@@ -480,11 +480,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/30.mp3",
-      "durationSec": 3.944,
-      "audioFrames": 119,
+      "durationSec": 3.922,
+      "audioFrames": 118,
       "gapFrames": 15,
-      "from": 7399,
-      "durationInFrames": 134
+      "from": 7299,
+      "durationInFrames": 133
     },
     {
       "index": 31,
@@ -496,11 +496,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/31.mp3",
-      "durationSec": 15.621,
-      "audioFrames": 469,
+      "durationSec": 15.208,
+      "audioFrames": 457,
       "gapFrames": 15,
-      "from": 7533,
-      "durationInFrames": 484
+      "from": 7432,
+      "durationInFrames": 472
     },
     {
       "index": 32,
@@ -512,11 +512,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/32.mp3",
-      "durationSec": 4.18,
-      "audioFrames": 126,
+      "durationSec": 4.236,
+      "audioFrames": 128,
       "gapFrames": 15,
-      "from": 8017,
-      "durationInFrames": 141
+      "from": 7904,
+      "durationInFrames": 143
     },
     {
       "index": 33,
@@ -528,11 +528,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/33.mp3",
-      "durationSec": 9.169,
-      "audioFrames": 276,
+      "durationSec": 9.698,
+      "audioFrames": 291,
       "gapFrames": 15,
-      "from": 8158,
-      "durationInFrames": 291
+      "from": 8047,
+      "durationInFrames": 306
     },
     {
       "index": 34,
@@ -544,11 +544,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/34.mp3",
-      "durationSec": 3.448,
-      "audioFrames": 104,
+      "durationSec": 3.673,
+      "audioFrames": 111,
       "gapFrames": 15,
-      "from": 8449,
-      "durationInFrames": 119
+      "from": 8353,
+      "durationInFrames": 126
     },
     {
       "index": 35,
@@ -560,11 +560,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/35.mp3",
-      "durationSec": 15.987,
-      "audioFrames": 480,
+      "durationSec": 15.79,
+      "audioFrames": 474,
       "gapFrames": 15,
-      "from": 8568,
-      "durationInFrames": 495
+      "from": 8479,
+      "durationInFrames": 489
     },
     {
       "index": 36,
@@ -576,11 +576,11 @@
       "citation": "Hồi 7",
       "pauseAfterFrames": 18,
       "audioFile": "giong-doc/36.mp3",
-      "durationSec": 4.754,
-      "audioFrames": 143,
+      "durationSec": 4.614,
+      "audioFrames": 139,
       "gapFrames": 18,
-      "from": 9063,
-      "durationInFrames": 161
+      "from": 8968,
+      "durationInFrames": 157
     },
     {
       "index": 37,
@@ -592,11 +592,11 @@
       "citation": null,
       "pauseAfterFrames": 27,
       "audioFile": "giong-doc/37.mp3",
-      "durationSec": 4.206,
-      "audioFrames": 127,
+      "durationSec": 3.997,
+      "audioFrames": 120,
       "gapFrames": 27,
-      "from": 9224,
-      "durationInFrames": 154
+      "from": 9125,
+      "durationInFrames": 147
     },
     {
       "index": 38,
@@ -608,11 +608,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/38.mp3",
-      "durationSec": 6.557,
-      "audioFrames": 197,
+      "durationSec": 6.433,
+      "audioFrames": 193,
       "gapFrames": 15,
-      "from": 9378,
-      "durationInFrames": 212
+      "from": 9272,
+      "durationInFrames": 208
     },
     {
       "index": 39,
@@ -624,11 +624,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/39.mp3",
-      "durationSec": 8.934,
-      "audioFrames": 269,
+      "durationSec": 7.521,
+      "audioFrames": 226,
       "gapFrames": 15,
-      "from": 9590,
-      "durationInFrames": 284
+      "from": 9480,
+      "durationInFrames": 241
     },
     {
       "index": 40,
@@ -640,11 +640,11 @@
       "citation": null,
       "pauseAfterFrames": 36,
       "audioFile": "giong-doc/40.mp3",
-      "durationSec": 6.348,
-      "audioFrames": 191,
+      "durationSec": 6.677,
+      "audioFrames": 201,
       "gapFrames": 36,
-      "from": 9874,
-      "durationInFrames": 227
+      "from": 9721,
+      "durationInFrames": 237
     },
     {
       "index": 41,
@@ -656,11 +656,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/41.mp3",
-      "durationSec": 5.224,
-      "audioFrames": 157,
+      "durationSec": 5.312,
+      "audioFrames": 160,
       "gapFrames": 15,
-      "from": 10101,
-      "durationInFrames": 172
+      "from": 9958,
+      "durationInFrames": 175
     },
     {
       "index": 42,
@@ -672,11 +672,11 @@
       "citation": "Hồi 14",
       "pauseAfterFrames": 18,
       "audioFile": "giong-doc/42.mp3",
-      "durationSec": 14.393,
-      "audioFrames": 432,
+      "durationSec": 14.672,
+      "audioFrames": 441,
       "gapFrames": 18,
-      "from": 10273,
-      "durationInFrames": 450
+      "from": 10133,
+      "durationInFrames": 459
     },
     {
       "index": 43,
@@ -688,11 +688,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/43.mp3",
-      "durationSec": 4.206,
-      "audioFrames": 127,
+      "durationSec": 4.238,
+      "audioFrames": 128,
       "gapFrames": 15,
-      "from": 10723,
-      "durationInFrames": 142
+      "from": 10592,
+      "durationInFrames": 143
     },
     {
       "index": 44,
@@ -704,11 +704,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/44.mp3",
-      "durationSec": 5.146,
-      "audioFrames": 155,
+      "durationSec": 5.072,
+      "audioFrames": 153,
       "gapFrames": 15,
-      "from": 10865,
-      "durationInFrames": 170
+      "from": 10735,
+      "durationInFrames": 168
     },
     {
       "index": 45,
@@ -720,11 +720,11 @@
       "citation": "Hồi 16–17",
       "pauseAfterFrames": 18,
       "audioFile": "giong-doc/45.mp3",
-      "durationSec": 12.565,
-      "audioFrames": 377,
+      "durationSec": 12.987,
+      "audioFrames": 390,
       "gapFrames": 18,
-      "from": 11035,
-      "durationInFrames": 395
+      "from": 10903,
+      "durationInFrames": 408
     },
     {
       "index": 46,
@@ -736,11 +736,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/46.mp3",
-      "durationSec": 17.711,
-      "audioFrames": 532,
+      "durationSec": 18.875,
+      "audioFrames": 567,
       "gapFrames": 15,
-      "from": 11430,
-      "durationInFrames": 547
+      "from": 11311,
+      "durationInFrames": 582
     },
     {
       "index": 47,
@@ -752,11 +752,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/47.mp3",
-      "durationSec": 4.78,
-      "audioFrames": 144,
+      "durationSec": 4.371,
+      "audioFrames": 132,
       "gapFrames": 15,
-      "from": 11977,
-      "durationInFrames": 159
+      "from": 11893,
+      "durationInFrames": 147
     },
     {
       "index": 48,
@@ -768,11 +768,11 @@
       "citation": "Hồi 40–42",
       "pauseAfterFrames": 18,
       "audioFile": "giong-doc/48.mp3",
-      "durationSec": 4.702,
-      "audioFrames": 142,
+      "durationSec": 4.278,
+      "audioFrames": 129,
       "gapFrames": 18,
-      "from": 12136,
-      "durationInFrames": 160
+      "from": 12040,
+      "durationInFrames": 147
     },
     {
       "index": 49,
@@ -784,11 +784,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/49.mp3",
-      "durationSec": 3.161,
-      "audioFrames": 95,
+      "durationSec": 2.943,
+      "audioFrames": 89,
       "gapFrames": 15,
-      "from": 12296,
-      "durationInFrames": 110
+      "from": 12187,
+      "durationInFrames": 104
     },
     {
       "index": 50,
@@ -800,11 +800,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/50.mp3",
-      "durationSec": 7.21,
-      "audioFrames": 217,
+      "durationSec": 7.112,
+      "audioFrames": 214,
       "gapFrames": 15,
-      "from": 12406,
-      "durationInFrames": 232
+      "from": 12291,
+      "durationInFrames": 229
     },
     {
       "index": 51,
@@ -816,11 +816,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/51.mp3",
-      "durationSec": 20.663,
-      "audioFrames": 620,
+      "durationSec": 20.071,
+      "audioFrames": 603,
       "gapFrames": 15,
-      "from": 12638,
-      "durationInFrames": 635
+      "from": 12520,
+      "durationInFrames": 618
     },
     {
       "index": 52,
@@ -832,11 +832,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/52.mp3",
-      "durationSec": 4.127,
-      "audioFrames": 124,
+      "durationSec": 4.155,
+      "audioFrames": 125,
       "gapFrames": 15,
-      "from": 13273,
-      "durationInFrames": 139
+      "from": 13138,
+      "durationInFrames": 140
     },
     {
       "index": 53,
@@ -848,11 +848,11 @@
       "citation": null,
       "pauseAfterFrames": 21,
       "audioFile": "giong-doc/53.mp3",
-      "durationSec": 9.117,
-      "audioFrames": 274,
+      "durationSec": 8.942,
+      "audioFrames": 269,
       "gapFrames": 21,
-      "from": 13412,
-      "durationInFrames": 295
+      "from": 13278,
+      "durationInFrames": 290
     },
     {
       "index": 54,
@@ -864,11 +864,11 @@
       "citation": null,
       "pauseAfterFrames": 27,
       "audioFile": "giong-doc/54.mp3",
-      "durationSec": 2.586,
-      "audioFrames": 78,
+      "durationSec": 2.244,
+      "audioFrames": 68,
       "gapFrames": 27,
-      "from": 13707,
-      "durationInFrames": 105
+      "from": 13568,
+      "durationInFrames": 95
     },
     {
       "index": 55,
@@ -880,11 +880,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/55.mp3",
-      "durationSec": 5.564,
-      "audioFrames": 167,
+      "durationSec": 5.603,
+      "audioFrames": 169,
       "gapFrames": 15,
-      "from": 13812,
-      "durationInFrames": 182
+      "from": 13663,
+      "durationInFrames": 184
     },
     {
       "index": 56,
@@ -896,11 +896,11 @@
       "citation": "Hồi 50–52",
       "pauseAfterFrames": 18,
       "audioFile": "giong-doc/56.mp3",
-      "durationSec": 8.072,
-      "audioFrames": 243,
+      "durationSec": 7.745,
+      "audioFrames": 233,
       "gapFrames": 18,
-      "from": 13994,
-      "durationInFrames": 261
+      "from": 13847,
+      "durationInFrames": 251
     },
     {
       "index": 57,
@@ -912,11 +912,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/57.mp3",
-      "durationSec": 13.192,
-      "audioFrames": 396,
+      "durationSec": 13.682,
+      "audioFrames": 411,
       "gapFrames": 15,
-      "from": 14255,
-      "durationInFrames": 411
+      "from": 14098,
+      "durationInFrames": 426
     },
     {
       "index": 58,
@@ -928,11 +928,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/58.mp3",
-      "durationSec": 16.64,
-      "audioFrames": 500,
+      "durationSec": 16.04,
+      "audioFrames": 482,
       "gapFrames": 15,
-      "from": 14666,
-      "durationInFrames": 515
+      "from": 14524,
+      "durationInFrames": 497
     },
     {
       "index": 59,
@@ -944,11 +944,11 @@
       "citation": null,
       "pauseAfterFrames": 27,
       "audioFile": "giong-doc/59.mp3",
-      "durationSec": 4.18,
-      "audioFrames": 126,
+      "durationSec": 4.23,
+      "audioFrames": 127,
       "gapFrames": 27,
-      "from": 15181,
-      "durationInFrames": 153
+      "from": 15021,
+      "durationInFrames": 154
     },
     {
       "index": 60,
@@ -960,11 +960,11 @@
       "citation": "Hồi 74–77",
       "pauseAfterFrames": 18,
       "audioFile": "giong-doc/60.mp3",
-      "durationSec": 5.224,
-      "audioFrames": 157,
+      "durationSec": 5.165,
+      "audioFrames": 155,
       "gapFrames": 18,
-      "from": 15334,
-      "durationInFrames": 175
+      "from": 15175,
+      "durationInFrames": 173
     },
     {
       "index": 61,
@@ -976,11 +976,11 @@
       "citation": "Hồi 65–66, 71, 89–90, 93–95, 80–83",
       "pauseAfterFrames": 21,
       "audioFile": "giong-doc/61.mp3",
-      "durationSec": 21.029,
-      "audioFrames": 631,
+      "durationSec": 21.127,
+      "audioFrames": 634,
       "gapFrames": 21,
-      "from": 15509,
-      "durationInFrames": 652
+      "from": 15348,
+      "durationInFrames": 655
     },
     {
       "index": 62,
@@ -992,11 +992,11 @@
       "citation": null,
       "pauseAfterFrames": 36,
       "audioFile": "giong-doc/62.mp3",
-      "durationSec": 1.907,
-      "audioFrames": 58,
+      "durationSec": 1.645,
+      "audioFrames": 50,
       "gapFrames": 36,
-      "from": 16161,
-      "durationInFrames": 94
+      "from": 16003,
+      "durationInFrames": 86
     },
     {
       "index": 63,
@@ -1008,11 +1008,11 @@
       "citation": "Hồi 27, 44–46",
       "pauseAfterFrames": 18,
       "audioFile": "giong-doc/63.mp3",
-      "durationSec": 20.793,
-      "audioFrames": 624,
+      "durationSec": 20.229,
+      "audioFrames": 607,
       "gapFrames": 18,
-      "from": 16255,
-      "durationInFrames": 642
+      "from": 16089,
+      "durationInFrames": 625
     },
     {
       "index": 64,
@@ -1024,11 +1024,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/64.mp3",
-      "durationSec": 6.74,
-      "audioFrames": 203,
+      "durationSec": 6.23,
+      "audioFrames": 187,
       "gapFrames": 15,
-      "from": 16897,
-      "durationInFrames": 218
+      "from": 16714,
+      "durationInFrames": 202
     },
     {
       "index": 65,
@@ -1040,11 +1040,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/65.mp3",
-      "durationSec": 8.594,
-      "audioFrames": 258,
+      "durationSec": 8.881,
+      "audioFrames": 267,
       "gapFrames": 15,
-      "from": 17115,
-      "durationInFrames": 273
+      "from": 16916,
+      "durationInFrames": 282
     },
     {
       "index": 66,
@@ -1056,11 +1056,11 @@
       "citation": null,
       "pauseAfterFrames": 36,
       "audioFile": "giong-doc/66.mp3",
-      "durationSec": 5.799,
-      "audioFrames": 174,
+      "durationSec": 5.606,
+      "audioFrames": 169,
       "gapFrames": 36,
-      "from": 17388,
-      "durationInFrames": 210
+      "from": 17198,
+      "durationInFrames": 205
     },
     {
       "index": 67,
@@ -1072,11 +1072,11 @@
       "citation": null,
       "pauseAfterFrames": 27,
       "audioFile": "giong-doc/67.mp3",
-      "durationSec": 4.389,
-      "audioFrames": 132,
+      "durationSec": 4.293,
+      "audioFrames": 129,
       "gapFrames": 27,
-      "from": 17598,
-      "durationInFrames": 159
+      "from": 17403,
+      "durationInFrames": 156
     },
     {
       "index": 68,
@@ -1088,11 +1088,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/68.mp3",
-      "durationSec": 4.519,
-      "audioFrames": 136,
+      "durationSec": 4.236,
+      "audioFrames": 128,
       "gapFrames": 15,
-      "from": 17757,
-      "durationInFrames": 151
+      "from": 17559,
+      "durationInFrames": 143
     },
     {
       "index": 69,
@@ -1104,11 +1104,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/69.mp3",
-      "durationSec": 18.051,
-      "audioFrames": 542,
+      "durationSec": 19.162,
+      "audioFrames": 575,
       "gapFrames": 15,
-      "from": 17908,
-      "durationInFrames": 557
+      "from": 17702,
+      "durationInFrames": 590
     },
     {
       "index": 70,
@@ -1120,11 +1120,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/70.mp3",
-      "durationSec": 22.753,
-      "audioFrames": 683,
+      "durationSec": 24.18,
+      "audioFrames": 726,
       "gapFrames": 15,
-      "from": 18465,
-      "durationInFrames": 698
+      "from": 18292,
+      "durationInFrames": 741
     },
     {
       "index": 71,
@@ -1136,11 +1136,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/71.mp3",
-      "durationSec": 6.374,
-      "audioFrames": 192,
+      "durationSec": 6.673,
+      "audioFrames": 201,
       "gapFrames": 15,
-      "from": 19163,
-      "durationInFrames": 207
+      "from": 19033,
+      "durationInFrames": 216
     },
     {
       "index": 72,
@@ -1152,11 +1152,11 @@
       "citation": null,
       "pauseAfterFrames": 21,
       "audioFile": "giong-doc/72.mp3",
-      "durationSec": 24.503,
-      "audioFrames": 736,
+      "durationSec": 24.117,
+      "audioFrames": 724,
       "gapFrames": 21,
-      "from": 19370,
-      "durationInFrames": 757
+      "from": 19249,
+      "durationInFrames": 745
     },
     {
       "index": 73,
@@ -1168,11 +1168,11 @@
       "citation": null,
       "pauseAfterFrames": 21,
       "audioFile": "giong-doc/73.mp3",
-      "durationSec": 2.403,
-      "audioFrames": 73,
+      "durationSec": 2.86,
+      "audioFrames": 86,
       "gapFrames": 21,
-      "from": 20127,
-      "durationInFrames": 94
+      "from": 19994,
+      "durationInFrames": 107
     },
     {
       "index": 74,
@@ -1184,11 +1184,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/74.mp3",
-      "durationSec": 13.845,
-      "audioFrames": 416,
+      "durationSec": 12.775,
+      "audioFrames": 384,
       "gapFrames": 15,
-      "from": 20221,
-      "durationInFrames": 431
+      "from": 20101,
+      "durationInFrames": 399
     },
     {
       "index": 75,
@@ -1200,11 +1200,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/75.mp3",
-      "durationSec": 6.426,
-      "audioFrames": 193,
+      "durationSec": 5.981,
+      "audioFrames": 180,
       "gapFrames": 15,
-      "from": 20652,
-      "durationInFrames": 208
+      "from": 20500,
+      "durationInFrames": 195
     },
     {
       "index": 76,
@@ -1216,10 +1216,10 @@
       "citation": "Hồi 99",
       "pauseAfterFrames": 18,
       "audioFile": "giong-doc/76.mp3",
-      "durationSec": 8.934,
+      "durationSec": 8.964,
       "audioFrames": 269,
       "gapFrames": 18,
-      "from": 20860,
+      "from": 20695,
       "durationInFrames": 287
     },
     {
@@ -1232,11 +1232,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/77.mp3",
-      "durationSec": 7.497,
-      "audioFrames": 225,
+      "durationSec": 7.357,
+      "audioFrames": 221,
       "gapFrames": 15,
-      "from": 21147,
-      "durationInFrames": 240
+      "from": 20982,
+      "durationInFrames": 236
     },
     {
       "index": 78,
@@ -1248,11 +1248,11 @@
       "citation": "Hồi 100",
       "pauseAfterFrames": 36,
       "audioFile": "giong-doc/78.mp3",
-      "durationSec": 11.154,
-      "audioFrames": 335,
+      "durationSec": 11.179,
+      "audioFrames": 336,
       "gapFrames": 36,
-      "from": 21387,
-      "durationInFrames": 371
+      "from": 21218,
+      "durationInFrames": 372
     },
     {
       "index": 79,
@@ -1264,11 +1264,11 @@
       "citation": null,
       "pauseAfterFrames": 21,
       "audioFile": "giong-doc/79.mp3",
-      "durationSec": 2.22,
-      "audioFrames": 67,
+      "durationSec": 2.252,
+      "audioFrames": 68,
       "gapFrames": 21,
-      "from": 21758,
-      "durationInFrames": 88
+      "from": 21590,
+      "durationInFrames": 89
     },
     {
       "index": 80,
@@ -1280,11 +1280,11 @@
       "citation": null,
       "pauseAfterFrames": 15,
       "audioFile": "giong-doc/80.mp3",
-      "durationSec": 14.733,
-      "audioFrames": 442,
+      "durationSec": 14.58,
+      "audioFrames": 438,
       "gapFrames": 15,
-      "from": 21846,
-      "durationInFrames": 457
+      "from": 21679,
+      "durationInFrames": 453
     },
     {
       "index": 81,
@@ -1296,11 +1296,11 @@
       "citation": "Hồi 14, 56–58",
       "pauseAfterFrames": 18,
       "audioFile": "giong-doc/81.mp3",
-      "durationSec": 17.607,
-      "audioFrames": 529,
+      "durationSec": 17.11,
+      "audioFrames": 514,
       "gapFrames": 18,
-      "from": 22303,
-      "durationInFrames": 547
+      "from": 22132,
+      "durationInFrames": 532
     },
     {
       "index": 82,
@@ -1312,11 +1312,11 @@
       "citation": null,
       "pauseAfterFrames": 36,
       "audioFile": "giong-doc/82.mp3",
-      "durationSec": 13.949,
-      "audioFrames": 419,
+      "durationSec": 14.362,
+      "audioFrames": 431,
       "gapFrames": 36,
-      "from": 22850,
-      "durationInFrames": 455
+      "from": 22664,
+      "durationInFrames": 467
     },
     {
       "index": 83,
@@ -1328,11 +1328,11 @@
       "citation": null,
       "pauseAfterFrames": 21,
       "audioFile": "giong-doc/83.mp3",
-      "durationSec": 2.377,
-      "audioFrames": 72,
+      "durationSec": 2.167,
+      "audioFrames": 66,
       "gapFrames": 21,
-      "from": 23305,
-      "durationInFrames": 93
+      "from": 23131,
+      "durationInFrames": 87
     },
     {
       "index": 84,
@@ -1344,11 +1344,11 @@
       "citation": null,
       "pauseAfterFrames": 27,
       "audioFile": "giong-doc/84.mp3",
-      "durationSec": 10.971,
-      "audioFrames": 330,
+      "durationSec": 10.442,
+      "audioFrames": 314,
       "gapFrames": 27,
-      "from": 23398,
-      "durationInFrames": 357
+      "from": 23218,
+      "durationInFrames": 341
     },
     {
       "index": 85,
@@ -1360,11 +1360,11 @@
       "citation": null,
       "pauseAfterFrames": 21,
       "audioFile": "giong-doc/85.mp3",
-      "durationSec": 2.194,
-      "audioFrames": 66,
+      "durationSec": 1.562,
+      "audioFrames": 47,
       "gapFrames": 21,
-      "from": 23755,
-      "durationInFrames": 87
+      "from": 23559,
+      "durationInFrames": 68
     },
     {
       "index": 86,
@@ -1376,11 +1376,11 @@
       "citation": null,
       "pauseAfterFrames": 27,
       "audioFile": "giong-doc/86.mp3",
-      "durationSec": 15.046,
-      "audioFrames": 452,
+      "durationSec": 15.125,
+      "audioFrames": 454,
       "gapFrames": 27,
-      "from": 23842,
-      "durationInFrames": 479
+      "from": 23627,
+      "durationInFrames": 481
     },
     {
       "index": 87,
@@ -1392,11 +1392,11 @@
       "citation": null,
       "pauseAfterFrames": 21,
       "audioFile": "giong-doc/87.mp3",
-      "durationSec": 5.407,
-      "audioFrames": 163,
+      "durationSec": 4.909,
+      "audioFrames": 148,
       "gapFrames": 21,
-      "from": 24321,
-      "durationInFrames": 184
+      "from": 24108,
+      "durationInFrames": 169
     },
     {
       "index": 88,
@@ -1408,11 +1408,11 @@
       "citation": null,
       "pauseAfterFrames": 45,
       "audioFile": "giong-doc/88.mp3",
-      "durationSec": 2.116,
-      "audioFrames": 64,
+      "durationSec": 1.873,
+      "audioFrames": 57,
       "gapFrames": 45,
-      "from": 24505,
-      "durationInFrames": 109
+      "from": 24277,
+      "durationInFrames": 102
     }
   ]
 }

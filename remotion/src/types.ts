@@ -72,6 +72,7 @@ export type Expression =
 
 export type MouthState =
   | 'none'
+  | 'closed'
   | 'cuoi'
   | 'gian'
   | 'buon'
@@ -91,7 +92,12 @@ export type CharacterAction =
   | 'flee'
   | 'faint'
   | 'walk'
-  | 'hit';
+  | 'hit'
+  | 'fly'
+  | 'cower'
+  | 'pain'
+  | 'laugh'
+  | 'tend';
 
 export type EmotionVfx =
   | 'none'
@@ -102,7 +108,15 @@ export type EmotionVfx =
   | 'tear'
   | 'dizzy'
   | 'fire-eyes'
-  | 'headache';
+  | 'headache'
+  | 'sparkle'
+  | 'shock'
+  | 'aura'
+  | 'lotus-halo'
+  | 'bagua-halo'
+  | 'battle-aura'
+  | 'demon-aura'
+  | 'moon-water-halo';
 
 export type EnterDirection = 'none' | 'left' | 'right' | 'bottom' | 'pop';
 
@@ -131,6 +145,16 @@ export interface CameraFocus {
 
 export type MoodTint = 'neutral' | 'dramatic' | 'warm' | 'dark' | 'golden';
 
+export interface ActorCue {
+  /** Fractional beat progress (0..1) or frame offset (>= 1) inside the beat */
+  at: number;
+  expression?: Expression;
+  mouth?: MouthState;
+  action?: CharacterAction;
+  vfx?: EmotionVfx;
+  hideProp?: boolean;
+}
+
 export interface ActorPlacement {
   slug: CharacterSlug;
   /** Horizontal center position in 1920x1080 stage coordinates */
@@ -157,11 +181,19 @@ export interface ActorPlacement {
   /** Localized comic / narrative VFX anchored near character's head */
   vfx?: EmotionVfx;
   zIndex?: number;
+  /** Optional timed micro-acting shifts inside long beats */
+  cues?: ActorCue[];
+  /** Optional explicit hand gesture overlay */
+  gesture?: 'none' | 'point' | 'clasp';
+  /** Disambiguates blink/breath seed when the same character appears twice (e.g. Lục Nhĩ Mi Hầu) */
+  instanceId?: number;
   /** Set by the engine (Choreography): defeat/faint gets an impact knock-back when the beat has a hit */
   knockback?: boolean;
+  singleStrike?: boolean;
 }
 
 export type StagePropSpec =
+  | {type: 'source-book'}
   | {
       type: 'kim-cuong-trac';
       mode: 'throw' | 'suck-staff' | 'orbit' | 'showcase';
@@ -170,6 +202,8 @@ export type StagePropSpec =
       toX?: number;
       toY?: number;
       atFrame?: number;
+      /** Which treasure/element is being sucked into or repelled by the Diamond Snare Ring */
+      stolenItem?: 'staff' | 'weapons' | 'fire' | 'water' | 'sand';
     }
   | {
       type: 'can-dau-van';
@@ -292,13 +326,54 @@ export type StagePropSpec =
       atFrame?: number;
       accent?: 'gold' | 'red' | 'blue';
       size?: number;
+    }
+  /** Đường tốc độ viền khung cho cảnh hành động cao trào */
+  | {
+      type: 'speed-lines';
+      intensity?: 'mild' | 'intense';
+      color?: 'warm' | 'crimson' | 'gold';
+    }
+  /** Vòng sóng xung kích lan tỏa tại điểm va chạm */
+  | {
+      type: 'shockwave';
+      x: number;
+      y: number;
+      atFrame?: number;
+      every?: number;
+      color?: 'gold' | 'crimson' | 'blue';
+    }
+  /** Phép đấu vui nhộn tại nước Xa Trì (ba đạo sĩ Hổ/Lộc/Dương Lực) */
+  | {
+      type: 'daoist-duel';
+      x?: number;
+      y?: number;
+      atFrame?: number;
+    }
+  /** Chùm tia sáng Ngộ Đạo / Chân Lý chiếu xiên xuống nhân vật */
+  | {
+      type: 'god-rays';
+      x?: number;
+      color?: 'gold' | 'warm' | 'blue';
+    }
+  /** Hào quang hai phe đối chọi nhau ở giữa sân khấu */
+  | {
+      type: 'clash-aura';
+      leftColor?: 'gold' | 'crimson';
+      rightColor?: 'gold' | 'blue' | 'crimson' | 'violet';
+      atFrame?: number;
+    }
+  /** Vòng hào quang bảo bối xoay quanh đạo cụ then chốt */
+  | {
+      type: 'treasure-halo';
+      x: number;
+      y: number;
+      scale?: number;
+      color?: 'gold' | 'jade' | 'crimson';
     };
 
 export type OverlaySpec =
   | { type: 'title-card'; subtitle?: string }
-  | { type: 'quote-banner'; text: string; subtext?: string; accent?: 'gold' | 'red' }
   | { type: 'three-losses'; highlightCount?: 1 | 2 | 3 }
-  | { type: 'kim-cuong-trac-callback' }
   | { type: 'backing-table'; activeRow?: number }
   | { type: 'three-reasons'; activeIndex?: 1 | 2 | 3 }
   | { type: 'novel-vs-film'; activeIndex?: 1 | 2 | 3 }

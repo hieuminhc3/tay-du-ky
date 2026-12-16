@@ -31,7 +31,7 @@ Bởi vì nếu chỉ xem phim, các bác sẽ thấy một chuyện rất vô l
 
 ## 3. Ngộ Không thời đỉnh cao (~4 phút)
 
-Các bác chắc đều biết Ngộ Không là con khỉ đá, sinh ra từ một hòn đá trên núi Hoa Quả.
+Các bác chắc đều biết Ngộ Không là con khỉ đá, sinh ra từ một hòn đá trên Hoa Quả Sơn.
 
 Nó theo học một ông thầy tên là Bồ Đề Tổ Sư. Học được bảy mươi hai phép biến hóa, nghĩa là biến được thành bảy mươi hai thứ khác nhau. Học thêm Cân Đẩu Vân, một cú lộn nhào bay được mười vạn tám nghìn dặm. Học xong thì bị thầy đuổi về, dặn đi đâu cũng không được nói là học trò của thầy.
 
@@ -65,7 +65,7 @@ Các bác thử đoán xem, giao một con khỉ trông vườn đào thì chuy�
 
 [Hồi 5]
 
-Lần này thiên đình đánh thật. Mười vạn thiên binh, Tứ Đại Thiên Vương, Nhị Thập Bát Tú, Cửu Diệu Tinh Quân, giăng mười tám tấm lưới trời vây núi Hoa Quả.
+Lần này thiên đình đánh thật. Mười vạn thiên binh, Tứ Đại Thiên Vương, Nhị Thập Bát Tú, Cửu Diệu Tinh Quân, giăng mười tám tấm lưới trời vây Hoa Quả Sơn.
 
 Kết quả? Đánh từ sáng tới tối, các tướng nhà trời thua chạy. Hết ngày, Ngộ Không vẫn đứng đó.
 

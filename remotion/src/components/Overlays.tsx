@@ -1,5 +1,5 @@
 import React from 'react';
-import { AbsoluteFill, Easing, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import type { OverlaySpec } from '../types';
 import { BODY_FONT, HEADING_FONT, ensureFontsLoaded } from '../fonts';
 
@@ -457,43 +457,7 @@ export const SceneOverlay: React.FC<{
     );
   }
 
-  // 2. QUOTE / CALLOUT
-  if (overlay.type === 'quote-banner') {
-    const accentColor = overlay.accent === 'red' ? VERMILION : GOLD;
-    return (
-      <StorybookParchmentScene frame={intro}>
-        <div style={{ textAlign: 'center', maxWidth: 1400 }}>
-          <div
-            style={{
-              fontFamily: HEADING_FONT,
-              fontSize: 160,
-              lineHeight: 0.6,
-              color: accentColor,
-              opacity: enter * 0.6,
-            }}
-          >
-            “
-          </div>
-          <RevealHeading frame={intro} size={68} parts={[{ t: overlay.text }]} />
-          {overlay.subtext && (
-            <div
-              style={{
-                marginTop: 28,
-                fontSize: 34,
-                color: INK_MUTED,
-                fontWeight: 600,
-                opacity: interpolate(intro, [24, 36], [0, 1], clamp),
-              }}
-            >
-              {overlay.subtext}
-            </div>
-          )}
-        </div>
-      </StorybookParchmentScene>
-    );
-  }
-
-  // 3. THREE LOSSES
+  // 2. THREE LOSSES
   if (overlay.type === 'three-losses') {
     const cards: CardItem[] = [
       { n: 'LẦN 1', title: 'Nhị Lang Thần + Lão Quân', desc: '300 hiệp bất phân, dính vòng Kim Cương Trác (Hồi 6)' },
@@ -524,75 +488,7 @@ export const SceneOverlay: React.FC<{
     );
   }
 
-  // 4. KIM CƯƠNG TRÁC CALLBACK
-  if (overlay.type === 'kim-cuong-trac-callback') {
-    return (
-      <StorybookParchmentScene frame={intro}>
-        <RevealHeading
-          frame={intro}
-          size={64}
-          marginBottom={44}
-          parts={[{ t: 'Cùng một món đồ —' }, { t: 'Kim Cương Trác', color: VERMILION, brush: true }]}
-        />
-        <div style={{ display: 'flex', gap: 40, alignItems: 'stretch', width: '100%' }}>
-          {[
-            {
-              badge: 'HỒI 6 · 500 NĂM TRƯỚC',
-              bg: 'boi-canh/nui-hoa-qua.png',
-              caption: 'Lão Quân ném vòng trúng đầu Ngộ Không → bị bắt.',
-            },
-            {
-              badge: 'HỒI 50–52 · ĐỘNG KIM ĐÂU',
-              bg: 'boi-canh/dong-kim-dau.png',
-              caption: 'Trâu xanh dùng chính chiếc vòng đó hút sạch Kim Cô Bổng.',
-            },
-          ].map((item, idx) => {
-            const s = spring({ frame: intro - 12 - idx * 8, fps, config: { damping: 15, stiffness: 120 } });
-            return (
-              <div
-                key={item.badge}
-                style={{
-                  flex: 1,
-                  borderRadius: 24,
-                  overflow: 'hidden',
-                  border: '3px solid #4D3B2E',
-                  background: '#FFFBF2',
-                  boxShadow: '0 18px 42px rgba(77, 59, 46, 0.16)',
-                  opacity: s,
-                  transform: `translateX(${interpolate(s, [0, 1], [idx === 0 ? -50 : 50, 0])}px)`,
-                }}
-              >
-                <div style={{ position: 'relative', height: 380, overflow: 'hidden' }}>
-                  <Img src={staticFile(item.bg)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                  <div
-                    style={{
-                      position: 'absolute',
-                      top: 18,
-                      left: 18,
-                      background: 'rgba(58, 42, 31, 0.92)',
-                      color: '#F7DF9D',
-                      padding: '9px 18px',
-                      borderRadius: 10,
-                      fontWeight: 800,
-                      fontSize: 22,
-                      letterSpacing: 1,
-                    }}
-                  >
-                    {item.badge}
-                  </div>
-                </div>
-                <div style={{ padding: '26px 32px', fontSize: 32, lineHeight: 1.38, color: INK, fontWeight: 700 }}>
-                  {item.caption}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </StorybookParchmentScene>
-    );
-  }
-
-  // 5. BACKING TABLE
+  // 3. BACKING TABLE
   if (overlay.type === 'backing-table') {
     const rows = [
       ['Hoàng Mi Đại Vương', 'Phật Di Lặc', 'Túi Nhân Chủng & Chũm chọe'],
@@ -705,17 +601,17 @@ export const SceneOverlay: React.FC<{
       {
         n: '01',
         title: 'Huyền thoại bị thổi phồng',
-        desc: 'Lúc đại náo thiên cung, Ngộ Không cũng đã thua 3 lần trước các cao thủ thật.',
+        desc: 'Ngay thời đỉnh cao, Ngộ Không đã thua ba lần.',
       },
       {
         n: '02',
         title: 'Đối thủ đã khác',
-        desc: 'Đều là người nhà thần tiên, mang theo bảo bối hạng nặng từ thiên đình & Phật môn.',
+        desc: 'Nhiều yêu quái có bảo bối và người chống lưng.',
       },
       {
         n: '03',
         title: 'Công việc đã khác',
-        desc: 'Từ đánh nhau tự do → làm vệ sĩ giữ Đường Tăng và bị trói bởi vòng Kim Cô.',
+        desc: 'Phải bảo vệ Đường Tăng và chịu vòng Kim Cô.',
       },
     ];
     return (

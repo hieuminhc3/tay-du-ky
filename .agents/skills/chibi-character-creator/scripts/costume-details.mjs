@@ -193,8 +193,8 @@ export function applyStorybookCostumeDetails(ctx, bodyRgba, smoothed, beltCol, c
   const hemTopY = bodyBottomY - D * P.hemHeightD;
 
   const ov = createRgba(CHAR_W, CHAR_H);
-  const softInk = [colInnerInk[0], colInnerInk[1], colInnerInk[2], 145];
-  const faintInk = [colInnerInk[0], colInnerInk[1], colInnerInk[2], 78];
+  const softInk = [colInnerInk[0], colInnerInk[1], colInnerInk[2], 182];
+  const faintInk = [colInnerInk[0], colInnerInk[1], colInnerInk[2], 110];
   const warmHi = [255, 250, 236, 95];
   const goldTrim = colors.gold || colors.secondary || colors.accent || [228, 192, 108, 255];
   const accentTrim = claspCol || colors.accent || goldTrim;
@@ -218,8 +218,8 @@ export function applyStorybookCostumeDetails(ctx, bodyRgba, smoothed, beltCol, c
       const mCol = warmTint(goldTrim, 0.22);
       drawChestMirror(
         ov, CHAR_W, CHAR_H, D,
-        bodyCx + D * 0.09, bodyTopY + D * 0.30,
-        D * 0.088, goldTrim, mCol, softInk, INNER_STROKE_W
+        bodyCx + D * 0.09, bodyTopY + D * 0.34,
+        D * 0.085, goldTrim, mCol, softInk, INNER_STROKE_W
       );
     }
   } else if (style === "armor-light") {
@@ -292,7 +292,7 @@ export function applyStorybookCostumeDetails(ctx, bodyRgba, smoothed, beltCol, c
   drawTaperedQuadBezier(
     ov, CHAR_W, CHAR_H,
     bodyCx - D * 0.22, skirtTop + D * 0.03,
-    bodyCx - D * 0.26, (skirtTop + skirtBot) * 0.55,
+    bodyCx - D * 0.26, (skirtTop + skirtBot) * 0.5,
     bodyCx - D * 0.30, skirtBot,
     INNER_STROKE_W * 0.55, INNER_STROKE_W * 1.05, INNER_STROKE_W * 0.45,
     foldShadow, 18
@@ -300,7 +300,7 @@ export function applyStorybookCostumeDetails(ctx, bodyRgba, smoothed, beltCol, c
   drawTaperedQuadBezier(
     ov, CHAR_W, CHAR_H,
     bodyCx - D * 0.06, skirtTop + D * 0.04,
-    bodyCx - D * 0.08, (skirtTop + skirtBot) * 0.56,
+    bodyCx - D * 0.08, (skirtTop + skirtBot) * 0.5,
     bodyCx - D * 0.11, skirtBot,
     INNER_STROKE_W * 0.45, INNER_STROKE_W * 0.85, INNER_STROKE_W * 0.35,
     foldShadow, 18
@@ -308,7 +308,7 @@ export function applyStorybookCostumeDetails(ctx, bodyRgba, smoothed, beltCol, c
   drawTaperedQuadBezier(
     ov, CHAR_W, CHAR_H,
     bodyCx + D * 0.26, skirtTop + D * 0.04,
-    bodyCx + D * 0.30, (skirtTop + skirtBot) * 0.55,
+    bodyCx + D * 0.30, (skirtTop + skirtBot) * 0.5,
     bodyCx + D * 0.34, skirtBot,
     INNER_STROKE_W * 0.45, INNER_STROKE_W * 0.82, INNER_STROKE_W * 0.35,
     foldHi, 18
@@ -351,7 +351,7 @@ export function applyStorybookCostumeDetails(ctx, bodyRgba, smoothed, beltCol, c
   drawCapsuleStroke(ov, CHAR_W, CHAR_H, bodyCx - D * 0.52, hemTopY, bodyCx + D * 0.52, hemTopY, INNER_STROKE_W * 0.95, beltLineCol);
   const trimStrokeCol = [goldTrim[0], goldTrim[1], goldTrim[2], 185];
   if (style === "armor" || style === "armor-light") {
-    drawMeanderHemBorder(ov, CHAR_W, CHAR_H, D, bodyCx, hemTopY, INNER_STROKE_W, softInk, trimStrokeCol);
+    drawMeanderHemBorder(ov, CHAR_W, CHAR_H, D, bodyCx, hemTopY + D * 0.10, INNER_STROKE_W, softInk, trimStrokeCol);
   } else if (style === "buddhist" || style === "silk") {
     drawLotusPetalBorder(ov, CHAR_W, CHAR_H, D, bodyCx, hemTopY, INNER_STROKE_W, softInk, trimStrokeCol);
   } else if (style === "imperial" || style === "daoist") {

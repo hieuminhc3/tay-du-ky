@@ -1,12 +1,32 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { AbsoluteFill, Sequence } from 'remotion';
+import { ChapterCard } from './components/ChapterCard';
 import { MusicBed } from './components/MusicBed';
-import manifestRaw from './data/audio-manifest.json';
-import { getSceneDirection } from './data/storyboard';
+import { greeting, NarratorIntro } from './components/NarratorIntro';
 import { SceneStage } from './components/SceneStage';
-import type { AudioManifest } from './types';
+import manifestRaw from './data/audio-manifest.json';
+import { buildVideoSchedule } from './data/chapters';
+import { getSceneDirection } from './data/storyboard';
+import type { AudioManifest, BackgroundSlug, SceneDirection } from './types';
 
 export const MANIFEST = manifestRaw as AudioManifest;
+
+/** Số khung hoà tan chéo khi đổi bối cảnh giữa hai đoạn */
+const CROSSFADE = 8;
+
+function edgeBackground(dir: SceneDirection, edge: 'first' | 'last'): BackgroundSlug {
+  const beats = dir.beats;
+  if (!beats || beats.length === 0) return dir.background;
+  const beat = edge === 'first' ? beats[0] : beats[beats.length - 1];
+  return beat.background ?? dir.background;
+}
+
+function hasEdgeOverlay(dir: SceneDirection, edge: 'first' | 'last'): boolean {
+  const beats = dir.beats;
+  if (!beats || beats.length === 0) return Boolean(dir.overlay);
+  const beat = edge === 'first' ? beats[0] : beats[beats.length - 1];
+  return Boolean(beat.overlay !== undefined ? beat.overlay : dir.overlay);
+}
 
 export interface NgoKhongYeuDiProps {
   /** Optional 1-based start/end segment index for rendering a single chapter or preview */
@@ -18,94 +38,85 @@ export const NgoKhongYeuDi: React.FC<NgoKhongYeuDiProps> = ({
   startSegment = 1,
   endSegment = MANIFEST.totalSegments,
 }) => {
-  const sliced = MANIFEST.segments.filter(
-    (s) => s.index >= startSegment && s.index <= endSegment
-  );
-  const baseOffset = sliced.length > 0 ? sliced[0].from : 0;
+  const { cards, segments } = useMemo(() => {
+    const sliced = MANIFEST.segments.filter(
+      (s) => s.index >= startSegment && s.index <= endSegment
+    );
+    return buildVideoSchedule(sliced);
+  }, [startSegment, endSegment]);
 
   return (
-    <AbsoluteFill style={{ backgroundColor: '#120C08' }}>
-      {sliced.map((segment, i) => {
+    <AbsoluteFill style={{ backgroundColor: '#1E140D' }}>
+      {segments.map((entry, i) => {
+        const { segment, from, precededByChapterCard } = entry;
+        if (segment.index === greeting.index) {
+          return (
+            <Sequence
+              key={segment.index}
+              from={from}
+              durationInFrames={segment.durationInFrames}
+              name="Giới thiệu người kể"
+            >
+              <NarratorIntro />
+            </Sequence>
+          );
+        }
+
         const direction = getSceneDirection(segment.index);
-        const prevDir = i > 0 ? getSceneDirection(sliced[i - 1].index) : null;
-        const nextDir = i + 1 < sliced.length ? getSceneDirection(sliced[i + 1].index) : null;
-
-        const firstBg = direction.beats?.[0]?.background ?? direction.background;
-        const lastBg =
-          direction.beats && direction.beats.length > 0
-            ? direction.beats[direction.beats.length - 1].background ?? direction.background
-            : direction.background;
-        const prevLastBg = prevDir
-          ? prevDir.beats && prevDir.beats.length > 0
-            ? prevDir.beats[prevDir.beats.length - 1].background ?? prevDir.background
-            : prevDir.background
-          : null;
-        const nextFirstBg = nextDir
-          ? nextDir.beats?.[0]?.background ?? nextDir.background
-          : null;
-
-        const firstOverlay = Boolean(direction.beats?.[0]?.overlay ?? direction.overlay);
-        const lastOverlay = Boolean(
-          direction.beats && direction.beats.length > 0
-            ? direction.beats[direction.beats.length - 1].overlay !== undefined
-              ? direction.beats[direction.beats.length - 1].overlay
-              : direction.overlay
-            : direction.overlay
-        );
-        const prevLastOverlay = prevDir
-          ? Boolean(
-              prevDir.beats && prevDir.beats.length > 0
-                ? prevDir.beats[prevDir.beats.length - 1].overlay !== undefined
-                  ? prevDir.beats[prevDir.beats.length - 1].overlay
-                  : prevDir.overlay
-                : prevDir.overlay
-            )
-          : false;
-        const nextFirstOverlay = nextDir
-          ? Boolean(nextDir.beats?.[0]?.overlay ?? nextDir.overlay)
-          : false;
+        const prevEntry = i > 0 ? segments[i - 1] : null;
+        const nextEntry = i + 1 < segments.length ? segments[i + 1] : null;
+        const prevDir = prevEntry ? getSceneDirection(prevEntry.segment.index) : null;
+        const nextDir = nextEntry ? getSceneDirection(nextEntry.segment.index) : null;
 
         const shouldFadeIn =
+          precededByChapterCard ||
           !prevDir ||
-          prevLastBg !== firstBg ||
-          prevLastOverlay !== firstOverlay ||
+          edgeBackground(prevDir, 'last') !== edgeBackground(direction, 'first') ||
+          hasEdgeOverlay(prevDir, 'last') !== hasEdgeOverlay(direction, 'first') ||
           Boolean(prevDir.splitScreen) !== Boolean(direction.splitScreen);
+
         const shouldFadeOutRaw =
           Boolean(nextDir) &&
-          (nextFirstBg !== lastBg ||
-            nextFirstOverlay !== lastOverlay ||
+          (Boolean(nextEntry?.precededByChapterCard) ||
+            edgeBackground(nextDir!, 'first') !== edgeBackground(direction, 'last') ||
+            hasEdgeOverlay(nextDir!, 'first') !== hasEdgeOverlay(direction, 'last') ||
             Boolean(nextDir?.splitScreen) !== Boolean(direction.splitScreen));
 
-        // Story scene -> story scene with a new background: cloud sweep instead of a dip to black.
-        // Text explainers (overlay) and split screens keep the soft fade.
-        const isStory = (d: typeof direction | null, first: boolean) =>
-          Boolean(d) &&
-          !(first ? d!.beats?.[0]?.overlay ?? d!.overlay : d!.overlay) &&
-          !(first ? d!.beats?.[0]?.splitScreen ?? d!.splitScreen : d!.splitScreen);
-        const useCloud = Boolean(prevDir) && shouldFadeIn && isStory(direction, true) && isStory(prevDir, false);
-        const transitionIn = useCloud ? (segment.index % 2 === 0 ? 'cloud-right' : 'cloud-left') : 'fade';
-        const nextUsesCloud =
-          Boolean(nextDir) && shouldFadeOutRaw && isStory(nextDir, true) && isStory(direction, false);
-        const shouldFadeOut = shouldFadeOutRaw && !nextUsesCloud;
+        // Hoà tan chéo 8 khung khi đổi cảnh hoặc bước vào thẻ chương
+        const overlapOut =
+          shouldFadeOutRaw && nextEntry?.segment.index !== greeting.index ? CROSSFADE : 0;
 
         return (
           <Sequence
             key={segment.index}
-            from={segment.from - baseOffset}
-            durationInFrames={segment.durationInFrames}
+            from={from}
+            durationInFrames={segment.durationInFrames + overlapOut}
             name={`#${segment.index} S${segment.sectionIndex}: ${segment.text.slice(0, 32)}`}
           >
             <SceneStage
               segment={segment}
               direction={direction}
-              fadeIn={shouldFadeIn}
-              fadeOut={shouldFadeOut}
-              transitionIn={transitionIn as 'fade' | 'cloud-left' | 'cloud-right'}
+              fadeIn={shouldFadeIn && prevEntry?.segment.index !== greeting.index}
+              fadeOut={false}
+              transitionIn="fade"
             />
           </Sequence>
         );
       })}
-      <MusicBed segments={sliced} baseOffset={baseOffset} />
+
+      {/* Thẻ chuyển chương đồng bộ phong cách tranh truyện bối cảnh (chèn tách bạch giữa các phần) */}
+      {cards.map((card) => (
+        <Sequence
+          key={`chapter-${card.sectionIndex}`}
+          from={card.from}
+          durationInFrames={card.durationInFrames}
+          name={`Thẻ chương · Phần ${card.sectionIndex}: ${card.config.title}`}
+        >
+          <ChapterCard index={card.sectionIndex} config={card.config} />
+        </Sequence>
+      ))}
+
+      <MusicBed scheduled={segments} cards={cards} />
     </AbsoluteFill>
   );
 };
