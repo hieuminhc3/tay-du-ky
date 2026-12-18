@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { ghepCau } from './ghep-cau.mjs';
+import { parseScript, SCRIPT_PATH, VOICE_DIR } from './kich-ban.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REMOTION_ROOT = path.resolve(__dirname, '..');
@@ -112,71 +114,16 @@ function extractVoiceEnvelope(filePath, audioFrames) {
   return digits;
 }
 
-function parseScript(mdPath) {
-  const raw = fs.readFileSync(mdPath, 'utf8');
-  const mainPart = raw.split('## Phụ lục')[0];
-  const lines = mainPart.split(/\r?\n/);
-
-  const entries = [];
-  let currentSectionIndex = 0;
-  let currentSectionTitle = '';
-  let pendingChapterStart = false;
-
-  for (const rawLine of lines) {
-    const line = rawLine.trim();
-    if (!line || line === '---') continue;
-    if (line.startsWith('# ')) continue;
-    if (line.startsWith('*') && !line.startsWith('**')) continue;
-
-    if (line.startsWith('## ')) {
-      currentSectionIndex += 1;
-      // Strip leading "## 1. " and trailing "(~30 giây)"
-      currentSectionTitle = line
-        .replace(/^##\s*\d+\.\s*/, '')
-        .replace(/\s*\(~[^)]+\)\s*$/, '')
-        .trim();
-      pendingChapterStart = true;
-      continue;
-    }
-
-    if (line.startsWith('[') && line.endsWith(']')) {
-      const tag = line.slice(1, -1).trim();
-      if (entries.length > 0) {
-        const prev = entries[entries.length - 1];
-        const pauseFrames = parsePauseTag(tag);
-        if (pauseFrames != null) {
-          prev.explicitPauseFrames = Math.max(prev.explicitPauseFrames ?? 0, pauseFrames);
-        } else {
-          prev.citation = tag;
-        }
-      }
-      continue;
-    }
-
-    entries.push({
-      index: entries.length + 1,
-      sectionIndex: currentSectionIndex,
-      sectionTitle: currentSectionTitle,
-      isSectionStart: pendingChapterStart,
-      text: line.replace(/\*\*/g, ''),
-      rawText: line,
-      citation: null,
-      explicitPauseFrames: null,
-    });
-    pendingChapterStart = false;
-  }
-
-  return entries;
-}
-
 function buildAudioManifest() {
-  const scriptPath = path.join(WORKSPACE_ROOT, 'kich-ban', 'ngo-khong-yeu-di.md');
-  const audioDir = path.join(WORKSPACE_ROOT, 'giong-doc');
-  const entries = parseScript(scriptPath);
+  const audioDir = VOICE_DIR;
+  const entries = parseScript(SCRIPT_PATH, parsePauseTag);
 
   if (entries.length !== 88) {
     throw new Error(`Expected 88 spoken paragraphs, got ${entries.length}`);
   }
+
+  // Đoạn nào có giọng đọc theo câu (giong-doc/cau/<đoạn>-<câu>.mp3) thì ghép lại thành giong-doc/<đoạn>.mp3 trước.
+  ghepCau(entries);
 
   let cursorFrame = 0;
   const envelopes = {};

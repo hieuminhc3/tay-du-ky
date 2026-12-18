@@ -19,59 +19,11 @@ import {
   warmTint
 } from "./chibi-engine.mjs";
 
-export const COSTUME_STYLE_MAP = {
-  // Warriors / Armored deities & demon generals
-  "ton-ngo-khong": "armor",
-  "nhi-lang-than": "armor",
-  "na-tra": "armor",
-  "ly-thien-vuong": "armor",
-  "vuong-linh-quan": "armor",
-  "cu-linh-than": "armor",
-  "hoa-duc-tinh-quan": "armor",
-  "thuy-duc-tinh-quan": "armor",
-  "trau-xanh": "armor",
-  "su-tu-xanh": "armor",
-  "voi-trang": "armor",
-  "dai-bang": "armor",
-  "kim-mao-hong": "armor",
-  "gau-den": "armor",
-
-  // Imperial / Court robes
-  "ngoc-hoang": "imperial",
-  "dong-hai-long-vuong": "imperial",
-  "diem-vuong": "imperial",
-
-  // Buddhist / Bodhisattva / Monks
-  "duong-tang": "buddhist",
-  "quan-am-bo-tat": "buddhist",
-  "phat-to-nhu-lai": "buddhist",
-  "phat-di-lac": "buddhist",
-  "van-thu-bo-tat": "buddhist",
-  "pho-hien-bo-tat": "buddhist",
-  "la-han": "buddhist",
-  "sa-tang": "buddhist",
-  "hoang-mi-dai-vuong": "buddhist",
-
-  // Daoist / Immortals / Sages
-  "thai-thuong-lao-quan": "daoist",
-  "bo-de-to-su": "daoist",
-  "thai-at-thien-ton": "daoist",
-  "ho-luc-dai-tien": "daoist",
-  "loc-luc-dai-tien": "daoist",
-  "duong-luc-dai-tien": "daoist",
-
-  // Celestial silk / Ladies
-  "hang-nga": "silk",
-  "bach-cot-tinh": "silk",
-  "tho-ngoc": "silk",
-  "chuot-dia-dung": "silk",
-
-  // Folk / Unique
-  "tru-bat-gioi": "folk",
-  "ten-cuop": "folk",
-  "hong-hai-nhi": "armor-light",
-  "su-tu-chin-dau": "imperial"
-};
+/**
+ * Kiểu trang phục lấy từ config.json ("costume": {"style", "skip"}) hoặc từ bảng
+ * costumeStyles / costumeSkip mà mô-đun vẽ của dự án export. Mặc định "buddhist".
+ * skip: "armor-scales", "chest-mirror", "kasaya-seams", "waist-sash".
+ */
 
 function drawMeanderHemBorder(ov, W, H, D, bodyCx, hemTopY, strokeW, lineCol, trimCol) {
   // Subtle traditional Chinese key/meander border just above the hem line
@@ -186,8 +138,8 @@ export function applyStorybookCostumeDetails(ctx, bodyRgba, smoothed, beltCol, c
     INNER_STROKE_W, colors, colInnerInk, applyClampedOverlay
   } = ctx;
 
-  const slug = cfg.slug;
-  const style = opts.style || COSTUME_STYLE_MAP[slug] || "buddhist";
+  const style = opts.style || cfg.costumeStyle || "buddhist";
+  const skip = new Set(cfg.costumeSkip || []);
   const beltY = bodyTopY + D * P.bodyHeightD * P.beltPositionRatio;
   const beltHalf = (D * P.beltThicknessD) * 0.5;
   const hemTopY = bodyBottomY - D * P.hemHeightD;
@@ -202,7 +154,7 @@ export function applyStorybookCostumeDetails(ctx, bodyRgba, smoothed, beltCol, c
 
   // 1) Upper-torso archetype details (armor scales, chest mirror, kasaya seams, collar piping)
   if (style === "armor") {
-    if (slug !== "ton-ngo-khong" && slug !== "gau-den") {
+    if (!skip.has("armor-scales")) {
       drawArmorScales(ov, CHAR_W, CHAR_H, D, bodyCx, bodyTopY, beltY, beltHalf, INNER_STROKE_W, faintInk, [255, 248, 230, 42]);
     }
     // Decorative shoulder collar rim (giáp vai / khăn cổ)
@@ -214,7 +166,7 @@ export function applyStorybookCostumeDetails(ctx, bodyRgba, smoothed, beltCol, c
       INNER_STROKE_W * 0.92, softInk, 22
     );
     // Chest mirror plate (Hộ tâm kính) on warriors (skip if character has diagonal sash like Gau Den)
-    if (slug !== "gau-den") {
+    if (!skip.has("chest-mirror")) {
       const mCol = warmTint(goldTrim, 0.22);
       drawChestMirror(
         ov, CHAR_W, CHAR_H, D,
@@ -241,7 +193,7 @@ export function applyStorybookCostumeDetails(ctx, bodyRgba, smoothed, beltCol, c
     drawQuadBezierStroke(ov, CHAR_W, CHAR_H, mx - D * 0.045, my + D * 0.01, mx, my - D * 0.035, mx + D * 0.045, my + D * 0.01, INNER_STROKE_W * 0.65, goldTrim, 14);
   } else if (style === "buddhist") {
     // Subtle Kasaya patchwork robe seams (ô ca-sa) & soft inner lapel trim
-    if (slug !== "phat-di-lac") {
+    if (!skip.has("kasaya-seams")) {
       const yMid = (bodyTopY + D * 0.18 + beltY - beltHalf) * 0.52;
       drawCapsuleStroke(ov, CHAR_W, CHAR_H, bodyCx - D * 0.38, yMid, bodyCx + D * 0.38, yMid, INNER_STROKE_W * 0.55, faintInk);
       drawCapsuleStroke(ov, CHAR_W, CHAR_H, bodyCx - D * 0.14, bodyTopY + D * 0.14, bodyCx - D * 0.16, beltY - beltHalf, INNER_STROKE_W * 0.55, faintInk);
@@ -336,7 +288,7 @@ export function applyStorybookCostumeDetails(ctx, bodyRgba, smoothed, beltCol, c
     // Fine ink outlines for twin ribbons
     drawTaperedQuadBezier(ov, CHAR_W, CHAR_H, sashCenter - D * 0.02, beltBot, sashCenter - D * 0.07, (beltBot + hemTopY) * 0.52, sashCenter - D * 0.11, hemTopY - D * 0.05, INNER_STROKE_W * 0.65, INNER_STROKE_W * 0.55, INNER_STROKE_W * 0.45, softInk, 16);
     drawTaperedQuadBezier(ov, CHAR_W, CHAR_H, sashCenter + D * 0.02, beltBot, sashCenter + D * 0.07, (beltBot + hemTopY) * 0.54, sashCenter + D * 0.10, hemTopY - D * 0.04, INNER_STROKE_W * 0.65, INNER_STROKE_W * 0.55, INNER_STROKE_W * 0.45, softInk, 16);
-  } else if (slug !== "ton-ngo-khong") {
+  } else if (!skip.has("waist-sash")) {
     // Traditional embroidered hanging waist sash panel (skip on Wukong so tiger-skin skirt stays iconic)
     const sashFill = mixRgba(beltCol || goldTrim, colors.primary || goldTrim, 0.25);
     drawHangingSashAndTassel(

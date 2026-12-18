@@ -1,5 +1,5 @@
 import React from 'react';
-import { Easing, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { Easing, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import charactersMetaRaw from '../data/characters-meta.json';
 import { getSpeechActivity, getVoiceEnergy } from '../data/voice';
 import type {
@@ -14,11 +14,16 @@ import type {
   MoodTint,
   MouthState,
 } from '../types';
+import { rigLayer } from './rigLayers';
 import { CharacterHalo, isHaloVfx } from './HaloEffects';
 import { GeneralDress } from './HeavenlyHost';
 import { directPose, GestureDetails, seat, SingleTear, type OpeningCue } from './Opening';
 
 const charactersMeta = charactersMetaRaw as Record<CharacterSlug, CharacterMeta>;
+
+const layerMaps = new Map(Object.values(charactersMeta).map((meta) => [
+  meta, new Map(meta.layers.map((layer) => [layer.id, layer])),
+]));
 
 // Categorize `phia-sau` back-layer archetypes so tails wag, wings flap, ribbons billow,
 // and sacred divine halos stay anchored with a gentle luminous pulse.
@@ -630,6 +635,10 @@ export const ChibiRig: React.FC<ChibiRigProps> = ({
   const globalFrame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const meta = charactersMeta[slug];
+  const sortedCues = React.useMemo(() => cues?.map((c) => ({
+    ...c,
+    triggerFrame: c.at < 1 ? Math.floor(Math.max(0, c.at) * beatDurationFrames) : Math.floor(c.at),
+  })).sort((a, b) => a.triggerFrame - b.triggerFrame), [cues, beatDurationFrames]);
 
   if (!meta) {
     return null;
@@ -646,14 +655,7 @@ export const ChibiRig: React.FC<ChibiRigProps> = ({
   let curHideProp = hideProp;
   let vfxStartFrame = 0;
 
-  if (cues && cues.length > 0) {
-    const sortedCues = [...cues]
-      .map((c) => ({
-        ...c,
-        triggerFrame: c.at < 1 ? Math.floor(Math.max(0, c.at) * beatDurationFrames) : Math.floor(c.at),
-      }))
-      .sort((a, b) => a.triggerFrame - b.triggerFrame);
-
+  if (sortedCues) {
     for (const c of sortedCues) {
       if (localFrame >= c.triggerFrame) {
         if (c.expression !== undefined) curExpr = c.expression;
@@ -1170,7 +1172,7 @@ export const ChibiRig: React.FC<ChibiRigProps> = ({
     }
   }
 
-  const layerMap = new Map(meta.layers.map((l) => [l.id, l]));
+  const layerMap = layerMaps.get(meta)!;
   const bodyPivot = meta.pivots['body-bottom-center'] ?? {
     x: meta.canvas.width / 2,
     y: meta.canvas.groundY,
@@ -1187,9 +1189,6 @@ export const ChibiRig: React.FC<ChibiRigProps> = ({
     x: meta.canvas.width * 0.65,
     y: meta.canvas.height * 0.7,
   };
-
-  const layerUrl = (filename: string) =>
-    staticFile(`nhan-vat/${slug}/layers/${filename}`);
 
   // Shadow shrinks slightly when character jumps or floats
   const shadowScale = interpolate(now.jumpY, [-40, 0, 15], [0.76, 1, 1.04], {
@@ -1216,6 +1215,8 @@ export const ChibiRig: React.FC<ChibiRigProps> = ({
     pointerEvents: 'none',
     userSelect: 'none',
   };
+
+  const layer = (file: string, style = layerImgStyle) => rigLayer(slug, file, style);
 
   const envFilter = computeEnvFilter(background, mood, now.flash, localFrame);
   const resolvedWindImpulse =
@@ -1254,15 +1255,12 @@ export const ChibiRig: React.FC<ChibiRigProps> = ({
 
       {/* 1. Ground Shadow (stays on ground plane) */}
       {!hideShadow && hasLayer('bong-do') && !(opening?.segment === 2 && opening.beat === 1) && (
-        <Img
-          src={layerUrl(layerMap.get('bong-do')!.file)}
-          style={{
-            ...layerImgStyle,
-            transformOrigin: `${bodyPivot.x}px ${groundY}px`,
-            transform: `scale(${shadowScale}, ${shadowScale})`,
-            opacity: shadowScale * 0.88,
-          }}
-        />
+        <Img {...layer(layerMap.get('bong-do')!.file, {
+          ...layerImgStyle,
+          transformOrigin: `${bodyPivot.x}px ${groundY}px`,
+          transform: `scale(${shadowScale}, ${shadowScale})`,
+          opacity: shadowScale * 0.88,
+        })} />
       )}
 
       {/* 1b. Foot Dust Puffs on ground plane */}
@@ -1279,34 +1277,28 @@ export const ChibiRig: React.FC<ChibiRigProps> = ({
       >
         {/* 2. Back accessories (tail, halo, wings, silk ribbon) with archetype-specific motion */}
         {hasLayer('phia-sau') && (
-          <Img
-            src={layerUrl(layerMap.get('phia-sau')!.file)}
-            style={{
-              ...layerImgStyle,
-              transformOrigin: isHaloBack
-                ? `${headCenter.x}px ${headCenter.y}px`
-                : isWingChar
-                ? `${bodyPivot.x}px ${neckPivot.y + 80}px`
-                : `${bodyPivot.x}px ${bodyPivot.y}px`,
-              transform: backTransform,
-              filter: backFilter,
-            }}
-          />
+          <Img {...layer(layerMap.get('phia-sau')!.file, {
+            ...layerImgStyle,
+            transformOrigin: isHaloBack
+              ? `${headCenter.x}px ${headCenter.y}px`
+              : isWingChar
+              ? `${bodyPivot.x}px ${neckPivot.y + 80}px`
+              : `${bodyPivot.x}px ${bodyPivot.y}px`,
+            transform: backTransform,
+            filter: backFilter,
+          })} />
         )}
 
         <GeneralDress slug={slug} frame={localFrame} layer="cape" windImpulseAt={resolvedWindImpulse} />
 
         {/* 3. Prop / Weapon behind hand */}
         {!curHideProp && propOpacity > 0.01 && hasLayer('dao-cu') && (
-          <Img
-            src={layerUrl(layerMap.get('dao-cu')!.file)}
-            style={{
-              ...layerImgStyle,
-              opacity: propOpacity,
-              transformOrigin: `${handPivot.x}px ${handPivot.y}px`,
-              transform: `translate(${sitting * 188}px, ${sitting * 178}px) rotate(${now.handRotate}deg)`,
-            }}
-          />
+          <Img {...layer(layerMap.get('dao-cu')!.file, {
+            ...layerImgStyle,
+            opacity: propOpacity,
+            transformOrigin: `${handPivot.x}px ${handPivot.y}px`,
+            transform: `translate(${sitting * 188}px, ${sitting * 178}px) rotate(${now.handRotate}deg)`,
+          })} />
         )}
 
         {/* 3b. Dynamic Weapon Smear Arc during strike snap */}
@@ -1316,18 +1308,11 @@ export const ChibiRig: React.FC<ChibiRigProps> = ({
 
         {/* 4. Body */}
         {hasLayer('than') && (
-          <Img
-            src={layerUrl(layerMap.get('than')!.file)}
-            style={
-              seated
-                ? {
-                    ...layerImgStyle,
-                    transformOrigin: '394px 1004px',
-                    transform: 'scaleY(' + (1 - 0.47 * sitting) + ')',
-                  }
-                : layerImgStyle
-            }
-          />
+          <Img {...layer(layerMap.get('than')!.file, seated ? {
+            ...layerImgStyle,
+            transformOrigin: '394px 1004px',
+            transform: 'scaleY(' + (1 - 0.47 * sitting) + ')',
+          } : layerImgStyle)} />
         )}
         <GeneralDress slug={slug} frame={localFrame} layer="armor" windImpulseAt={resolvedWindImpulse} />
         {(seated || claspOpacity > 0.01 || isPointing) && (
@@ -1352,48 +1337,33 @@ export const ChibiRig: React.FC<ChibiRigProps> = ({
         >
           {/* 5. Head base */}
           {hasLayer('dau') && (
-            <Img
-              src={layerUrl(layerMap.get('dau')!.file)}
-              style={layerImgStyle}
-            />
+            <Img {...layer(layerMap.get('dau')!.file)} />
           )}
 
           {/* 6. Hair / Crown / Horns / Ears (optional hideHeadband for pre-journey Wukong) */}
           {!hideHeadband && hasLayer('toc-sung') && (
-            <Img
-              src={layerUrl(layerMap.get('toc-sung')!.file)}
-              style={{
-                ...layerImgStyle,
-                transformOrigin: `${neckPivot.x}px ${neckPivot.y}px`,
-                transform: `rotate(${tocSungExtraRotate * 0.65}deg)`,
-              }}
-            />
+            <Img {...layer(layerMap.get('toc-sung')!.file, {
+              ...layerImgStyle,
+              transformOrigin: `${neckPivot.x}px ${neckPivot.y}px`,
+              transform: `rotate(${tocSungExtraRotate * 0.65}deg)`,
+            })} />
           )}
 
           <GeneralDress slug={slug} frame={localFrame} layer="crown" windImpulseAt={resolvedWindImpulse} />
 
           {/* 7. Eyes */}
           {hasLayer('mat') && (
-            <Img
-              src={layerUrl(`mat-${activeEyeExpr}.png`)}
-              style={layerImgStyle}
-            />
+            <Img {...layer(`mat-${activeEyeExpr}.png`)} />
           )}
 
           {/* 8. Eyebrows */}
           {hasLayer('may') && (
-            <Img
-              src={layerUrl(`may-${activeBrowExpr}.png`)}
-              style={layerImgStyle}
-            />
+            <Img {...layer(`may-${activeBrowExpr}.png`)} />
           )}
 
           {/* 9. Mouth */}
           {hasLayer('mieng') && resolvedMouth !== 'none' && (
-            <Img
-              src={layerUrl(`mieng-${resolvedMouth}.png`)}
-              style={layerImgStyle}
-            />
+            <Img {...layer(`mieng-${resolvedMouth}.png`)} />
           )}
 
           {seated && <SingleTear f={frame} />}
@@ -1411,15 +1381,12 @@ export const ChibiRig: React.FC<ChibiRigProps> = ({
 
         {/* 10. Foreground Hand (fades smoothly with clasped/pointing gesture or hideProp) */}
         {!curHideProp && propOpacity > 0.01 && (!seated || frame < 17) && hasLayer('ban-tay') && (
-          <Img
-            src={layerUrl(layerMap.get('ban-tay')!.file)}
-            style={{
-              ...layerImgStyle,
-              opacity: seated ? interpolate(frame, [10, 17], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) : propOpacity,
-              transformOrigin: `${handPivot.x}px ${handPivot.y}px`,
-              transform: `rotate(${now.handRotate}deg)`,
-            }}
-          />
+          <Img {...layer(layerMap.get('ban-tay')!.file, {
+            ...layerImgStyle,
+            opacity: seated ? interpolate(frame, [10, 17], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) : propOpacity,
+            transformOrigin: `${handPivot.x}px ${handPivot.y}px`,
+            transform: `rotate(${now.handRotate}deg)`,
+          })} />
         )}
       </div>
     </div>

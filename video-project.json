@@ -1,0 +1,35 @@
+{
+  "name": "Tây Du Ký – Coder Kể Chuyện",
+  "dirs": {
+    "characters": "nhan-vat",
+    "backgrounds": "boi-canh"
+  },
+  "characters": {
+    "exportScale": 2,
+    "outline": "#3A2418",
+    "renderers": [
+      "ve-nhan-vat/nhom-chinh.mjs",
+      "ve-nhan-vat/nhom-phu.mjs",
+      "ve-nhan-vat/trang-phuc.mjs"
+    ],
+    "manifest": "remotion/src/data/characters-meta.json",
+    "profile": "ve-nhan-vat/README.md"
+  },
+  "stage": {
+    "width": 1920,
+    "height": 1080,
+    "groundY": 950,
+    "xMin": 300,
+    "xMax": 1560,
+    "actorScale": 0.819,
+    "backgroundScale": 1.03
+  },
+  "remotion": {
+    "backgroundTypes": "remotion/src/types.ts",
+    "environmentEffects": "remotion/src/components/EnvironmentEffects.tsx",
+    "defaultBackground": "duong-thinh-kinh"
+  },
+  "backgrounds": {
+    "profile": "boi-canh/README.md"
+  }
+}

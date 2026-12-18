@@ -1,6 +1,7 @@
 import React from 'react';
 import { Audio, interpolate, Sequence, staticFile } from 'remotion';
 import type { ScheduledChapterCard, ScheduledSegment } from '../data/chapters';
+import { ActiveSequences } from './ActiveSequences';
 
 /**
  * Nhạc nền theo đoạn. Nhạc tự tạo bằng code (am-thanh/nhac), không vướng bản quyền.
@@ -33,47 +34,49 @@ const BASE_VOLUME: Record<Track, number> = {
 const trackFor = (index: number): Track =>
   RANGES.find(([a, b]) => index >= a && index <= b)?.[2] ?? 'phieu-luu';
 
+export function buildMusicRuns(scheduled: ScheduledSegment[], cards: ScheduledChapterCard[]) {
+  if (scheduled.length === 0) return [];
+
+  // Build ordered music blocks covering both chapter cards (using the incoming section's track) and segments
+  const cardBySection = new Map<number, ScheduledChapterCard>(cards.map((c) => [c.sectionIndex, c]));
+  const items: Array<{ track: Track; from: number; dur: number }> = [];
+
+  for (const entry of scheduled) {
+    const track = trackFor(entry.segment.index);
+    if (entry.precededByChapterCard) {
+      const card = cardBySection.get(entry.segment.sectionIndex);
+      if (card) {
+        items.push({ track, from: card.from, dur: card.durationInFrames });
+      }
+    }
+    items.push({ track, from: entry.from, dur: entry.segment.durationInFrames });
+  }
+
+  // Merge consecutive blocks that share a track
+  const merged: Array<{ track: Track; from: number; dur: number }> = [];
+  for (const item of items) {
+    const last = merged[merged.length - 1];
+    if (last && last.track === item.track && Math.abs(last.from + last.dur - item.from) <= 2) {
+      last.dur = item.from + item.dur - last.from;
+    } else {
+      merged.push({ ...item });
+    }
+  }
+  return merged;
+}
+
 export const MusicBed: React.FC<{
   scheduled: ScheduledSegment[];
   cards: ScheduledChapterCard[];
 }> = ({ scheduled, cards }) => {
-  const runs = React.useMemo(() => {
-    if (scheduled.length === 0) return [];
-
-    // Build ordered music blocks covering both chapter cards (using the incoming section's track) and segments
-    const cardBySection = new Map<number, ScheduledChapterCard>(cards.map((c) => [c.sectionIndex, c]));
-    const items: Array<{ track: Track; from: number; dur: number }> = [];
-
-    for (const entry of scheduled) {
-      const track = trackFor(entry.segment.index);
-      if (entry.precededByChapterCard) {
-        const card = cardBySection.get(entry.segment.sectionIndex);
-        if (card) {
-          items.push({ track, from: card.from, dur: card.durationInFrames });
-        }
-      }
-      items.push({ track, from: entry.from, dur: entry.segment.durationInFrames });
-    }
-
-    // Merge consecutive blocks that share a track
-    const merged: Array<{ track: Track; from: number; dur: number }> = [];
-    for (const item of items) {
-      const last = merged[merged.length - 1];
-      if (last && last.track === item.track && Math.abs(last.from + last.dur - item.from) <= 2) {
-        last.dur = item.from + item.dur - last.from;
-      } else {
-        merged.push({ ...item });
-      }
-    }
-    return merged;
-  }, [scheduled, cards]);
+  const runs = React.useMemo(() => buildMusicRuns(scheduled, cards), [scheduled, cards]);
 
   if (scheduled.length === 0) return null;
 
   const startsAtColdOpen = scheduled[0].segment.index === 1;
 
   return (
-    <>
+    <ActiveSequences>
       {runs.map((r, i) => {
         const fadeIn = i === 0 ? 20 : 30;
         const fadeOut = 30;
@@ -104,6 +107,6 @@ export const MusicBed: React.FC<{
           </Sequence>
         );
       })}
-    </>
+    </ActiveSequences>
   );
 };

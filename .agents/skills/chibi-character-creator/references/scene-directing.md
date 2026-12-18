@@ -1,6 +1,8 @@
-# Quy Chuẩn Đạo Diễn Cảnh Quay & Nhịp Dựng (Dự án Tây Du Ký)
+# Quy Chuẩn Đạo Diễn Cảnh Quay & Nhịp Dựng
 
-Tài liệu bổ trợ cho `chibi-character-creator` khi dựng storyboard & video (Remotion / HyperFrames), nhằm giữ nhịp kể chuyện sinh động, không đơn điệu, không lặp lại và không lạm dụng chuyển động quá đà.
+Các ví dụ địa điểm, bảo bối dưới đây lấy từ dự án Tây Du Ký; với dự án khác, thay bằng địa điểm và đạo cụ của kịch bản đó.
+
+Tài liệu bổ trợ cho `chibi-character-creator` khi dựng storyboard & video bằng Remotion, nhằm giữ nhịp kể chuyện sinh động, không đơn điệu, không lặp lại và không lạm dụng chuyển động quá đà.
 
 ---
 
@@ -14,7 +16,7 @@ Tài liệu bổ trợ cho `chibi-character-creator` khi dựng storyboard & vid
    - Không xếp toàn bộ video ở 1 góc trung bình cố định (`x=620/1300`, `y=950`). Luân phiên ít nhất 4 kiểu khung hình:
      - **Toàn cảnh (Wide / Establishing):** Giới thiệu bối cảnh mới, đội hình 3–4 người hoặc đoàn quân.
      - **Cận cảnh (Close-up 1,24× – 1,35×):** Nhấn câu mỉa mai, đắt giá, phản ứng sững sờ hoặc cảm xúc lắng đọng.
-     - **Chia đôi màn hình (Split-Screen):** Đối chiếu quá khứ vs hiện tại, không chống lưng vs có chống lưng, nguyên tác vs phim 1986, hoặc callback 2 sự kiện cách xa nhau.
+     - **Chia đôi màn hình (Split-Screen):** Đối chiếu quá khứ vs hiện tại, không chống lưng vs có chống lưng, nguyên tác vs bản phim, hoặc callback 2 sự kiện cách xa nhau (ví dụ Tây Du Ký: nguyên tác vs phim 1986).
      - **Tạo chiều sâu (Depth Blocking):** Nhân vật đứng trên mây cao (`y` nhỏ, `scale` nhỏ hơn) vs nhân vật tiền cảnh.
 
 ---
@@ -32,7 +34,7 @@ Tài liệu bổ trợ cho `chibi-character-creator` khi dựng storyboard & vid
    - Vườn Bàn Đào: cánh hoa đào rơi thưa.
 3. **Hiệu ứng biểu cảm & đạo cụ kể chuyện:**
    - Dùng icon comic tiết chế (`!`, `?`, mồ hôi, tức giận `#`, nước mắt, sao choáng, mắt lửa Hỏa Nhãn Kim Tinh, sóng đau đầu Kim Cô) thay vì phóng đại góc xoay/nhảy của thân chibi.
-   - Với bảo bối/vật phẩm đóng vai trò cốt truyện (Kim Cương Trác, Cân Đẩu Vân, Sổ Sinh Tử, Vòng Kim Cô, Áo Cà Sa, Sổ 81 kiếp nạn...), vẽ prop vector cùng nét viền `#2B1D14` để animate độc lập đúng khoảnh khắc lời đọc nhắc tới.
+   - Với bảo bối/vật phẩm đóng vai trò cốt truyện (Kim Cương Trác, Cân Đẩu Vân, Sổ Sinh Tử, Vòng Kim Cô, Áo Cà Sa, Sổ 81 kiếp nạn...), vẽ prop vector cùng màu viền nhân vật của dự án (`characters.outline`, ví dụ `#3A2418`) để animate độc lập đúng khoảnh khắc lời đọc nhắc tới.
 4. **Overlay kể chuyện gọn mắt:**
    - Chỉ bật overlay ở các điểm neo cấu trúc (câu hỏi trung tâm, đếm 3 lần thua, callback, bảng yêu quái chống lưng, 3 luận điểm, so sánh truyện vs phim, outro).
    - Đặt ở dải trên cùng (`top: 46–64px`), nhỏ gọn, không che mặt nhân vật bên dưới; dùng `activeRow` / `activeIndex` để sáng dần từng mục theo tiến độ lời đọc.
@@ -42,7 +44,7 @@ Tài liệu bổ trợ cho `chibi-character-creator` khi dựng storyboard & vid
 ## 3. Kiểm Tra Trước Khi Chốt Storyboard
 
 - [ ] Toàn bộ nhân vật đã tạo trong `nhan-vat/` có vai trong kịch bản đều đã được sử dụng đúng cảnh?
-- [ ] Các biến thể theo mốc thời gian (ví dụ Ngộ Không không đội vòng Kim Cô trước Hồi 14, mất gậy khi bị Kim Cương Trác hút) đã đúng nguyên tác chưa?
+- [ ] Các biến thể theo mốc thời gian (phụ kiện chưa có, vũ khí bị tước…; ví dụ Ngộ Không chưa đội vòng Kim Cô trước Hồi 14) đã đúng kịch bản chưa?
 - [ ] Có cảnh nào dài `≥ 10s` mà chưa có `beats` không?
 - [ ] Có hành động nào gán sai sắc thái (ví dụ đang hoảng/sợ/trốn mà gán `bounce`) không?
 - [ ] Đã render still kiểm tra các cảnh đại diện (wide, close-up, split-screen, overlay, prop)?

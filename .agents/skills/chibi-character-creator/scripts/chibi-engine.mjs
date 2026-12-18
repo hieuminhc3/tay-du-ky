@@ -1179,7 +1179,9 @@ export function createChibiContext(cfg, opts = {}) {
     const highest = top < 0 ? headCy - 0.53 * D : Math.floor(top / (CHAR_W * 4));
     const zoom = Math.max(1, Math.min(HEAD_SCALE, (headCy - 3 * SS) / Math.max(1, headCy - highest)));
     const metaPath = path.join(charDir, "meta.json");
-    const rig = fs.existsSync(metaPath) ? JSON.parse(fs.readFileSync(metaPath, "utf8")) : null;
+    // meta.json nháp do `character-pack init` tạo ("draft": true) không phải rig đã chốt: được ghi đè.
+    const existing = fs.existsSync(metaPath) ? JSON.parse(fs.readFileSync(metaPath, "utf8")) : null;
+    const rig = existing && !existing.draft ? existing : null;
     const png = new Map();
     const pending = new Map();
     const saveLayer = (filename, bufSS, facial = false) => {
@@ -1261,7 +1263,9 @@ export function createChibiContext(cfg, opts = {}) {
     };
     // Reject a mismatched renderer before replacing any PNGs in an existing rig.
     if (rig && JSON.stringify(rig) !== JSON.stringify(meta)) {
-      throw new Error("Incompatible rig for " + cfg.slug + ". Check layers, pivots and canvas.");
+      throw new Error("Incompatible rig for " + cfg.slug + ". Check layers, pivots and canvas. " +
+        "Bản vẽ mới khác rig đã chốt trong meta.json (đổi đạo cụ, thêm/bớt lớp, đổi tỉ lệ?). " +
+        "Nếu cố ý đổi rig: xóa meta.json rồi vẽ lại, sau đó đồng bộ manifest của dự án.");
     }
     if (!rig) fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2) + "\n", "utf8");
     for (const [name, pixels] of pending) {

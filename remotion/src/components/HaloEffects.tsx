@@ -94,6 +94,43 @@ function demonPalette(slug: CharacterSlug): { core: string; mid: string; rim: st
   return { core: '#B680D4', mid: '#6E4682', rim: '#3B234A', wisp: '#EAC9FF' };
 }
 
+const lotusRays = (
+  <>
+    <circle r="312" fill="none" stroke="#C98A2C" strokeWidth="7" opacity="0.55" />
+    <circle r="312" fill="none" stroke="#FFF4BE" strokeWidth="3.5" strokeDasharray="24 14" opacity="0.85" />
+    {Array.from({ length: 24 }, (_, i) => {
+      const isLong = i % 2 === 0;
+      return (
+        <path
+          key={i}
+          transform={`rotate(${i * 15})`}
+          d={isLong ? 'M-6,-320 L0,-395 L6,-320 Z' : 'M-4,-320 L0,-360 L4,-320 Z'}
+          fill="#FFF2B0"
+          opacity={isLong ? 0.8 : 0.52}
+        />
+      );
+    })}
+  </>
+);
+
+const lotusRing = (
+  <>
+    {Array.from({ length: 12 }, (_, i) => (
+      <g key={i} transform={`rotate(${i * 30})`}>
+        <path
+          d="M0,-292 C28,-258 32,-216 0,-188 C-32,-216 -28,-258 0,-292 Z"
+          fill={i % 2 === 0 ? '#FFE799' : '#FFF4CC'}
+          stroke="#9C6526"
+          strokeWidth="4.5"
+          opacity="0.72"
+        />
+        <path d="M0,-278 C10,-252 10,-224 0,-206" fill="none" stroke="#FFFDF5" strokeWidth="2.6" opacity="0.7" />
+      </g>
+    ))}
+    <circle r="218" fill="none" stroke="#FFF5C2" strokeWidth="5" opacity="0.8" />
+  </>
+);
+
 /**
  * Character-attached Halo & Aura System (5 faction archetypes in 2D storybook ink-cel style).
  * Rendered behind body & head inside ChibiRig (right above ground shadow) so character contours stay crisp.
@@ -135,37 +172,12 @@ export const CharacterHalo: React.FC<{
 
           {/* Outer slowly rotating dharma sunburst rays */}
           <g transform={`rotate(${rotOuter})`}>
-            <circle r="312" fill="none" stroke="#C98A2C" strokeWidth="7" opacity="0.55" />
-            <circle r="312" fill="none" stroke="#FFF4BE" strokeWidth="3.5" strokeDasharray="24 14" opacity="0.85" />
-            {Array.from({ length: 24 }, (_, i) => {
-              const isLong = i % 2 === 0;
-              return (
-                <path
-                  key={i}
-                  transform={`rotate(${i * 15})`}
-                  d={isLong ? 'M-6,-320 L0,-395 L6,-320 Z' : 'M-4,-320 L0,-360 L4,-320 Z'}
-                  fill="#FFF2B0"
-                  opacity={isLong ? 0.8 : 0.52}
-                />
-              );
-            })}
+            {lotusRays}
           </g>
 
           {/* Counter-rotating 12-petal sculpted lotus ring */}
           <g transform={`rotate(${rotInner}) scale(${pulse})`} strokeLinejoin="round">
-            {Array.from({ length: 12 }, (_, i) => (
-              <g key={i} transform={`rotate(${i * 30})`}>
-                <path
-                  d="M0,-292 C28,-258 32,-216 0,-188 C-32,-216 -28,-258 0,-292 Z"
-                  fill={i % 2 === 0 ? '#FFE799' : '#FFF4CC'}
-                  stroke="#9C6526"
-                  strokeWidth="4.5"
-                  opacity="0.72"
-                />
-                <path d="M0,-278 C10,-252 10,-224 0,-206" fill="none" stroke="#FFFDF5" strokeWidth="2.6" opacity="0.7" />
-              </g>
-            ))}
-            <circle r="218" fill="none" stroke="#FFF5C2" strokeWidth="5" opacity="0.8" />
+            {lotusRing}
           </g>
 
           {/* Gentle rising golden dharma motes & lotus petals */}

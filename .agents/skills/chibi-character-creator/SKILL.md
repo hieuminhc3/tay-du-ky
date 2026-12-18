@@ -1,90 +1,104 @@
 ---
 name: chibi-character-creator
 description: >-
-  Thiết kế, vẽ bằng code, chuẩn hóa sheet và tách lớp nhân vật chibi 2D cho dự án video Tây Du Ký (kênh Coder Kể Chuyện) trong Antigravity. Dùng khi cần tạo nhân vật mới, chuẩn hóa tạo hình/biểu cảm/đạo cụ, xuất sprite sheet hoặc tách lớp PNG + meta.json để animate bằng HyperFrames hoặc code.
+  Thiết kế, vẽ bằng code, chuẩn hóa sheet và tách lớp nhân vật chibi 2D (đầu tròn, thân viên đạn, không tay, không miệng ở sheet) cho bất kỳ dự án video nào. Dùng khi cần tạo hoặc sửa nhân vật chibi, chuẩn hóa tạo hình/biểu cảm/đạo cụ, xuất sheet, tách lớp PNG + meta.json để diễn hoạt bằng code (Remotion hoặc công cụ khác), hoặc kiểm tra bộ nhân vật của dự án.
 ---
 
-# Chibi Character Creator (Dự án Tây Du Ký)
+# Chibi Character Creator
 
-Skill tạo và quản lý nhân vật chibi 2D đồng bộ cho toàn bộ series **Tây Du Ký** trong Antigravity. Mọi kích thước đều tính theo **D = đường kính đầu** (mặc định `D = 193px` ở khổ chuẩn; khi xuất gấp `k` lần thì nhân mọi số `px` với `k`).
+Skill tạo và quản lý nhân vật chibi 2D đồng bộ trong một dự án video. Mọi kích thước tính theo **D = đường kính đầu**: khổ chuẩn `D = 193px`, xuất gấp `k = characters.exportScale` lần (mặc định `2`, tức `386px`).
 
-## Quy ước thư mục & đặt tên trong dự án
+Skill tự đứng được: chép cả thư mục `.agents/` sang dự án khác là dùng được, chỉ cần Node.js (không cần npm package, Python hay trình duyệt).
 
-Toàn bộ tài nguyên nhân vật lưu tập trung tại `nhan-vat/<slug-nhan-vat>/` ở gốc workspace:
+## Skill và dự án: cái gì nằm ở đâu
 
-```text
-nhan-vat/<slug-nhan-vat>/
-├── config.json          # Thông số D, k, bảng màu (3–6 màu), đặc điểm, đạo cụ
-├── sheet.png            # Bảng chuẩn: tư thế cầm đạo cụ + đứng không tay + 6 biểu cảm
-├── meta.json            # Thứ tự lớp và tọa độ điểm xoay (pivot) để animate
-└── layers/              # Các lớp PNG nền trong suốt (khi cần animate)
-    ├── bong-do.png
-    ├── phia-sau.png
-    ├── dao-cu.png
-    ├── than.png
-    ├── dau.png
-    ├── toc-sung.png
-    ├── mat-binh-thuong.png
-    ├── mat-vui.png
-    ├── mat-gian.png
-    ├── mat-buon.png
-    ├── mat-ngac-nhien.png
-    ├── mat-nham.png
-    ├── may.png
-    ├── mieng-cuoi.png       # Lớp miệng tùy chọn (Phương án A, tắt mặc định)
-    ├── mieng-gian.png
-    ├── mieng-buon.png
-    ├── mieng-ngac-nhien.png
-    ├── mieng-noi.png
-    ├── ban-tay.png
-    └── hieu-ung.png
+| Nằm trong skill (dùng chung) | Nằm trong dự án (riêng từng dự án) |
+|---|---|
+| Bộ vẽ `chibi-engine.mjs`, hàm vẽ dùng chung `chibi-helpers.mjs`, hoa văn áo `costume-details.mjs` | `video-project.json`: thư mục, tỉ lệ xuất, màu viền, mô-đun vẽ riêng |
+| Bộ vẽ mặc định `default-renderer.mjs` (vẽ từ `config.json`, không cần code) | Thư mục nhân vật (`nhan-vat/<slug>/`: config, meta, sheet, layers) |
+| CLI `render-cast.mjs`, `character-pack.mjs` | Mô-đun vẽ riêng từng nhân vật (ví dụ `ve-nhan-vat/*.mjs`) |
+| Quy chuẩn tỉ lệ, biểu cảm, tách lớp, diễn hoạt, nhịp dựng | Danh sách nhân vật, hồ sơ phong cách, nhân vật ngoại lệ (`characters.profile`) |
+| | Component rig trong code dựng (ví dụ `ChibiRig.tsx` với Remotion) |
+
+## Cấu hình dự án (`video-project.json` ở gốc dự án)
+
+Không có file thì dùng mặc định. Các khóa skill này dùng:
+
+```json
+{
+  "dirs": { "characters": "nhan-vat" },
+  "characters": {
+    "exportScale": 2,
+    "outline": "#3A2418",
+    "renderers": ["ve-nhan-vat/nhom-chinh.mjs"],
+    "manifest": "remotion/src/data/characters-meta.json",
+    "profile": "ve-nhan-vat/README.md"
+  }
+}
 ```
 
-**Quy tắc đặt tên bắt buộc:**
-- Dùng `kebab-case` tiếng Việt không dấu (ví dụ: `ton-ngo-khong`, `trau-xanh`, `quan-am-bo-tat`).
-- **Không gắn số phiên bản** (`v1`, `v2`, `_final`, `_new`). Khi chỉnh sửa, ghi đè trực tiếp lên file cũ.
+- `renderers`: mô-đun vẽ riêng của dự án. Mỗi mô-đun export `createRenderers(helpers)` trả `{ "<slug>": (ctx) => ({ body, head, hairHat?, prop?, back?, eyeOpts?, browOpts?, mouthOpts?, handCol? }) }`; có thể export thêm `costumeStyles` và `costumeSkip`. Mô-đun import bộ vẽ theo đường dẫn tương đối tới `.agents/skills/chibi-character-creator/scripts/chibi-engine.mjs`.
+- `manifest`: file gom `meta.json` mà code dựng đọc (để validate so rig). Không có thì bỏ qua.
+- `profile`: hồ sơ nhân vật của dự án (danh sách, đặc điểm, ngoại lệ). Đọc trước khi tạo nhân vật.
+
+Gốc dự án được tìm theo thứ tự: `--root <thư mục>`, biến `VIDEO_PROJECT_ROOT`, thư mục gần nhất có `video-project.json` (đi ngược từ thư mục đang chạy lệnh), thư mục chứa `.agents/`, rồi thư mục đang chạy lệnh. Lệnh dưới đây viết cho trường hợp skill nằm trong `.agents/skills/` và chạy từ gốc dự án.
+
+## Quy ước đặt tên
+
+```text
+<thư mục nhân vật>/<slug>/
+├── config.json      # D, k, bảng màu (3–6 màu + viền), đặc điểm, đạo cụ, look, costume
+├── sheet.png        # Tư thế cầm đạo cụ + đứng không tay + 6 biểu cảm
+├── meta.json        # Canvas, groundY, thứ tự lớp, pivot
+├── render.mjs       # (tùy chọn) script vẽ độc lập cho rig đặc biệt, ví dụ thú bốn chân
+└── layers/          # PNG nền trong suốt, cùng kích thước canvas:
+                     # bong-do, phia-sau, dao-cu, than, dau, toc-sung,
+                     # mat-<bieu-cam> ×6, may + may-<bieu-cam> ×6,
+                     # mieng-<cuoi|gian|buon|ngac-nhien|noi>, ban-tay, (hieu-ung)
+```
+
+- `kebab-case` không dấu (`ton-ngo-khong`, `co-be-quang-khan-do`). **Không gắn số phiên bản**; sửa thì ghi đè.
+- Thư mục nhân vật chỉ chứa thư mục nhân vật (code dựng có thể quét toàn bộ). Code vẽ riêng để ở thư mục khác.
 
 ## Quy trình tạo nhân vật
 
-### Bước 1: Chốt hồ sơ nhân vật & khởi tạo cấu hình
-1. Nếu là nhân vật trong kịch bản Tây Du Ký, tra cứu trước trong [danh sách nhân vật dự án](./references/tay-du-ky-cast.md) để giữ đồng bộ tên gọi, dạng người/phi nhân vật, đạo cụ và đặc điểm nhận diện.
-2. Xác định đủ 5 thông tin trước khi vẽ:
-   - Tên, vai trò và `<slug-nhan-vat>`
-   - Dạng người (`isHumanoid: true/false`)
-   - Vũ khí / đạo cụ đặc trưng (nếu có)
-   - `3–6` màu chủ đạo (ngoài màu viền `#060503` và nền)
-   - `2–4` đặc điểm nhận diện (vòng kim cô, sừng, tai khỉ, râu, mũ, vết bớt...)
-3. Khởi tạo khung thư mục và `config.json` chuẩn từ [template cấu hình](./resources/character-config.template.json) bằng lệnh:
+### Bước 1: Chốt hồ sơ & khởi tạo
+1. Đọc hồ sơ nhân vật của dự án (`characters.profile`) nếu có, để giữ đồng bộ tên, đạo cụ, đặc điểm. Nhân vật mới thì thêm vào hồ sơ.
+2. Chốt 5 thông tin: tên + vai + `slug`; dạng người hay không; đạo cụ; `3–6` màu chủ đạo; `2–4` đặc điểm nhận diện.
+3. Khởi tạo:
    ```powershell
-   node .agents/skills/chibi-character-creator/scripts/character-pack.mjs init <slug-nhan-vat> --name "<Tên>" --role "<Vai trò>"
+   node .agents/skills/chibi-character-creator/scripts/character-pack.mjs init <slug> --name "<Tên>" --role "<Vai trò>"
    ```
+   Lệnh tạo `config.json` (từ [template](./resources/character-config.template.json), đã điền tỉ lệ xuất và màu viền của dự án) và `meta.json`.
+4. Sửa `config.json`: bảng màu (`primary` áo, `secondary` đai, `hemDark` gấu áo, `accent`, `hair`, `prop`, `skin`), `look` (`hair`: `cap`/`bald`/`bun`, `beard`), `costume.style` (`armor`, `imperial`, `buddhist`, `daoist`, `silk`, `folk`, `armor-light`) và `costume.skip`.
 
-### Bước 2: Dựng khung & áp dụng quy chuẩn vẽ
-1. Đọc kỹ [quy chuẩn tỉ lệ, nét, màu và 6 biểu cảm](./references/style-and-proportions.md) trước khi viết code vẽ.
-2. Dựng khung chung (đầu tròn `1D`, thân "viên đạn" `1,17D`, không cánh tay, không miệng) rồi mới đắp đặc điểm riêng. **Tuyệt đối không phá vỡ tỉ lệ khung.**
-3. **Lựa chọn công cụ vẽ theo môi trường Antigravity:**
-   - **Ưu tiên mặc định (Node.js / HTML5 Canvas / SVG):** Dùng HTML5 Canvas hoặc SVG dựng mask, làm mượt nét, nới viền, supersample `≥ 3×3` rồi xuất PNG qua headless browser / HyperFrames hoặc Node canvas/resvg.
-   - **Python + Pillow/numpy:** Chỉ dùng nếu máy đã cài Python + `PIL` + `numpy` (kiểm tra trước khi chạy; không dùng khi môi trường chỉ có Node.js).
-   - **Lưu ý về `image-generator`:** Không dùng AI sinh ảnh raster để thay thế bước vẽ bằng code khi cần đúng tuyệt đối tỉ lệ `D`, đường viền `#060503`, không miệng, và tách lớp sạch để animate. Chỉ dùng `image-generator` nếu người dùng chỉ xin minh họa tĩnh ngoài quy chuẩn sprite.
+### Bước 2: Vẽ
+1. Đọc [quy chuẩn tỉ lệ, nét, màu và 6 biểu cảm](./references/style-and-proportions.md).
+2. Vẽ ngay bằng bộ vẽ mặc định để có bản cơ bản (đầu, thân, đai, gấu, tóc, gậy, 6 biểu cảm, miệng, bóng):
+   ```powershell
+   node .agents/skills/chibi-character-creator/scripts/render-cast.mjs <slug>
+   ```
+3. Thêm đặc điểm nhận diện (tai, sừng, mũ, đuôi, đạo cụ riêng): viết hàm vẽ cho `<slug>` trong một mô-đun vẽ của dự án, khai mô-đun ở `characters.renderers`, rồi chạy lại lệnh trên. Lấy hàm vẽ có sẵn gần giống làm mẫu. Khung chung (đầu `1D`, thân viên đạn `1,17D`, không cánh tay) **không được phá**.
+4. Rig đặc biệt không theo khung chung (thú bốn chân…): viết `<thư mục nhân vật>/<slug>/render.mjs` tự xuất pack; `render-cast.mjs` sẽ chạy file đó.
+5. Không dùng AI sinh ảnh raster thay bước vẽ bằng code: không giữ được tỉ lệ `D`, màu viền và tách lớp sạch.
 
-### Bước 3: Xuất `sheet.png` và tách lớp `layers/`
-1. Xuất `nhan-vat/<slug-nhan-vat>/sheet.png` gồm 3 phần trên nền kem nhạt `#f7f6f1` kẻ ô mờ `#ecebe6`:
-   - Tư thế cầm đạo cụ (có tay tròn không ngón đè trước cán)
-   - Tư thế đứng không tay
-   - Bảng 6 biểu cảm (bình thường, vui, giận, buồn, ngạc nhiên, nhắm/thanh thản)
-2. Nếu nhân vật dùng để diễn hoạt (animate), xuất thêm toàn bộ lớp PNG nền trong suốt vào `layers/` và cập nhật điểm xoay trong `meta.json` theo [quy chuẩn tách lớp & chuyển động](./references/animation-and-layers.md).
+Thứ tự ưu tiên khi vẽ một `slug`: `render.mjs` riêng → hàm vẽ trong `characters.renderers` → bộ vẽ mặc định. `--all` vẽ mọi thư mục có `config.json` hoặc `render.mjs`; đặt `CHIBI_JOBS=4` để chạy song song.
 
-### Bước 4: Tích hợp dựng video (HyperFrames / Remotion)
-- Đọc toàn bộ thông số từ `config.json` và `meta.json`, không hardcode tọa độ rời rạc trong code scene.
-- Tuân thủ quy tắc diễn xuất tiết chế (Burst & Rest, khóa Camera Rig chống trượt chân, tắt/bật lớp theo mốc cốt truyện) trong [animation-and-layers.md](./references/animation-and-layers.md) và quy chuẩn nhịp dựng (sub-beats, đa dạng cỡ cảnh, split-screen, Ambient/Action VFX) trong [scene-directing.md](./references/scene-directing.md).
-- Với hệ sinh thái Antigravity hiện tại, ưu tiên dựng chuyển động trên **HyperFrames** (sử dụng skill `hyperframes` / `hyperframes-cli`); chỉ dùng Remotion nếu người dùng chỉ định.
-- **Chỉ render file video đầu ra khi người dùng yêu cầu.**
+### Bước 3: Sheet và lớp
+`render-cast.mjs` xuất `sheet.png` (nền kem `#f7f6f1`, ô `#ecebe6`), toàn bộ `layers/` và `meta.json` theo [quy chuẩn tách lớp & chuyển động](./references/animation-and-layers.md). Mọi lớp giữ nguyên kích thước canvas để pivot đúng.
+
+### Bước 4: Đưa vào video
+Theo mục 4 của [animation-and-layers.md](./references/animation-and-layers.md): gom `meta.json` thành manifest cho code dựng, rig đọc pivot từ đó. Skill không kèm component rig; dự án Remotion có thể chép bộ tích hợp của dự án Tây Du Ký (bảng ở cuối mục 4). Nhịp dựng theo [scene-directing.md](./references/scene-directing.md). **Chỉ render video khi người dùng yêu cầu.**
+
+## Nhân vật ngoại lệ
+
+Dự án có thể có nhân vật không theo quy chuẩn chibi (ví dụ người dẫn kênh có miệng, kính, tay vẫy, vẽ thẳng trong code dựng). Ngoại lệ phải được ghi trong hồ sơ dự án (`characters.profile`); không tự áp ngoại lệ cho nhân vật khác.
 
 ## Kiểm tra & nghiệm thu
 
-Sau khi tạo hoặc cập nhật nhân vật, luôn chạy đủ 2 bước kiểm tra:
-1. Kiểm tra cấu trúc và metadata bằng script:
-   ```powershell
-   node .agents/skills/chibi-character-creator/scripts/character-pack.mjs validate <slug-nhan-vat>
+1. ```powershell
+   node .agents/skills/chibi-character-creator/scripts/character-pack.mjs validate <slug>
+   node .agents/skills/chibi-character-creator/scripts/character-pack.mjs validate --all
    ```
-2. Mở xem trực tiếp `nhan-vat/<slug-nhan-vat>/sheet.png` bằng `read_file` để xác nhận: đúng tỉ lệ 2 đầu (`~2,1D`), mặt lệch phải 3/4, không có miệng, không có cánh tay thừa, nét viền mềm `#060503` không răng cưa.
+2. Mở `sheet.png` bằng công cụ đọc ảnh: tỉ lệ 2 đầu (`~2,1D`), mặt lệch phải 3/4, sheet không có miệng, không có cánh tay thừa, nét viền mềm đúng màu viền dự án, không răng cưa.
+3. Nếu đã gắn vào video: chạy kiểm tra kiểu của dự án và xem still một cảnh có nhân vật.

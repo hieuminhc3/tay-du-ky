@@ -15,6 +15,7 @@ import '@fontsource/charm/700.css';
 import type { BackgroundSlug } from '../types';
 import { BODY_FONT, CALLIGRAPHY_FONT, ensureFontsLoaded } from '../fonts';
 import { ChibiRig } from './ChibiRig';
+import { PaperGrain } from './PaperGrain';
 import { PilgrimScroll, ScrollRoller } from './PilgrimScroll';
 
 ensureFontsLoaded();
@@ -56,20 +57,14 @@ const StorybookCanvas: React.FC = () => {
         background: 'radial-gradient(ellipse at 50% 34%, #FBF3DF 0%, #F1E1BE 56%, #DEC18E 100%)',
       }}
     >
+      <PaperGrain chapter />
       <svg width="1920" height="1080" viewBox="0 0 1920 1080" style={{ position: 'absolute', inset: 0 }}>
         <defs>
-          <filter id="chapter-paper-grain">
-            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="11" />
-            <feColorMatrix values="0 0 0 0 0.32  0 0 0 0 0.22  0 0 0 0 0.14  0 0 0 0.065 0" />
-          </filter>
           <linearGradient id="chapter-wash-mtn" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#9C7B52" stopOpacity="0.2" />
             <stop offset="100%" stopColor="#9C7B52" stopOpacity="0" />
           </linearGradient>
         </defs>
-
-        {/* Subtle warm paper grain */}
-        <rect width="1920" height="1080" filter="url(#chapter-paper-grain)" />
 
         {/* Soft ink-wash distant mountain silhouettes in lower background */}
         <path

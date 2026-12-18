@@ -1,6 +1,7 @@
 import React from 'react';
 import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import type { OverlaySpec } from '../types';
+import { PaperGrain } from './PaperGrain';
 import { BODY_FONT, HEADING_FONT, ensureFontsLoaded } from '../fonts';
 
 ensureFontsLoaded();
@@ -28,16 +29,11 @@ const ParchmentBackdrop: React.FC<{ frame: number }> = ({ frame }) => {
       style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
     >
       <defs>
-        <filter id="paper-grain">
-          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" />
-          <feColorMatrix values="0 0 0 0 0.3  0 0 0 0 0.22  0 0 0 0 0.15  0 0 0 0.07 0" />
-        </filter>
         <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#7A6450" stopOpacity="0.16" />
           <stop offset="1" stopColor="#7A6450" stopOpacity="0" />
         </linearGradient>
       </defs>
-      <rect width="1920" height="1080" filter="url(#paper-grain)" />
       {/* far mountains */}
       <path
         d="M0,900 C120,820 210,760 300,800 C380,835 430,700 540,690 C640,680 700,800 800,820 C900,840 980,760 1080,770 C1180,780 1240,690 1360,700 C1480,710 1540,820 1660,810 C1780,800 1850,760 1920,780 L1920,1080 L0,1080 Z"
@@ -90,6 +86,7 @@ const StorybookParchmentScene: React.FC<{ children: React.ReactNode; frame: numb
         overflow: 'hidden',
       }}
     >
+      <PaperGrain />
       <ParchmentBackdrop frame={frame} />
       <svg
         width="1920"
@@ -238,7 +235,8 @@ const RevealHeading: React.FC<{
                     display: 'inline-block',
                     opacity: s,
                     transform: `translateY(${interpolate(s, [0, 1], [0.45 * size, 0])}px)`,
-                    filter: `blur(${interpolate(s, [0, 1], [6, 0])}px)`,
+                    // A spring can overshoot 1. Invalid negative blur would retain the last rendered frame's filter.
+                    filter: s >= 1 ? 'none' : `blur(${(1 - s) * 6}px)`,
                     marginRight: wi < words.length - 1 ? '0.25em' : 0,
                   }}
                 >

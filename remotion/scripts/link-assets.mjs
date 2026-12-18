@@ -5,14 +5,14 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REMOTION_ROOT = path.resolve(__dirname, '..');
 const WORKSPACE_ROOT = path.resolve(REMOTION_ROOT, '..');
-const PUBLIC_DIR = path.join(REMOTION_ROOT, 'public');
-
-const ASSET_DIRS = ['boi-canh', 'giong-doc', 'nhan-vat', 'am-thanh'];
+const forRender = process.argv.includes('--render');
+const PUBLIC_DIR = path.join(REMOTION_ROOT, forRender ? '.remotion/public' : 'public');
+const ASSET_DIRS = ['boi-canh', 'giong-doc', 'am-thanh', forRender ? 'fonts' : 'nhan-vat'];
 
 fs.mkdirSync(PUBLIC_DIR, { recursive: true });
 
 for (const dir of ASSET_DIRS) {
-  const sourcePath = path.join(WORKSPACE_ROOT, dir);
+  const sourcePath = dir === 'fonts' ? path.join(REMOTION_ROOT, 'public', dir) : path.join(WORKSPACE_ROOT, dir);
   const destPath = path.join(PUBLIC_DIR, dir);
 
   if (!fs.existsSync(sourcePath)) {

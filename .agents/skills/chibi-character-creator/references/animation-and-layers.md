@@ -8,15 +8,15 @@ Xuất mỗi lớp thành một file PNG riêng nền trong suốt trong `nhan-v
 |---|---|---|---|
 | 1 | `bong-do.png` | Bóng đổ dưới chân | Elip `0,8×0,15D` |
 | 2 | `phia-sau.png` | Các phần phía sau | Đuôi, bờm sau, dải lụa sau, hào quang |
-| 3 | `dao-cu.png` | Vũ khí / đạo cụ | Gậy, quạt, hồ lô, vòng Kim Cương Trác... |
+| 3 | `dao-cu.png` | Vũ khí / đạo cụ | Gậy, quạt, hồ lô, kiếm, sách... |
 | 4 | `than.png` | Thân áo hình viên đạn | Gồm thắt lưng và gấu áo |
 | 5 | `dau.png` | Khối đầu trần | Không vẽ mắt/mày/tóc |
-| 6 | `toc-sung.png` | Tóc, sừng, tai, mũ, vòng kim cô | Ôm theo viền đầu |
+| 6 | `toc-sung.png` | Tóc, sừng, tai, mũ, vòng đeo đầu | Ôm theo viền đầu |
 | 7 | `mat-<bieu-cam>.png` | Mắt + má hồng theo biểu cảm | Tách riêng 6 file ứng với 6 biểu cảm |
-| 8 | `may.png` (hoặc `may-<bieu-cam>.png`) | Lông mày | **Nên tách riêng khỏi mắt** để nhún/nhướng độc lập |
-| 9 | `mieng-<trang-thai>.png` | Miệng tùy chọn (Phương án A) | **Tắt mặc định** (`defaultVisible: false`); bật khi thoại/nhấn cảm xúc (`cuoi`, `gian`, `buon`, `ngac-nhien`, `noi`) |
+| 8 | `may-<bieu-cam>.png` (kèm `may.png` dự phòng) | Lông mày | **Tách riêng khỏi mắt**, mỗi biểu cảm một file. Rig dùng bản theo biểu cảm, để mày nhướng/chau độc lập với mắt (ví dụ mắt nhắm nhưng mày vẫn ngạc nhiên) |
+| 9 | `mieng-<trang-thai>.png` | Miệng tùy chọn (Phương án A) | **Tắt mặc định** (`defaultVisible: false`); bật khi thoại/nhấn cảm xúc (`cuoi`, `gian`, `buon`, `ngac-nhien`, `noi`). Cách rig chọn miệng: xem mục 4 |
 | 10 | `ban-tay.png` | Bàn tay tròn không ngón | Đè lên trước cán đạo cụ |
-| 11 | `hieu-ung.png` | Hiệu ứng phụ | Mồ hôi, dấu chấm than, tia lửa, khói... |
+| 11 | `hieu-ung.png` | Hiệu ứng phụ (tùy chọn) | Hiện chưa nhân vật nào xuất lớp này: mồ hôi, `!`, `?`, nước mắt, sao choáng... vẽ bằng code dựng (prop `vfx` của rig) |
 
 ---
 
@@ -33,9 +33,9 @@ Mỗi nhân vật có file `nhan-vat/<slug>/meta.json` khai báo kích thước 
 
 ## 3. Quy tắc chuyển động cơ bản
 
-Quy chuẩn gốc thiết kế ở **24 fps**. Khi dựng trong **HyperFrames** (mặc định **30 fps**), quy đổi frame theo tỷ lệ `× 1,25` (hoặc giữ theo giây `s`).
+Quy chuẩn gốc thiết kế ở **24 fps**. Video của dự án dựng ở **30 fps** (Remotion), quy đổi frame theo tỷ lệ `× 1,25` (hoặc giữ theo giây `s`).
 
-| Chuyển động | Thông số chuẩn (`24 fps`) | Quy đổi giây / `30 fps` (HyperFrames) |
+| Chuyển động | Thông số chuẩn (`24 fps`) | Quy đổi giây / `30 fps` (Remotion) |
 |---|---|---|
 | Squash & stretch (thường) | `0,92 – 1,08`, giữ nguyên diện tích (`scaleX * scaleY = 1`) | Giữ nguyên hệ số scale |
 | Squash & stretch (mạnh) | `0,78 – 1,25`, giữ nguyên diện tích | Giữ nguyên hệ số scale |
@@ -59,24 +59,34 @@ Phong cách chibi thân viên đạn tối giản rất dễ bị "tăng động
    - `bow`: Cúi xuống (`~0,7s`) → giữ (`~1,3s`) → ngẩng lên về `idle`; **không** cúi rạp cứng suốt cả cảnh 10–15s.
    - `defeat` / `faint`: Luôn có pha chuyển tiếp `spring` từ thẳng đứng → nghiêng/khuỵu (`-6,5°` cho `defeat`, `-13,5°` cho `faint`), tránh đứng nghiêng cứng ngay từ frame 0.
    - `cry`: Nấc chậm (`~1,5s/nhịp`, xoay `±1,1°`) kết hợp hiệu ứng **giọt nước mắt rơi** ở lớp `hieu-ung`, tuyệt đối không rung 4–5 nhịp/giây.
-   - `talk`: Trong video giọng narrator ngôi thứ ba, nhân vật chỉ gật đầu nhẹ (`±1,5°`) và nhép miệng theo cụm (`~1,5s` nói – `~1s` nghỉ), không nhún thân liên tục.
-   - `float` (Phật Tổ, Quan Âm, Lão Quân): Trôi chậm, uy nghiêm (`~3,7s/chu kỳ`, biên độ `±8px`, xoay `≤ 0,6°`). **Tắt độ trễ (`hairExtraRotate = 0`) cho lớp hào quang `phia-sau`** để hào quang không bị lắc lệch đầu.
+   - `talk`: Trong video giọng narrator ngôi thứ ba, nhân vật chỉ gật đầu nhẹ (`±1,5°`), không nhún thân liên tục. Miệng nhép theo **độ lớn giọng đọc thật** nếu dự án có dữ liệu giọng (xem ví dụ ở mục 4), nghỉ thì về miệng theo biểu cảm. Không có dữ liệu giọng thì nhép theo cụm (`~1,5s` nói – `~1s` nghỉ).
+   - `float` (thần tiên, nhân vật bay; ví dụ Phật Tổ, Quan Âm, Lão Quân): Trôi chậm, uy nghiêm (`~3,7s/chu kỳ`, biên độ `±8px`, xoay `≤ 0,6°`). **Tắt độ trễ (`hairExtraRotate = 0`) cho lớp hào quang `phia-sau`** để hào quang không bị lắc lệch đầu.
    - **Giới hạn độ trễ lớp phụ (`phia-sau`, `toc-sung`):** Luôn kẹp góc xoay trễ trong `[-3,5°, 3,5°]` để đuôi/dải lụa không văng rời khỏi thân.
 2. **Tắt/bật lớp theo mốc cốt truyện:**
-   - `hideHeadband`: Tắt lớp `toc-sung` cho `ton-ngo-khong` ở các cảnh trước Hồi 14 (khi chưa đội vòng Kim Cô).
-   - `hideProp`: Tắt đồng thời `dao-cu` và `ban-tay` khi nhân vật chưa có vũ khí hoặc bị tước vũ khí (ví dụ bị Kim Cương Trác hút gậy).
+   - Tắt lớp `toc-sung` khi phụ kiện trên đầu chưa xuất hiện theo cốt truyện (ví dụ Tây Du Ký: `hideHeadband` cho Ngộ Không trước Hồi 14, khi chưa đội vòng Kim Cô).
+   - Tắt đồng thời `dao-cu` và `ban-tay` khi nhân vật chưa có vũ khí hoặc bị tước vũ khí (ví dụ Tây Du Ký: `hideProp` khi gậy bị Kim Cương Trác hút).
 3. **Khóa nhân vật vào Camera Rig:**
    - Camera (`pan`, `zoom`, `close-up`, `shake`) phải bọc **cả nền và nhân vật** (chỉ tách parallax nền nhẹ `~15%`) để loại bỏ hoàn toàn lỗi trượt chân trên mặt đất (*foot sliding*).
 
 ---
 
-## 4. Tích hợp vào HyperFrames hoặc Remotion
+## 4. Tích hợp vào công cụ dựng
 
-1. **Nguyên tắc cấu hình tập trung:** Toàn bộ tọa độ pivot, `D`, bảng màu, thời lượng nhịp thở/chớp mắt phải đọc từ `config.json` và `meta.json` của nhân vật — không viết số liệu chết rải rác trong code cảnh quay.
-2. **Với HyperFrames (ưu tiên trong Antigravity):**
-   - Dùng cấu trúc DOM lồng nhau cho khớp xoay (`rig-than` → `rig-dau` → `toc-sung`, `mat`, `may`) đặt `transform-origin` đúng với `pivot` trong `meta.json`.
-   - Mọi chuyển động phải là hàm của timeline GSAP đã đăng ký vào `window.__timelines[...]`; **không** dùng `repeat: -1`, `Date.now()`, hoặc `Math.random()` không seed (dùng số vòng lặp hữu hạn khớp `data-duration` của scene).
-   - Thay đổi biểu cảm bằng cách bật/tắt `autoAlpha` dứt khoát (`steps(1)` hoặc `set` tại timestamp rời rạc), giữ tối thiểu `0,33s`.
-3. **Với Remotion (khi được yêu cầu riêng):**
-   - Nạp trực tiếp `config.json` + `meta.json` làm props/config cho component `<ChibiRig />`.
-4. **Quy tắc render:** Chỉ chạy lệnh render video cuối cùng khi người dùng yêu cầu rõ ràng.
+Skill chỉ xuất **dữ liệu** (lớp PNG + `meta.json`); component diễn hoạt (rig) nằm trong code dựng của từng dự án. Quy tắc chung:
+
+1. **Một nguồn dữ liệu:** gom mọi `<thư mục nhân vật>/<slug>/meta.json` thành một file (manifest) cho code dựng đọc. Khai đường dẫn file đó ở `characters.manifest` trong `video-project.json` để `character-pack validate` phát hiện rig lệch. Không viết số liệu chết (pivot, canvas) rải rác trong code cảnh.
+2. **Khớp xoay lồng nhau:** thân → đầu → (tóc/sừng, mắt, mày, miệng); `transformOrigin` đặt đúng pivot trong `meta.json`. Chuyển động là hàm của số khung hình, không dùng `Date.now()` hay `Math.random()` không seed.
+3. **Đổi biểu cảm bằng cắt thẳng**, giữ tối thiểu `10 frame` ở 30 fps. Miệng: `none` thì suy theo biểu cảm (`vui→cuoi`, `gian`, `buon`, `ngac-nhien`; `binh-thuong`/`nham` không miệng), `closed` thì ép không miệng, `talk` thì nhép theo độ lớn giọng đọc.
+4. **Giữ nguyên kích thước canvas** cho mọi lớp trong thư mục nhân vật. Nếu cần cắt nền trong suốt để render nhanh, làm ở bước chuẩn bị render (cache) và bù vị trí, không cắt file gốc.
+5. **Chỉ render video khi người dùng yêu cầu.**
+
+### Ví dụ đã làm: dự án Tây Du Ký (Remotion)
+
+Dự án Tây Du Ký có sẵn bộ tích hợp đầy đủ, chép sang dự án Remotion khác rồi đổi kiểu `CharacterSlug` là dùng được:
+
+| File | Việc |
+|---|---|
+| `remotion/scripts/build-manifest.mjs` (`npm run sync:manifest`) | Gom `meta.json` thành `remotion/src/data/characters-meta.json` |
+| `remotion/src/components/ChibiRig.tsx` | Component rig: prop `slug`, `x`, `y`, `scale`, `flipX`, `expression`, `mouth`, `action`, `enterFrom`, `gesture` (`point`/`clasp`), `vfx`, `hideHeadband`, `hideProp`, `knockback`, `cues` |
+| `remotion/src/components/rigLayers.ts` + `remotion/scripts/prepare-layers.mjs` (`npm run prerender`) | Cắt nền trong suốt từng lớp theo lưới 8px vào cache render, gộp lớp trùng, rig dùng `objectPosition` để giữ hộp canvas gốc |
+| `remotion/src/data/voice.ts` (`getVoiceEnergy`) | Độ lớn giọng đọc theo khung để nhép miệng: mở `mieng-noi` khi `> 0,2`, chia âm tiết mỗi 3 frame khi `> 0,44` |

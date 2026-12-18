@@ -1,17 +1,24 @@
 #!/usr/bin/env node
 /**
- * Utility CLI for initializing and validating chibi character packs
- * under `nhan-vat/<slug>/` in the Tay Du Ky project.
+ * Tạo khung và kiểm tra bộ nhân vật chibi trong thư mục nhân vật của dự án
+ * (mặc định `nhan-vat/<slug>/`, đổi được trong video-project.json).
+ *
+ *   node character-pack.mjs init <slug> [--name ...] [--role ...] [--root <thư mục dự án>]
+ *   node character-pack.mjs validate <slug|--all> [--root <thư mục dự án>]
  */
 import fs from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadProject, takeRootArg } from "./project.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const SKILL_ROOT = path.resolve(__dirname, "..");
-const WORKSPACE_ROOT = path.resolve(__dirname, "../../../..");
+const ARGV = process.argv.slice(2);
+const PROJECT = loadProject(takeRootArg(ARGV));
+const WORKSPACE_ROOT = PROJECT.root;
+const CHAR_ROOT = PROJECT.charactersDir;
 const TEMPLATE_PATH = path.join(SKILL_ROOT, "resources", "character-config.template.json");
 
 const BASE_HEAD_DIAMETER_PX = 193;
@@ -82,6 +89,7 @@ function buildDefaultMeta(slug, D, proportions) {
 
   return {
     slug,
+    draft: true,
     headDiameterPx: D,
     canvas: { width: canvasWidth, height: canvasHeight, groundY },
     pivots,
@@ -99,12 +107,12 @@ function initCharacter(slug, flags) {
     process.exit(1);
   }
 
-  const charDir = path.join(WORKSPACE_ROOT, "nhan-vat", slug);
+  const charDir = path.join(CHAR_ROOT, slug);
   const layersDir = path.join(charDir, "layers");
   fs.mkdirSync(layersDir, { recursive: true });
 
   const template = JSON.parse(fs.readFileSync(TEMPLATE_PATH, "utf8"));
-  const scaleFactor = flags.scale ? Number(flags.scale) : 1;
+  const scaleFactor = flags.scale ? Number(flags.scale) : PROJECT.config.characters.exportScale;
   if (!Number.isFinite(scaleFactor) || scaleFactor <= 0) {
     console.error("Error: --scale phải là số dương.");
     process.exit(1);
@@ -119,6 +127,7 @@ function initCharacter(slug, flags) {
   }
   template.scaleFactor = scaleFactor;
   template.headDiameterPx = D;
+  template.palette.outline = PROJECT.config.characters.outline;
   if (typeof flags.prop === "string") {
     template.prop.name = flags.prop;
   }
@@ -150,7 +159,7 @@ function validateCharacter(slug, baseline) {
   const slugError = validateSlug(slug);
   if (slugError) errors.push(slugError);
 
-  const charDir = path.join(WORKSPACE_ROOT, "nhan-vat", slug);
+  const charDir = path.join(CHAR_ROOT, slug);
   if (!fs.existsSync(charDir)) {
     console.error(`Error: Không tìm thấy thư mục ${path.relative(WORKSPACE_ROOT, charDir)}`);
     process.exit(1);
@@ -175,9 +184,10 @@ function validateCharacter(slug, baseline) {
       if (cfg.headDiameterPx !== expectedD) {
         errors.push(`headDiameterPx=${cfg.headDiameterPx} không khớp 193 * scaleFactor (${expectedD}).`);
       }
-      const allowedOutlines = new Set(["#060503", "#2b1d14", "#433327", "#4d3b2e", "#3a2418"]);
+      const projectOutline = String(PROJECT.config.characters.outline).toLowerCase();
+      const allowedOutlines = new Set([projectOutline, "#060503", "#2b1d14", "#433327", "#4d3b2e", "#3a2418"]);
       if (!allowedOutlines.has(cfg.palette?.outline?.toLowerCase())) {
-        errors.push(`Màu viền palette.outline phải là #3A2418, #4D3B2E, #433327, #2B1D14 hoặc #060503 (hiện tại: ${cfg.palette?.outline}).`);
+        errors.push(`Màu viền palette.outline phải là ${PROJECT.config.characters.outline} (màu viền của dự án) hoặc một màu mực cũ #4D3B2E, #433327, #2B1D14, #060503 (hiện tại: ${cfg.palette?.outline}).`);
       }
       const reservedKeys = new Set(["outline", "skin", "background", "backgroundGrid"]);
       const mainColors = Object.entries(cfg.palette || {})
@@ -265,14 +275,19 @@ function validateCharacter(slug, baseline) {
   console.log(`OK: Nhân vật "${slug}" đạt chuẩn chibi-character-creator.`);
 }
 
-const { command, slug, flags } = parseArgs(process.argv.slice(2));
+const { command, slug, flags } = parseArgs(ARGV);
 if (command === "init") {
   initCharacter(slug, flags);
 } else if (command === "validate") {
-  const manifest = path.join(WORKSPACE_ROOT, "remotion/src/data/characters-meta.json");
-  const baseline = fs.existsSync(manifest) ? JSON.parse(fs.readFileSync(manifest, "utf8")) : null;
+  // Bản gom meta.json của dự án (nếu có) để phát hiện rig lệch so với bản đang dùng trong video.
+  const manifest = PROJECT.at(PROJECT.config.characters.manifest);
+  const baseline = manifest && fs.existsSync(manifest) ? JSON.parse(fs.readFileSync(manifest, "utf8")) : null;
   if (slug === "--all") {
-    const entries = fs.readdirSync(path.join(WORKSPACE_ROOT, "nhan-vat"), { withFileTypes: true });
+    if (!fs.existsSync(CHAR_ROOT)) {
+      console.log(`Chưa có thư mục nhân vật ${path.relative(WORKSPACE_ROOT, CHAR_ROOT) || "."} trong dự án ${WORKSPACE_ROOT}.`);
+      process.exit(0);
+    }
+    const entries = fs.readdirSync(CHAR_ROOT, { withFileTypes: true });
     const slugs = new Set(entries.filter(entry => entry.isDirectory()).map(entry => entry.name));
     for (const name of Object.keys(baseline ?? {})) slugs.add(name);
     for (const name of slugs) validateCharacter(name, baseline);

@@ -1,4 +1,5 @@
 /**
+ * Hàm vẽ riêng cho 20 nhân vật phụ của dự án Tây Du Ký (nạp qua video-project.json).
  * Mức 2 high-quality Chibi character renderers for the 20 supporting Tây Du Ký characters
  * (Groups A + B from full script audit of `kich-ban/ngo-khong-yeu-di.md`).
  */
@@ -23,9 +24,9 @@ import {
   smoothstep,
   warmShade,
   warmTint
-} from "./chibi-engine.mjs";
+} from "../.agents/skills/chibi-character-creator/scripts/chibi-engine.mjs";
 
-export function createSupportingRenderers({
+export function createRenderers({
   staffGeometry,
   drawBeltAndHemSeams,
   renderStandardHead,

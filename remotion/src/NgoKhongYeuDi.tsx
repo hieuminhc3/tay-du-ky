@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { AbsoluteFill, Sequence } from 'remotion';
+import { ActiveSequences } from './components/ActiveSequences';
 import { ChapterCard } from './components/ChapterCard';
 import { MusicBed } from './components/MusicBed';
 import { greeting, NarratorIntro } from './components/NarratorIntro';
@@ -47,7 +48,7 @@ export const NgoKhongYeuDi: React.FC<NgoKhongYeuDiProps> = ({
 
   return (
     <AbsoluteFill style={{ backgroundColor: '#1E140D' }}>
-      {segments.map((entry, i) => {
+      <ActiveSequences>{segments.map((entry, i) => {
         const { segment, from, precededByChapterCard } = entry;
         if (segment.index === greeting.index) {
           return (
@@ -102,10 +103,10 @@ export const NgoKhongYeuDi: React.FC<NgoKhongYeuDiProps> = ({
             />
           </Sequence>
         );
-      })}
+      })}</ActiveSequences>
 
       {/* Thẻ chuyển chương đồng bộ phong cách tranh truyện bối cảnh (chèn tách bạch giữa các phần) */}
-      {cards.map((card) => (
+      <ActiveSequences>{cards.map((card) => (
         <Sequence
           key={`chapter-${card.sectionIndex}`}
           from={card.from}
@@ -114,7 +115,7 @@ export const NgoKhongYeuDi: React.FC<NgoKhongYeuDiProps> = ({
         >
           <ChapterCard index={card.sectionIndex} config={card.config} />
         </Sequence>
-      ))}
+      ))}</ActiveSequences>
 
       <MusicBed scheduled={segments} cards={cards} />
     </AbsoluteFill>

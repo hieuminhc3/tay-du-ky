@@ -2,20 +2,21 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "slug": "ten-nhan-vat",
   "name": "Tên Nhân Vật",
-  "role": "Vai trò trong kịch bản Tây Du Ký",
-  "episodeRef": "Hồi ...",
+  "role": "Vai trò trong kịch bản",
+  "episodeRef": "Tập / chương / hồi xuất hiện",
   "isHumanoid": true,
   "scaleFactor": 1,
   "headDiameterPx": 193,
   "palette": {
-    "outline": "#060503",
+    "outline": "#3A2418",
     "skin": "#fde4dc",
     "background": "#f7f6f1",
     "backgroundGrid": "#ecebe6",
     "primary": "#c94a38",
     "secondary": "#f2b84b",
     "accent": "#2d3142",
-    "hemDark": "#1e202b"
+    "hemDark": "#1e202b",
+    "hair": "#2d3142"
   },
   "traits": [
     "Đặc điểm nhận diện 1",
@@ -26,6 +27,14 @@
     "angleDeg": 12,
     "thicknessD": 0.1,
     "touchesGround": true
+  },
+  "look": {
+    "hair": "cap",
+    "beard": false
+  },
+  "costume": {
+    "style": "buddhist",
+    "skip": []
   },
   "proportions": {
     "headDiameterD": 1.0,
@@ -60,12 +69,27 @@
     "targetFps": 30,
     "breathingCycleFrames24": 48,
     "breathingScaleYMax": 1.03,
-    "blinkIntervalFrames24": [60, 96],
+    "blinkIntervalFrames24": [
+      60,
+      96
+    ],
     "expressionMinHoldFrames24": 8,
     "headLagFrames24": 2,
-    "secondaryLagFrames24": [3, 4],
-    "squashNormal": [0.92, 1.08],
-    "squashStrong": [0.78, 1.25],
-    "shadowSizeD": [0.8, 0.15]
+    "secondaryLagFrames24": [
+      3,
+      4
+    ],
+    "squashNormal": [
+      0.92,
+      1.08
+    ],
+    "squashStrong": [
+      0.78,
+      1.25
+    ],
+    "shadowSizeD": [
+      0.8,
+      0.15
+    ]
   }
 }

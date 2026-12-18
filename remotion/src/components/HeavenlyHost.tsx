@@ -58,19 +58,40 @@ const Standard: React.FC<{frame: number; small: boolean}> = ({frame,small}) => {
   </g>;
 };
 
+const guardSymbols = (
+  <>
+    <defs>
+      <g id="host-guard"><Guard captain={false}/></g>
+      <g id="host-captain"><Guard captain/></g>
+    </defs>
+  </>
+);
+
+const cloudBank = (
+  <>
+    <path d="M-1060 699 V526 H-322 Q-258 519 -279 553 Q-293 571 -346 573 Q-310 604 -360 619 L-560 654Z"/>
+    <path d="M-1070 566 H-564 Q-507 576 -486 636 Q-435 629 -413 671 Q-384 700 -430 714 Q-455 724 -513 714 Q-560 738 -685 736 L-1070 748Z"/>
+    <path d="M-1010 719 Q-942 687 -885 716 Q-810 687 -762 710 Q-672 680 -604 707 Q-521 680 -457 696 Q-407 716 -361 699 Q-397 737 -526 728 Q-611 760 -770 741 L-1010 755Z" fill="#ffebc6"/>
+    <path d="M-605 717 Q-550 693 -523 711 Q-502 729 -555 721 M-840 720 Q-802 701 -775 714" fill="none"/>
+  </>
+);
+
 // Each wing looks inward. Irregular spacing keeps the leading row clear of the duel.
 const ranks = [
   {start: 311, count: 10, step: 71, foot: 536, scale: .49, opacity: .56},
   {start: 367, count: 7, step: 101, foot: 604, scale: .71, opacity: .77},
   {start: 514, count: 4, step: 138, foot: 687, scale: .98, opacity: .95},
-];
+].map((row, r) => ({
+  opacity: row.opacity,
+  members: Array.from({length: row.count}, (_, i) => ({
+    transform: `translate(${-row.start - i * row.step} ${row.foot + i * (r + 2)}) scale(${row.scale})`,
+    href: r === 2 && i === 0 ? '#host-captain' : '#host-guard',
+  })),
+}));
 
 export const HeavenlyHost: React.FC<{frame: number; hit: number; side?:'left'|'right'|'both'}> = ({frame, hit, side:wing='both'}) => (
   <g>
-    <defs>
-      <g id="host-guard"><Guard captain={false}/></g>
-      <g id="host-captain"><Guard captain/></g>
-    </defs>
+    {guardSymbols}
     {(wing==='both'?[-1,1]:[wing==='left'?-1:1]).map(side => <g key={side} transform={`translate(960 0) scale(${-side} 1)`}>
       {[349,571,820].map((offset,i) => (
         <g key={i} transform={`translate(${-offset} 541) scale(${[.69,.93,1.11][i]})`}>
@@ -79,20 +100,16 @@ export const HeavenlyHost: React.FC<{frame: number; hit: number; side?:'left'|'r
       ))}
       {/* Warm cloud banks anchor the floating ranks above the stone parapet. */}
       <g transform={`translate(${8*Math.sin(frame/19)} 0)`} stroke="#96613c" strokeWidth="3" fill="#ecd1a0">
-        <path d="M-1060 699 V526 H-322 Q-258 519 -279 553 Q-293 571 -346 573 Q-310 604 -360 619 L-560 654Z"/>
-        <path d="M-1070 566 H-564 Q-507 576 -486 636 Q-435 629 -413 671 Q-384 700 -430 714 Q-455 724 -513 714 Q-560 738 -685 736 L-1070 748Z"/>
-        <path d="M-1010 719 Q-942 687 -885 716 Q-810 687 -762 710 Q-672 680 -604 707 Q-521 680 -457 696 Q-407 716 -361 699 Q-397 737 -526 728 Q-611 760 -770 741 L-1010 755Z" fill="#ffebc6"/>
-        <path d="M-605 717 Q-550 693 -523 711 Q-502 729 -555 721 M-840 720 Q-802 701 -775 714" fill="none"/>
+        {cloudBank}
       </g>
       {ranks.map((row,r) => <g key={r} opacity={row.opacity}>
-        {Array.from({length: row.count},(_,i) => {
-          const offset = row.start+i*row.step;
+        {row.members.map(({transform, href},i) => {
           const t = frame-hit-i*1.4-r*1.5-(side===1?0:3);
           const recoil = interpolate(t,[0,5,11,24],[0,1,.65,0],clamp);
           const bob = 1.7*Math.sin(frame*.15+i*1.2+r);
-          return <g key={i} transform={`translate(${-offset} ${row.foot+i*(r+2)}) scale(${row.scale})`}>
+          return <g key={i} transform={transform}>
             <ellipse rx="62" ry="10" fill="#50332a" opacity=".28"/>
-            <use href={r===2 && i===0 ? '#host-captain' : '#host-guard'}
+            <use href={href}
               transform={`rotate(${-recoil*8}) scale(1 ${1+bob*.005-recoil*.04})`}/>
           </g>;
         })}

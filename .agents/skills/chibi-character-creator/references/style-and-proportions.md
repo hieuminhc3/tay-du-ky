@@ -1,7 +1,7 @@
 # Quy chuẩn tỉ lệ, nét, màu và biểu cảm
 
 Mọi thông số dưới đây tính theo **D = đường kính đầu**.
-- Khổ chuẩn: `D = 193px`
+- Khổ chuẩn: `D = 193px`; dự án chọn hệ số xuất `k` ở `characters.exportScale` (mặc định `2`, tức `D = 386px`)
 - Xuất gấp `k` lần: nhân toàn bộ giá trị `px` với `k`.
 
 ---
@@ -22,7 +22,7 @@ Mọi thông số dưới đây tính theo **D = đường kính đầu**.
 
 ## 2. Nét vẽ, làm mượt và bảng màu
 
-- **Màu viền:** gần đen `#060503`
+- **Màu viền:** theo `characters.outline` trong `video-project.json` của dự án (mặc định mực nâu ấm `#3A2418`, `WARM_INK_HEX` trong `chibi-engine.mjs`). `render-cast.mjs` luôn ghi màu này vào `palette.outline`. Validator còn chấp nhận các màu mực cũ `#4D3B2E`, `#433327`, `#2B1D14`, `#060503`
 - **Độ dày viền:**
   - Đầu và thân: `~0,031D`
   - Mắt và mày: `~0,035D`
@@ -48,12 +48,12 @@ Mọi thông số dưới đây tính theo **D = đường kính đầu**.
 - **Không vẽ miệng ở trạng thái mặc định (`binh-thuong`, `nham`):**
   - Toàn bộ trạng thái tĩnh/đứng nghe thể hiện cảm xúc qua mắt, mày và má hồng.
   - **Lớp miệng tùy chọn (Phương án A):** Tách riêng thành bộ lớp `layers/mieng-*.png` (mặc định tắt trong `meta.json`), chỉ bật khi nhân vật thoại hoặc nhấn cảm xúc (`vui`, `gian`, `buon`, `ngac-nhien`, `noi`).
-  - **Vị trí & nét miệng chuẩn:** căn theo `faceCx`, cao độ `y = eyeY + 0,14D`, nét dày `~0,025D` màu `#060503`, bề ngang gọn `0,09–0,13D`:
+  - **Vị trí & nét miệng chuẩn:** căn theo `faceCx`, cao độ `y = eyeY + 0,14D`, nét dày `~0,025D` màu viền `#3A2418`, bề ngang gọn `0,09–0,13D`:
     - `mieng-cuoi.png`: cung nhỏ `◡` (`0,12×0,04D`).
     - `mieng-gian.png`: cung ngược gắt (`0,10×0,035D`).
     - `mieng-buon.png`: cung ngược mềm (`0,10×0,035D`).
     - `mieng-ngac-nhien.png`: oval `o` nhỏ (`0,06×0,08D`).
-    - `mieng-noi.png`: oval mở (`0,09×0,07D`, tô hồng đất `#c95d5d`, viền `#060503`) cho thoại.
+    - `mieng-noi.png`: oval mở (`0,09×0,07D`, tô hồng đất `#c26058` (`colors.mouthFill`), có chấm lưỡi sáng hơn, viền `#3A2418`) cho thoại.
   - **Ngoại lệ theo tạo hình:**
     - *Nhân vật có râu:* đặt miệng gọn hơn (`0,85×`) ngay phía trên mép râu (`y = eyeY + 0,13D`).
     - *Nhân vật có mõm/mũi thú:* đặt miệng nhỏ sát dưới mõm (`y = eyeY + 0,25D`), giữ tắt mặc định.

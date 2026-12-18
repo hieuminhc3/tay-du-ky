@@ -1,0 +1,4 @@
+# Sinh bởi scripts/build.mjs: liên kết tới boi-canh/, nhan-vat/, giong-doc/, am-thanh/ và phông chép từ remotion/
+assets/
+# Trạng thái và bộ nhớ đệm của công cụ HyperFrames
+.hyperframes/

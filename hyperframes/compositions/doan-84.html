@@ -1,0 +1,194 @@
+<template>
+  <style>
+    @font-face{font-family:'Be Vietnam Pro';font-weight:500;font-display:block;src:url('assets/fonts/BeVietnamPro-500-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:'Be Vietnam Pro';font-weight:500;font-display:block;src:url('assets/fonts/BeVietnamPro-500-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Be Vietnam Pro';font-weight:500;font-display:block;src:url('assets/fonts/BeVietnamPro-500-vietnamese.woff2') format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;}
+@font-face{font-family:'Be Vietnam Pro';font-weight:600;font-display:block;src:url('assets/fonts/BeVietnamPro-600-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:'Be Vietnam Pro';font-weight:600;font-display:block;src:url('assets/fonts/BeVietnamPro-600-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Be Vietnam Pro';font-weight:600;font-display:block;src:url('assets/fonts/BeVietnamPro-600-vietnamese.woff2') format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;}
+@font-face{font-family:'Be Vietnam Pro';font-weight:700;font-display:block;src:url('assets/fonts/BeVietnamPro-700-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:'Be Vietnam Pro';font-weight:700;font-display:block;src:url('assets/fonts/BeVietnamPro-700-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Be Vietnam Pro';font-weight:700;font-display:block;src:url('assets/fonts/BeVietnamPro-700-vietnamese.woff2') format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;}
+@font-face{font-family:'Be Vietnam Pro';font-weight:800;font-display:block;src:url('assets/fonts/BeVietnamPro-800-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:'Be Vietnam Pro';font-weight:800;font-display:block;src:url('assets/fonts/BeVietnamPro-800-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Be Vietnam Pro';font-weight:800;font-display:block;src:url('assets/fonts/BeVietnamPro-800-vietnamese.woff2') format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;}
+@font-face{font-family:'Be Vietnam Pro';font-weight:900;font-display:block;src:url('assets/fonts/BeVietnamPro-900-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:'Be Vietnam Pro';font-weight:900;font-display:block;src:url('assets/fonts/BeVietnamPro-900-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Be Vietnam Pro';font-weight:900;font-display:block;src:url('assets/fonts/BeVietnamPro-900-vietnamese.woff2') format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;}
+@font-face{font-family:'Fraunces';font-weight:600;font-display:block;src:url('assets/fonts/Fraunces-600-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:'Fraunces';font-weight:600;font-display:block;src:url('assets/fonts/Fraunces-600-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Fraunces';font-weight:600;font-display:block;src:url('assets/fonts/Fraunces-600-vietnamese.woff2') format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;}
+@font-face{font-family:'Fraunces';font-weight:700;font-display:block;src:url('assets/fonts/Fraunces-700-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:'Fraunces';font-weight:700;font-display:block;src:url('assets/fonts/Fraunces-700-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Fraunces';font-weight:700;font-display:block;src:url('assets/fonts/Fraunces-700-vietnamese.woff2') format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;}
+@font-face{font-family:'Fraunces';font-weight:800;font-display:block;src:url('assets/fonts/Fraunces-800-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:'Fraunces';font-weight:800;font-display:block;src:url('assets/fonts/Fraunces-800-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Fraunces';font-weight:800;font-display:block;src:url('assets/fonts/Fraunces-800-vietnamese.woff2') format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;}
+@font-face{font-family:'Fraunces';font-weight:900;font-display:block;src:url('assets/fonts/Fraunces-900-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:'Fraunces';font-weight:900;font-display:block;src:url('assets/fonts/Fraunces-900-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Fraunces';font-weight:900;font-display:block;src:url('assets/fonts/Fraunces-900-vietnamese.woff2') format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;}
+    #root { position: absolute; inset: 0; overflow: hidden; background: #120C08; }
+    #root img { pointer-events: none; user-select: none; }
+  </style>
+  <div id="root" data-composition-id="doan-84" data-width="1920" data-height="1080" data-layout-allow-overflow data-layout-allow-overlap>
+    <div id="doan-84-fade" style="position:absolute;inset:0">
+    <div id="doan-84-b0" class="clip" data-start="0" data-duration="11.6333" style="position:absolute;inset:0;overflow:hidden">
+      <div id="doan-84-b0-stage" style="position:absolute;inset:0;overflow:hidden">
+        <div id="doan-84-b0-cam" style="position:absolute;inset:0">
+          <img id="doan-84-b0-bg" src="assets/boi-canh/dong-ta-nguyet-tam-tinh.png" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" alt="">
+          <div style="position:absolute;inset:0;z-index:7;background:radial-gradient(circle at 50% 40%, rgba(255,195,90,0.10) 34%, rgba(24,14,5,0.46) 100%)"></div>
+          <div style="position:absolute;inset:0;z-index:12">
+      <div id="doan-84-b0-a0" style="position:absolute;left:166px;top:-54px;width:984px;height:1100px;z-index:10;transform-origin:394px 1004px">
+        <img class="" src="assets/nhan-vat/bo-de-to-su/layers/bong-do.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;opacity:.88" alt="">
+        <div id="doan-84-b0-a0-body" style="position:absolute;inset:0;transform-origin:394px 1004px">
+          
+          <img id="doan-84-b0-a0-prop" src="assets/nhan-vat/bo-de-to-su/layers/dao-cu.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;transform-origin:644px 778px" alt="">
+          <img class="" src="assets/nhan-vat/bo-de-to-su/layers/than.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;" alt="">
+          <div id="doan-84-b0-a0-head" style="position:absolute;inset:0;transform-origin:451px 563px">
+            <img class="" src="assets/nhan-vat/bo-de-to-su/layers/dau.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;" alt="">
+            <img class="" src="assets/nhan-vat/bo-de-to-su/layers/toc-sung.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;" alt="">
+            <img class="doan-84-b0-a0-eye doan-84-b0-a0-eye-binh-thuong" src="assets/nhan-vat/bo-de-to-su/layers/mat-binh-thuong.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;opacity:0" alt=""><img class="doan-84-b0-a0-eye doan-84-b0-a0-eye-vui" src="assets/nhan-vat/bo-de-to-su/layers/mat-vui.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;opacity:0" alt=""><img class="doan-84-b0-a0-eye doan-84-b0-a0-eye-gian" src="assets/nhan-vat/bo-de-to-su/layers/mat-gian.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;opacity:0" alt=""><img class="doan-84-b0-a0-eye doan-84-b0-a0-eye-buon" src="assets/nhan-vat/bo-de-to-su/layers/mat-buon.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;opacity:0" alt=""><img class="doan-84-b0-a0-eye doan-84-b0-a0-eye-ngac-nhien" src="assets/nhan-vat/bo-de-to-su/layers/mat-ngac-nhien.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;opacity:0" alt=""><img class="doan-84-b0-a0-eye doan-84-b0-a0-eye-nham" src="assets/nhan-vat/bo-de-to-su/layers/mat-nham.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;opacity:0" alt=""><img class="doan-84-b0-a0-brow doan-84-b0-a0-brow-binh-thuong" src="assets/nhan-vat/bo-de-to-su/layers/may-binh-thuong.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;opacity:0" alt=""><img class="doan-84-b0-a0-brow doan-84-b0-a0-brow-vui" src="assets/nhan-vat/bo-de-to-su/layers/may-vui.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;opacity:0" alt=""><img class="doan-84-b0-a0-brow doan-84-b0-a0-brow-gian" src="assets/nhan-vat/bo-de-to-su/layers/may-gian.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;opacity:0" alt=""><img class="doan-84-b0-a0-brow doan-84-b0-a0-brow-buon" src="assets/nhan-vat/bo-de-to-su/layers/may-buon.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;opacity:0" alt=""><img class="doan-84-b0-a0-brow doan-84-b0-a0-brow-ngac-nhien" src="assets/nhan-vat/bo-de-to-su/layers/may-ngac-nhien.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;opacity:0" alt=""><img class="doan-84-b0-a0-brow doan-84-b0-a0-brow-nham" src="assets/nhan-vat/bo-de-to-su/layers/may-nham.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;opacity:0" alt=""><img class="doan-84-b0-a0-mouth doan-84-b0-a0-mouth-cuoi" src="assets/nhan-vat/bo-de-to-su/layers/mieng-cuoi.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;opacity:0" alt=""><img class="doan-84-b0-a0-mouth doan-84-b0-a0-mouth-gian" src="assets/nhan-vat/bo-de-to-su/layers/mieng-gian.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;opacity:0" alt=""><img class="doan-84-b0-a0-mouth doan-84-b0-a0-mouth-buon" src="assets/nhan-vat/bo-de-to-su/layers/mieng-buon.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;opacity:0" alt=""><img class="doan-84-b0-a0-mouth doan-84-b0-a0-mouth-ngac-nhien" src="assets/nhan-vat/bo-de-to-su/layers/mieng-ngac-nhien.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;opacity:0" alt=""><img class="doan-84-b0-a0-mouth doan-84-b0-a0-mouth-noi" src="assets/nhan-vat/bo-de-to-su/layers/mieng-noi.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;opacity:0" alt="">
+          </div>
+          <img id="doan-84-b0-a0-hand" src="assets/nhan-vat/bo-de-to-su/layers/ban-tay.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;transform-origin:644px 778px" alt="">
+        </div>
+      </div>
+      <div id="doan-84-b0-a1" style="position:absolute;left:966px;top:-54px;width:984px;height:1100px;z-index:10;transform-origin:394px 1004px">
+        <img class="" src="assets/nhan-vat/ton-ngo-khong/layers/bong-do.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;opacity:.88" alt="">
+        <div id="doan-84-b0-a1-body" style="position:absolute;inset:0;transform-origin:394px 1004px">
+          <img class="" src="assets/nhan-vat/ton-ngo-khong/layers/phia-sau.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;" alt="">
+          <img id="doan-84-b0-a1-prop" src="assets/nhan-vat/ton-ngo-khong/layers/dao-cu.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;transform-origin:644px 778px" alt="">
+          <img class="" src="assets/nhan-vat/ton-ngo-khong/layers/than.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;" alt="">
+          <div id="doan-84-b0-a1-head" style="position:absolute;inset:0;transform-origin:451px 563px">
+            <img class="" src="assets/nhan-vat/ton-ngo-khong/layers/dau.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;" alt="">
+            <img class="" src="assets/nhan-vat/ton-ngo-khong/layers/toc-sung.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;" alt="">
+            <img class="doan-84-b0-a1-eye doan-84-b0-a1-eye-binh-thuong" src="assets/nhan-vat/ton-ngo-khong/layers/mat-binh-thuong.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;opacity:0" alt=""><img class="doan-84-b0-a1-eye doan-84-b0-a1-eye-vui" src="assets/nhan-vat/ton-ngo-khong/layers/mat-vui.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;opacity:0" alt=""><img class="doan-84-b0-a1-eye doan-84-b0-a1-eye-gian" src="assets/nhan-vat/ton-ngo-khong/layers/mat-gian.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;opacity:0" alt=""><img class="doan-84-b0-a1-eye doan-84-b0-a1-eye-buon" src="assets/nhan-vat/ton-ngo-khong/layers/mat-buon.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;opacity:0" alt=""><img class="doan-84-b0-a1-eye doan-84-b0-a1-eye-ngac-nhien" src="assets/nhan-vat/ton-ngo-khong/layers/mat-ngac-nhien.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;opacity:0" alt=""><img class="doan-84-b0-a1-eye doan-84-b0-a1-eye-nham" src="assets/nhan-vat/ton-ngo-khong/layers/mat-nham.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;opacity:0" alt=""><img class="doan-84-b0-a1-brow doan-84-b0-a1-brow-binh-thuong" src="assets/nhan-vat/ton-ngo-khong/layers/may-binh-thuong.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;opacity:0" alt=""><img class="doan-84-b0-a1-brow doan-84-b0-a1-brow-vui" src="assets/nhan-vat/ton-ngo-khong/layers/may-vui.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;opacity:0" alt=""><img class="doan-84-b0-a1-brow doan-84-b0-a1-brow-gian" src="assets/nhan-vat/ton-ngo-khong/layers/may-gian.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;opacity:0" alt=""><img class="doan-84-b0-a1-brow doan-84-b0-a1-brow-buon" src="assets/nhan-vat/ton-ngo-khong/layers/may-buon.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;opacity:0" alt=""><img class="doan-84-b0-a1-brow doan-84-b0-a1-brow-ngac-nhien" src="assets/nhan-vat/ton-ngo-khong/layers/may-ngac-nhien.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;opacity:0" alt=""><img class="doan-84-b0-a1-brow doan-84-b0-a1-brow-nham" src="assets/nhan-vat/ton-ngo-khong/layers/may-nham.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;opacity:0" alt=""><img class="doan-84-b0-a1-mouth doan-84-b0-a1-mouth-cuoi" src="assets/nhan-vat/ton-ngo-khong/layers/mieng-cuoi.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;opacity:0" alt=""><img class="doan-84-b0-a1-mouth doan-84-b0-a1-mouth-gian" src="assets/nhan-vat/ton-ngo-khong/layers/mieng-gian.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;opacity:0" alt=""><img class="doan-84-b0-a1-mouth doan-84-b0-a1-mouth-buon" src="assets/nhan-vat/ton-ngo-khong/layers/mieng-buon.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;opacity:0" alt=""><img class="doan-84-b0-a1-mouth doan-84-b0-a1-mouth-ngac-nhien" src="assets/nhan-vat/ton-ngo-khong/layers/mieng-ngac-nhien.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;opacity:0" alt=""><img class="doan-84-b0-a1-mouth doan-84-b0-a1-mouth-noi" src="assets/nhan-vat/ton-ngo-khong/layers/mieng-noi.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;opacity:0" alt="">
+          </div>
+          <img id="doan-84-b0-a1-hand" src="assets/nhan-vat/ton-ngo-khong/layers/ban-tay.png" style="position:absolute;left:0;top:0;width:984px;height:1100px;transform-origin:644px 778px" alt="">
+        </div>
+      </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+  </div>
+  <script>
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+    
+    // Công thức chuyển động nghỉ của ChibiRig: t = khung + lệch pha theo nhân vật.
+    function idle(tl, sel, phase, at, dur) {
+      const f0 = at * 30 + 0, f1 = (at + dur) * 30;
+      const wave = (period, f) => Math.sin(((f - f0 + phase) / period) * Math.PI * 2);
+      tl.fromTo(sel, {scaleY: f0, rotation: f0}, {scaleY: f1, rotation: f1, duration: dur, ease: "none", immediateRender: false,
+        modifiers: {
+          scaleY: (f) => 1 + (wave(66, +f) + 1) * 0.5 * 0.022,
+          rotation: (f) => wave(108, +f) * 0.65,
+        }}, at);
+    }
+    function sway(tl, sel, phase, at, dur) {
+      const f0 = at * 30, f1 = (at + dur) * 30;
+      tl.fromTo(sel, {rotation: f0}, {rotation: f1, duration: dur, ease: "none", immediateRender: false,
+        modifiers: {rotation: (f) => Math.sin(((+f - f0 + phase) / 72) * Math.PI * 2) * 2}}, at);
+    }
+    gsap.set("#doan-84-b0-cam", {"transformOrigin":"0px 0px","x":-153.6,"y":-99.2,"scale":1.16});
+    tl.fromTo("#doan-84-b0-cam", {"x":-153.595,"y":-99.197,"scale":1.16}, {"x":-149.446,"y":-96.518,"scale":1.156,"duration":0.2,"ease":"power1.in","immediateRender":false}, 2.7);
+    tl.to("#doan-84-b0-cam", {keyframes: [{"x":-147.304,"y":-95.134,"scale":1.153,"duration":0.0333,"ease":"none"},{"x":-144.529,"y":-93.342,"scale":1.151,"duration":0.0333,"ease":"none"},{"x":-141.04,"y":-91.088,"scale":1.147,"duration":0.0333,"ease":"none"},{"x":-136.753,"y":-88.319,"scale":1.142,"duration":0.0333,"ease":"none"},{"x":-131.587,"y":-84.983,"scale":1.137,"duration":0.0333,"ease":"none"},{"x":-125.461,"y":-81.027,"scale":1.131,"duration":0.0333,"ease":"none"}], immediateRender: false}, 2.9);
+    tl.to("#doan-84-b0-cam", {keyframes: [{"x":-118.348,"y":-76.433,"scale":1.123,"duration":0.0333,"ease":"none"},{"x":-111.658,"y":-72.113,"scale":1.116,"duration":0.0333,"ease":"none"},{"x":-105.974,"y":-68.442,"scale":1.11,"duration":0.0333,"ease":"none"},{"x":-101.214,"y":-65.368,"scale":1.105,"duration":0.0333,"ease":"none"},{"x":-97.296,"y":-62.837,"scale":1.101,"duration":0.0333,"ease":"none"},{"x":-94.138,"y":-60.798,"scale":1.098,"duration":0.0333,"ease":"none"}], immediateRender: false}, 3.1);
+    tl.fromTo("#doan-84-b0-cam", {"x":-94.138,"y":-60.798,"scale":1.098}, {"x":-86.428,"y":-55.818,"scale":1.09,"duration":0.2333,"ease":"power1.out","immediateRender":false}, 3.3);
+    tl.to("#doan-84-b0-cam", {keyframes: [{"x":-86.44,"y":-55.823,"scale":1.09,"duration":0.0333,"ease":"none"},{"x":-86.724,"y":-55.986,"scale":1.09,"duration":0.0333,"ease":"none"},{"x":-87.495,"y":-56.428,"scale":1.091,"duration":0.0333,"ease":"none"},{"x":-89.002,"y":-57.291,"scale":1.092,"duration":0.0333,"ease":"none"},{"x":-91.504,"y":-58.717,"scale":1.094,"duration":0.0333,"ease":"none"},{"x":-95.275,"y":-60.854,"scale":1.097,"duration":0.0333,"ease":"none"}], immediateRender: false}, 5.9);
+    tl.to("#doan-84-b0-cam", {keyframes: [{"x":-100.616,"y":-63.857,"scale":1.102,"duration":0.0333,"ease":"none"},{"x":-107.863,"y":-67.887,"scale":1.108,"duration":0.0333,"ease":"none"},{"x":-117.404,"y":-73.121,"scale":1.115,"duration":0.0333,"ease":"none"},{"x":-129.69,"y":-79.751,"scale":1.125,"duration":0.0333,"ease":"none"},{"x":-145.256,"y":-87.988,"scale":1.136,"duration":0.0333,"ease":"none"},{"x":-164.738,"y":-98.07,"scale":1.15,"duration":0.0333,"ease":"none"},{"x":-188.893,"y":-110.266,"scale":1.166,"duration":0.0333,"ease":"none"}], immediateRender: false}, 6.1);
+    tl.to("#doan-84-b0-cam", {keyframes: [{"x":-217.496,"y":-124.332,"scale":1.184,"duration":0.0333,"ease":"none"},{"x":-244.275,"y":-137.183,"scale":1.2,"duration":0.0333,"ease":"none"},{"x":-267.908,"y":-148.303,"scale":1.214,"duration":0.0333,"ease":"none"},{"x":-288.289,"y":-157.744,"scale":1.225,"duration":0.0333,"ease":"none"},{"x":-305.433,"y":-165.588,"scale":1.235,"duration":0.0333,"ease":"none"},{"x":-319.459,"y":-171.943,"scale":1.242,"duration":0.0333,"ease":"none"},{"x":-330.565,"y":-176.938,"scale":1.248,"duration":0.0333,"ease":"none"}], immediateRender: false}, 6.3333);
+    tl.fromTo("#doan-84-b0-cam", {"x":-330.565,"y":-176.938,"scale":1.248}, {"x":-353.6,"y":-187.2,"scale":1.26,"duration":0.2333,"ease":"power2.out","immediateRender":false}, 6.5667);
+    gsap.set("#doan-84-b0-bg", {"scale":1.03,"x":0});
+    gsap.set("#doan-84-b0-a0", {"x":0,"y":0,"scaleX":0.42,"scaleY":0.42,"opacity":1});
+    idle(tl, "#doan-84-b0-a0-body", 29, 0, 11.3667);
+    sway(tl, "#doan-84-b0-a0-prop, #doan-84-b0-a0-hand", 29, 0, 11.3667);
+    gsap.set(".doan-84-b0-a0-eye-nham", {"opacity":1});
+    tl.set(".doan-84-b0-a0-eye-nham", {"opacity":0}, 5.2);
+    tl.set(".doan-84-b0-a0-eye-binh-thuong", {"opacity":1}, 5.2);
+    tl.set(".doan-84-b0-a0-eye-binh-thuong", {"opacity":0}, 7.4667);
+    tl.set(".doan-84-b0-a0-eye-nham", {"opacity":1}, 7.4667);
+    tl.set(".doan-84-b0-a0-eye-nham", {"opacity":0}, 7.6);
+    tl.set(".doan-84-b0-a0-eye-binh-thuong", {"opacity":1}, 7.6);
+    tl.set(".doan-84-b0-a0-eye-binh-thuong", {"opacity":0}, 11.3333);
+    tl.set(".doan-84-b0-a0-eye-nham", {"opacity":1}, 11.3333);
+    gsap.set(".doan-84-b0-a0-brow-nham", {"opacity":1});
+    tl.set(".doan-84-b0-a0-brow-nham", {"opacity":0}, 5.2);
+    tl.set(".doan-84-b0-a0-brow-binh-thuong", {"opacity":1}, 5.2);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":1}, 5.2);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":0}, 5.3);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":1}, 5.3667);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":0}, 5.5);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":1}, 5.5333);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":0}, 5.6667);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":1}, 5.7);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":0}, 5.7333);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":1}, 5.8333);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":0}, 5.9);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":1}, 5.9667);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":0}, 6);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":1}, 6.0333);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":0}, 6.2333);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":1}, 6.3);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":0}, 6.4333);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":1}, 6.4667);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":0}, 6.5);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":1}, 6.6);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":0}, 6.7333);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":1}, 6.7667);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":0}, 6.8667);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":1}, 6.9333);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":0}, 7.1);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":1}, 7.1667);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":0}, 7.3);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":1}, 7.7667);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":0}, 8.0333);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":1}, 8.1);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":0}, 8.3);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":1}, 8.3667);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":0}, 8.4);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":1}, 8.7667);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":0}, 8.9);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":1}, 9);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":0}, 9.2333);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":1}, 9.3);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":0}, 9.5);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":1}, 9.5333);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":0}, 9.5667);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":1}, 9.6);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":0}, 9.8);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":1}, 9.8333);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":0}, 9.9333);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":1}, 10);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":0}, 10.0333);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":1}, 10.1667);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":0}, 10.2);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":1}, 10.2667);
+    tl.set(".doan-84-b0-a0-mouth-noi", {"opacity":0}, 10.3);
+    gsap.set("#doan-84-b0-a1", {"x":0,"y":0,"scaleX":-0.415,"scaleY":0.415,"opacity":1});
+    idle(tl, "#doan-84-b0-a1-body", 10, 0, 11.3667);
+    sway(tl, "#doan-84-b0-a1-prop, #doan-84-b0-a1-hand", 10, 0, 11.3667);
+    gsap.set(".doan-84-b0-a1-eye-binh-thuong", {"opacity":1});
+    tl.set(".doan-84-b0-a1-eye-binh-thuong", {"opacity":0}, 2.9333);
+    tl.set(".doan-84-b0-a1-eye-nham", {"opacity":1}, 2.9333);
+    tl.set(".doan-84-b0-a1-eye-nham", {"opacity":0}, 3.0667);
+    tl.set(".doan-84-b0-a1-eye-binh-thuong", {"opacity":1}, 3.0667);
+    tl.set(".doan-84-b0-a1-eye-binh-thuong", {"opacity":0}, 4.0667);
+    tl.set(".doan-84-b0-a1-eye-ngac-nhien", {"opacity":1}, 4.0667);
+    tl.set(".doan-84-b0-a1-eye-ngac-nhien", {"opacity":0}, 6.3333);
+    tl.set(".doan-84-b0-a1-eye-nham", {"opacity":1}, 6.3333);
+    tl.set(".doan-84-b0-a1-eye-nham", {"opacity":0}, 6.4667);
+    tl.set(".doan-84-b0-a1-eye-ngac-nhien", {"opacity":1}, 6.4667);
+    tl.set(".doan-84-b0-a1-eye-ngac-nhien", {"opacity":0}, 9.7333);
+    tl.set(".doan-84-b0-a1-eye-nham", {"opacity":1}, 9.7333);
+    tl.set(".doan-84-b0-a1-eye-nham", {"opacity":0}, 9.8667);
+    tl.set(".doan-84-b0-a1-eye-ngac-nhien", {"opacity":1}, 9.8667);
+    gsap.set(".doan-84-b0-a1-brow-binh-thuong", {"opacity":1});
+    tl.set(".doan-84-b0-a1-brow-binh-thuong", {"opacity":0}, 4.0667);
+    tl.set(".doan-84-b0-a1-brow-ngac-nhien", {"opacity":1}, 4.0667);
+    tl.set(".doan-84-b0-a1-mouth-ngac-nhien", {"opacity":1}, 4.0667);
+    tl.set({}, {}, 11.6333);
+    window.__timelines["doan-84"] = tl;
+  </script>
+</template>

@@ -439,7 +439,12 @@ export const SceneStage: React.FC<SceneStageProps> = ({
     stageTx=Math.max(-(1920-focusX)*(stageScale-1),Math.min(focusX*(stageScale-1),stageTx));
     stageTy=Math.max(-(1080-focusY)*(stageScale-1),Math.min(focusY*(stageScale-1),stageTy));
   }
-  const impacts = opening ? openingHits(segment.index,active.beatIndex) : impactEvents(active, beatDurationFrames);
+  const impacts = React.useMemo(
+    () => segment.sectionIndex === 1
+      ? openingHits(segment.index, active.beatIndex)
+      : impactEvents({ ...choreographed, camera, cameraFocus }, beatDurationFrames),
+    [segment.sectionIndex, segment.index, active.beatIndex, choreographed, camera, cameraFocus, beatDurationFrames]
+  );
   let impactFrameStep = -1;
   let impactBoost = 0;
   const glints: { x: number; y: number; f: number }[] = [];

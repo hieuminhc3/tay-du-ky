@@ -1,6 +1,9 @@
 # Quy hoạch nhân vật dự án Tây Du Ký (Kênh Coder Kể Chuyện)
 
-Danh sách quy hoạch slug, phân loại dạng người, đạo cụ và đặc điểm nhận diện cố định dựa theo kịch bản [ngo-khong-yeu-di.md](../../../../kich-ban/ngo-khong-yeu-di.md) (nguyên tác 100 hồi). Bảng màu chi tiết (3–6 màu) được chốt trong `nhan-vat/<slug>/config.json` khi tạo nhân vật đầu tiên để giữ đồng bộ xuyên suốt các tập.
+Danh sách quy hoạch slug, phân loại dạng người, đạo cụ và đặc điểm nhận diện cố định dựa theo kịch bản [ngo-khong-yeu-di.md](../kich-ban/ngo-khong-yeu-di.md) (nguyên tác 100 hồi). Bảng màu chi tiết (3–6 màu) được chốt trong `nhan-vat/<slug>/config.json` khi tạo nhân vật đầu tiên để giữ đồng bộ xuyên suốt các tập.
+
+
+> **Người kể chuyện (Coder Kể Chuyện)** không nằm trong bảng dưới và không theo quy chuẩn chibi: có miệng, kính, tay vẫy, vẽ bằng SVG trong `NarratorIntro.tsx`. Xem [nguoi-ke-chuyen.md](./nguoi-ke-chuyen.md).
 
 ---
 
