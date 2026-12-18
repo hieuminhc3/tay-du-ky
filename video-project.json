@@ -24,9 +24,9 @@
     "actorScale": 0.819,
     "backgroundScale": 1.03
   },
-  "remotion": {
-    "backgroundTypes": "remotion/src/types.ts",
-    "environmentEffects": "remotion/src/components/EnvironmentEffects.tsx",
+  "integration": {
+    "backgroundList": "remotion/src/types.ts",
+    "backgroundEffects": "remotion/src/components/EnvironmentEffects.tsx",
     "defaultBackground": "duong-thinh-kinh"
   },
   "backgrounds": {

@@ -33,9 +33,9 @@ Mỗi nhân vật có file `nhan-vat/<slug>/meta.json` khai báo kích thước 
 
 ## 3. Quy tắc chuyển động cơ bản
 
-Quy chuẩn gốc thiết kế ở **24 fps**. Video của dự án dựng ở **30 fps** (Remotion), quy đổi frame theo tỷ lệ `× 1,25` (hoặc giữ theo giây `s`).
+Quy chuẩn gốc thiết kế ở **24 fps**. Video thường dựng ở **30 fps**, quy đổi frame theo tỷ lệ `× 1,25` (hoặc giữ theo giây `s`).
 
-| Chuyển động | Thông số chuẩn (`24 fps`) | Quy đổi giây / `30 fps` (Remotion) |
+| Chuyển động | Thông số chuẩn (`24 fps`) | Quy đổi giây / `30 fps` |
 |---|---|---|
 | Squash & stretch (thường) | `0,92 – 1,08`, giữ nguyên diện tích (`scaleX * scaleY = 1`) | Giữ nguyên hệ số scale |
 | Squash & stretch (mạnh) | `0,78 – 1,25`, giữ nguyên diện tích | Giữ nguyên hệ số scale |
@@ -59,12 +59,12 @@ Phong cách chibi thân viên đạn tối giản rất dễ bị "tăng động
    - `bow`: Cúi xuống (`~0,7s`) → giữ (`~1,3s`) → ngẩng lên về `idle`; **không** cúi rạp cứng suốt cả cảnh 10–15s.
    - `defeat` / `faint`: Luôn có pha chuyển tiếp `spring` từ thẳng đứng → nghiêng/khuỵu (`-6,5°` cho `defeat`, `-13,5°` cho `faint`), tránh đứng nghiêng cứng ngay từ frame 0.
    - `cry`: Nấc chậm (`~1,5s/nhịp`, xoay `±1,1°`) kết hợp hiệu ứng **giọt nước mắt rơi** ở lớp `hieu-ung`, tuyệt đối không rung 4–5 nhịp/giây.
-   - `talk`: Trong video giọng narrator ngôi thứ ba, nhân vật chỉ gật đầu nhẹ (`±1,5°`), không nhún thân liên tục. Miệng nhép theo **độ lớn giọng đọc thật** nếu dự án có dữ liệu giọng (xem ví dụ ở mục 4), nghỉ thì về miệng theo biểu cảm. Không có dữ liệu giọng thì nhép theo cụm (`~1,5s` nói – `~1s` nghỉ).
-   - `float` (thần tiên, nhân vật bay; ví dụ Phật Tổ, Quan Âm, Lão Quân): Trôi chậm, uy nghiêm (`~3,7s/chu kỳ`, biên độ `±8px`, xoay `≤ 0,6°`). **Tắt độ trễ (`hairExtraRotate = 0`) cho lớp hào quang `phia-sau`** để hào quang không bị lắc lệch đầu.
+   - `talk`: Trong video giọng narrator ngôi thứ ba, nhân vật chỉ gật đầu nhẹ (`±1,5°`), không nhún thân liên tục. Miệng nhép theo **độ lớn giọng đọc thật** nếu dự án có dữ liệu giọng (độ lớn theo khung hình), nghỉ thì về miệng theo biểu cảm. Không có dữ liệu giọng thì nhép theo cụm (`~1,5s` nói – `~1s` nghỉ).
+   - `float` (thần tiên, hồn ma, nhân vật bay): Trôi chậm, uy nghiêm (`~3,7s/chu kỳ`, biên độ `±8px`, xoay `≤ 0,6°`). **Tắt độ trễ (`hairExtraRotate = 0`) cho lớp hào quang `phia-sau`** để hào quang không bị lắc lệch đầu.
    - **Giới hạn độ trễ lớp phụ (`phia-sau`, `toc-sung`):** Luôn kẹp góc xoay trễ trong `[-3,5°, 3,5°]` để đuôi/dải lụa không văng rời khỏi thân.
 2. **Tắt/bật lớp theo mốc cốt truyện:**
-   - Tắt lớp `toc-sung` khi phụ kiện trên đầu chưa xuất hiện theo cốt truyện (ví dụ Tây Du Ký: `hideHeadband` cho Ngộ Không trước Hồi 14, khi chưa đội vòng Kim Cô).
-   - Tắt đồng thời `dao-cu` và `ban-tay` khi nhân vật chưa có vũ khí hoặc bị tước vũ khí (ví dụ Tây Du Ký: `hideProp` khi gậy bị Kim Cương Trác hút).
+   - Tắt lớp `toc-sung` khi phụ kiện trên đầu chưa xuất hiện theo cốt truyện (ví dụ chiếc mũ, vương miện nhân vật chỉ có từ giữa truyện).
+   - Tắt đồng thời `dao-cu` và `ban-tay` khi nhân vật chưa có vũ khí hoặc bị tước vũ khí (ví dụ kiếm bị đánh rơi, gậy bị cướp).
 3. **Khóa nhân vật vào Camera Rig:**
    - Camera (`pan`, `zoom`, `close-up`, `shake`) phải bọc **cả nền và nhân vật** (chỉ tách parallax nền nhẹ `~15%`) để loại bỏ hoàn toàn lỗi trượt chân trên mặt đất (*foot sliding*).
 
@@ -76,17 +76,8 @@ Skill chỉ xuất **dữ liệu** (lớp PNG + `meta.json`); component diễn h
 
 1. **Một nguồn dữ liệu:** gom mọi `<thư mục nhân vật>/<slug>/meta.json` thành một file (manifest) cho code dựng đọc. Khai đường dẫn file đó ở `characters.manifest` trong `video-project.json` để `character-pack validate` phát hiện rig lệch. Không viết số liệu chết (pivot, canvas) rải rác trong code cảnh.
 2. **Khớp xoay lồng nhau:** thân → đầu → (tóc/sừng, mắt, mày, miệng); `transformOrigin` đặt đúng pivot trong `meta.json`. Chuyển động là hàm của số khung hình, không dùng `Date.now()` hay `Math.random()` không seed.
-3. **Đổi biểu cảm bằng cắt thẳng**, giữ tối thiểu `10 frame` ở 30 fps. Miệng: `none` thì suy theo biểu cảm (`vui→cuoi`, `gian`, `buon`, `ngac-nhien`; `binh-thuong`/`nham` không miệng), `closed` thì ép không miệng, `talk` thì nhép theo độ lớn giọng đọc.
+3. **Đổi biểu cảm bằng cắt thẳng**, giữ tối thiểu `10 frame` ở 30 fps. Miệng: `none` thì suy theo biểu cảm (`vui→cuoi`, `gian`, `buon`, `ngac-nhien`; `binh-thuong`/`nham` không miệng), `closed` thì ép không miệng, `talk` thì nhép theo độ lớn giọng đọc (gợi ý: mở `mieng-noi` khi độ lớn `> 0,2`, đổi miệng theo âm tiết mỗi 3 frame khi `> 0,44`).
 4. **Giữ nguyên kích thước canvas** cho mọi lớp trong thư mục nhân vật. Nếu cần cắt nền trong suốt để render nhanh, làm ở bước chuẩn bị render (cache) và bù vị trí, không cắt file gốc.
 5. **Chỉ render video khi người dùng yêu cầu.**
 
-### Ví dụ đã làm: dự án Tây Du Ký (Remotion)
-
-Dự án Tây Du Ký có sẵn bộ tích hợp đầy đủ, chép sang dự án Remotion khác rồi đổi kiểu `CharacterSlug` là dùng được:
-
-| File | Việc |
-|---|---|
-| `remotion/scripts/build-manifest.mjs` (`npm run sync:manifest`) | Gom `meta.json` thành `remotion/src/data/characters-meta.json` |
-| `remotion/src/components/ChibiRig.tsx` | Component rig: prop `slug`, `x`, `y`, `scale`, `flipX`, `expression`, `mouth`, `action`, `enterFrom`, `gesture` (`point`/`clasp`), `vfx`, `hideHeadband`, `hideProp`, `knockback`, `cues` |
-| `remotion/src/components/rigLayers.ts` + `remotion/scripts/prepare-layers.mjs` (`npm run prerender`) | Cắt nền trong suốt từng lớp theo lưới 8px vào cache render, gộp lớp trùng, rig dùng `objectPosition` để giữ hộp canvas gốc |
-| `remotion/src/data/voice.ts` (`getVoiceEnergy`) | Độ lớn giọng đọc theo khung để nhép miệng: mở `mieng-noi` khi `> 0,2`, chia âm tiết mỗi 3 frame khi `> 0,44` |
+Hồ sơ dự án (`characters.profile`) nên ghi các file tích hợp đã có (rig, script gom manifest, cache lớp) để lần sau dùng lại.

@@ -57,7 +57,7 @@ Mọi thông số dưới đây tính theo **D = đường kính đầu**.
   - **Ngoại lệ theo tạo hình:**
     - *Nhân vật có râu:* đặt miệng gọn hơn (`0,85×`) ngay phía trên mép râu (`y = eyeY + 0,13D`).
     - *Nhân vật có mõm/mũi thú:* đặt miệng nhỏ sát dưới mõm (`y = eyeY + 0,25D`), giữ tắt mặc định.
-    - *Nhân vật có mỏ chim (`dai-bang`):* không vẽ miệng người; lớp `mieng-*.png` thể hiện trạng thái mỏ há (`mo-ha`) đặt trùng vị trí mỏ.
+    - *Nhân vật có mỏ chim:* không vẽ miệng người; lớp `mieng-*.png` thể hiện trạng thái mỏ há (`mo-ha`) đặt trùng vị trí mỏ.
 - **Không vẽ cánh tay:**
   - Bàn tay chỉ xuất hiện khi nhân vật thao tác (cầm, chỉ, dùng đồ).
   - Bàn tay là khối tròn kiểu "tay tròn không ngón" `Ø ~0,28D`, không có ngón hay vạch chia ngón, đặt đè lên trước cán đạo cụ.
@@ -82,5 +82,5 @@ Mọi thông số dưới đây tính theo **D = đường kính đầu**.
 | 6 | `nham` | Nhắm / thanh thản | Cung `‿` `0,23×0,05D` | Cung `⌒` |
 
 ### Quy tắc cho nhân vật không phải dạng người
-- Tự chọn hình dạng mắt/mày phù hợp đặc trưng loài (yêu quái, linh thú, thần thú), nhưng **vẫn giữ nguyên tắc không vẽ miệng**.
+- Tự chọn hình dạng mắt/mày phù hợp đặc trưng loài (quái vật, linh thú, thần thú), nhưng **vẫn giữ nguyên tắc không vẽ miệng**.
 - Các đặc điểm nhận diện cố định quanh mặt (vòng quanh mắt khỉ, râu hổ/trâu, vằn, vương miện...) **giữ nguyên ở cả 6 biểu cảm**.

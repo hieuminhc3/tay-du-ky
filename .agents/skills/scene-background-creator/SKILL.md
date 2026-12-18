@@ -1,7 +1,7 @@
 ---
 name: scene-background-creator
 description: >-
-  Tạo, kiểm tra và đưa vào video ảnh nền bối cảnh 2D (tranh nền làm sân khấu cho nhân vật chibi) ở bất kỳ dự án video nào. Dùng khi cần nền cho địa điểm mới, vẽ lại một nền, viết prompt sinh ảnh nền đồng bộ phong cách với bộ nền hiện có, lập hồ sơ phong cách nền cho dự án mới, kiểm tra ảnh nền có chừa đủ chỗ cho nhân vật đứng không, hoặc gắn nền mới vào Remotion.
+  Tạo, kiểm tra và đưa vào video ảnh nền bối cảnh 2D (tranh nền làm sân khấu cho nhân vật chibi) ở bất kỳ dự án video nào. Dùng khi cần nền cho địa điểm mới, vẽ lại một nền, viết prompt sinh ảnh nền đồng bộ phong cách với bộ nền hiện có, lập hồ sơ phong cách nền cho dự án mới, kiểm tra ảnh nền có chừa đủ chỗ cho nhân vật đứng không, hoặc gắn nền mới vào code dựng video.
 ---
 
 # Scene Background Creator
@@ -23,9 +23,11 @@ Skill đọc `video-project.json` ở gốc dự án (không có thì dùng mặ
 | `stage.xMin`, `stage.xMax` | `300`, `1560` | Khoảng nhân vật đứng |
 | `stage.actorScale` | `0.819` | Cỡ nhân vật trên màn (D trên màn = 193 × actorScale) |
 | `stage.backgroundScale` | `1.03` | Nền được phóng bao nhiêu quanh tâm |
-| `remotion.backgroundTypes` | (không) | File TS có `export type BackgroundSlug`, để kiểm tra nền đã khai chưa |
-| `remotion.environmentEffects` | (không) | File hiệu ứng môi trường có `background === '<slug>'` |
-| `remotion.defaultBackground` | (không) | Nền dùng nhánh hiệu ứng mặc định (không cảnh báo) |
+| `integration.backgroundList` | (không) | File trong code dựng khai danh sách nền (kiểu, enum, JSON…); nền phải xuất hiện trong đó dạng `'<slug>'` |
+| `integration.backgroundEffects` | (không) | File gắn hiệu ứng môi trường theo nền; nền chưa có `'<slug>'` trong đó thì cảnh báo |
+| `integration.defaultBackground` | (không) | Nền dùng hiệu ứng mặc định (không cảnh báo) |
+
+Các khóa `integration.*` không phụ thuộc công cụ dựng: script chỉ tìm chuỗi `'<slug>'`, `"<slug>"` hoặc `` `<slug>` `` trong file. Khóa cũ `remotion.backgroundTypes/environmentEffects/defaultBackground` vẫn đọc được.
 
 Gốc dự án được tìm theo thứ tự: `--root <thư mục>`, biến `VIDEO_PROJECT_ROOT`, thư mục gần nhất có `video-project.json` (đi ngược từ thư mục đang chạy lệnh), thư mục chứa `.agents/`, rồi thư mục đang chạy lệnh.
 
@@ -62,22 +64,21 @@ Theo [quy chuẩn bố cục & khuôn prompt](./references/style-and-prompt.md).
 node .agents/skills/scene-background-creator/scripts/kiem-tra-nen.mjs <duong-dan-anh.png> --preview <thu-muc-nhap>
 ```
 Script báo:
-- **Lỗi (phải sửa):** sai tên, không 16:9, rộng < 1600px, **vùng đặt chân không đủ trống** (tỉ lệ nét > 6% hoặc độ lệch sáng > 30), và (nếu dự án khai `remotion.backgroundTypes`) nền chưa có trong `BackgroundSlug`.
-- **Cảnh báo:** vùng sau thân nhân vật quá rối (nét > 16%), ảnh có alpha, chưa có nhóm hiệu ứng riêng (nếu dự án khai `remotion.environmentEffects`).
+- **Lỗi (phải sửa):** sai tên, không 16:9, rộng < 1600px, **vùng đặt chân không đủ trống** (tỉ lệ nét > 6% hoặc độ lệch sáng > 30), và (nếu dự án khai `integration.backgroundList`) nền chưa khai trong file đó.
+- **Cảnh báo:** vùng sau thân nhân vật quá rối (nét > 16%), ảnh có alpha, chưa có nhóm hiệu ứng riêng (nếu dự án khai `integration.backgroundEffects`).
 - **Thông tin:** độ sáng (gợi ý mood), độ ấm, số đo từng vùng.
 
 `--preview` xuất `<slug>-kiem-tra.png`: tô xanh lá vùng đặt chân, xanh dương vùng thân, và 4 bóng nhân vật mẫu đúng cỡ thật trải đều từ `stage.xMin` tới `stage.xMax`, chân trên `stage.groundY`. **Mở ảnh này ra xem**: bóng nhân vật không được đè lên đá, nước, cột, bậc thang.
 
-Chạy không tham số để kiểm tra cả thư mục nền. Ngưỡng được hiệu chỉnh trên 19 nền của dự án Tây Du Ký (đều đạt).
+Chạy không tham số để kiểm tra cả thư mục nền. Ngưỡng được hiệu chỉnh trên một bộ 19 nền tranh vẽ 2D đã dùng thật (đều đạt); dự án có phong cách nền khác hẳn có thể cần xem lại ngưỡng ở đầu script.
 
 ### Bước 5: Đưa vào video
 1. Chép ảnh đạt vào `<dirs.backgrounds>/<slug>.png`.
-2. Với Remotion (nếu dự án khai các khóa `remotion.*`):
-   - Thêm `'<slug>'` vào `BackgroundSlug` trong file `remotion.backgroundTypes`.
-   - Gắn nhóm hiệu ứng trong file `remotion.environmentEffects`: thêm `background === '<slug>'` vào nhánh phù hợp. Hồ sơ dự án thường ghi các nhóm có sẵn.
-   - Chạy kiểm tra kiểu (`npm run typecheck` hoặc tương đương) rồi xem still một cảnh có nhân vật đứng trên nền mới.
-3. Dự án dùng công cụ dựng khác: làm theo cách dự án đó nạp ảnh nền; giữ đúng số đo sân khấu trong `stage`.
-4. Chạy lại script kiểm tra không tham số. **Chỉ render video khi người dùng yêu cầu.**
+2. Khai nền trong code dựng theo cách dự án đó nạp ảnh nền (hồ sơ dự án thường ghi rõ):
+   - Thêm `'<slug>'` vào file `integration.backgroundList` nếu dự án có.
+   - Gắn nhóm hiệu ứng môi trường phù hợp trong file `integration.backgroundEffects` nếu dự án có.
+   - Chạy kiểm tra của dự án (kiểu, lint…) rồi xem một khung hình có nhân vật đứng trên nền mới. Giữ đúng số đo sân khấu trong `stage`.
+3. Chạy lại script kiểm tra không tham số. **Chỉ render video khi người dùng yêu cầu.**
 
 ## Sửa một nền cũ
 

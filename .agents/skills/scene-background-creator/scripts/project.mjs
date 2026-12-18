@@ -33,10 +33,12 @@ export const DEFAULTS = {
     actorScale: 0.819,
     backgroundScale: 1.03
   },
-  remotion: {
-    backgroundTypes: null,
-    environmentEffects: null,
-    defaultBackground: null
+  // Nối với code dựng video (tùy chọn, công cụ nào cũng được): các file văn bản
+  // mà slug ảnh nền phải xuất hiện trong đó (trong dấu nháy).
+  integration: {
+    backgroundList: null,     // file khai danh sách nền (kiểu, enum, JSON...)
+    backgroundEffects: null,  // file gắn hiệu ứng theo từng nền
+    defaultBackground: null   // nền dùng hiệu ứng mặc định, không cần khai riêng
   }
 };
 
@@ -83,6 +85,11 @@ export function loadProject(explicitRoot) {
   const root = findProjectRoot(explicitRoot);
   const file = path.join(root, CONFIG_FILE);
   const user = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
+  // Tên khóa cũ (bản đầu của skill) vẫn đọc được.
+  if (user.remotion && !user.integration) {
+    const { backgroundTypes, environmentEffects, defaultBackground } = user.remotion;
+    user.integration = { backgroundList: backgroundTypes, backgroundEffects: environmentEffects, defaultBackground };
+  }
   const config = merge(DEFAULTS, user);
   const at = (p) => (p ? path.resolve(root, p) : null);
   return {

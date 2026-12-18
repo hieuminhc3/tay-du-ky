@@ -1,5 +1,5 @@
 /**
- * Shared deterministic 2D Chibi rendering engine for Antigravity (chibi-character-creator).
+ * Shared deterministic 2D Chibi rendering engine (chibi-character-creator skill).
  * Pure Node.js (zero external npm dependencies):
  * - High-res 2x export with supersampled anti-aliasing
  * - Signed-distance mask rasterization + smooth bevel / capsule / bezier primitives

@@ -1,7 +1,7 @@
 ---
 name: chibi-character-creator
 description: >-
-  Thiết kế, vẽ bằng code, chuẩn hóa sheet và tách lớp nhân vật chibi 2D (đầu tròn, thân viên đạn, không tay, không miệng ở sheet) cho bất kỳ dự án video nào. Dùng khi cần tạo hoặc sửa nhân vật chibi, chuẩn hóa tạo hình/biểu cảm/đạo cụ, xuất sheet, tách lớp PNG + meta.json để diễn hoạt bằng code (Remotion hoặc công cụ khác), hoặc kiểm tra bộ nhân vật của dự án.
+  Thiết kế, vẽ bằng code, chuẩn hóa sheet và tách lớp nhân vật chibi 2D (đầu tròn, thân viên đạn, không tay, không miệng ở sheet) cho bất kỳ dự án video nào. Dùng khi cần tạo hoặc sửa nhân vật chibi, chuẩn hóa tạo hình/biểu cảm/đạo cụ, xuất sheet, tách lớp PNG + meta.json để diễn hoạt bằng code (công cụ dựng nào cũng được), hoặc kiểm tra bộ nhân vật của dự án.
 ---
 
 # Chibi Character Creator
@@ -18,7 +18,7 @@ Skill tự đứng được: chép cả thư mục `.agents/` sang dự án khá
 | Bộ vẽ mặc định `default-renderer.mjs` (vẽ từ `config.json`, không cần code) | Thư mục nhân vật (`nhan-vat/<slug>/`: config, meta, sheet, layers) |
 | CLI `render-cast.mjs`, `character-pack.mjs` | Mô-đun vẽ riêng từng nhân vật (ví dụ `ve-nhan-vat/*.mjs`) |
 | Quy chuẩn tỉ lệ, biểu cảm, tách lớp, diễn hoạt, nhịp dựng | Danh sách nhân vật, hồ sơ phong cách, nhân vật ngoại lệ (`characters.profile`) |
-| | Component rig trong code dựng (ví dụ `ChibiRig.tsx` với Remotion) |
+| | Component rig trong code dựng (công cụ dựng nào cũng được) |
 
 ## Cấu hình dự án (`video-project.json` ở gốc dự án)
 
@@ -30,8 +30,8 @@ Không có file thì dùng mặc định. Các khóa skill này dùng:
   "characters": {
     "exportScale": 2,
     "outline": "#3A2418",
-    "renderers": ["ve-nhan-vat/nhom-chinh.mjs"],
-    "manifest": "remotion/src/data/characters-meta.json",
+    "renderers": ["ve-nhan-vat/nhan-vat.mjs"],
+    "manifest": "video/src/data/characters-meta.json",
     "profile": "ve-nhan-vat/README.md"
   }
 }
@@ -57,7 +57,7 @@ Gốc dự án được tìm theo thứ tự: `--root <thư mục>`, biến `VID
                      # mieng-<cuoi|gian|buon|ngac-nhien|noi>, ban-tay, (hieu-ung)
 ```
 
-- `kebab-case` không dấu (`ton-ngo-khong`, `co-be-quang-khan-do`). **Không gắn số phiên bản**; sửa thì ghi đè.
+- `kebab-case` không dấu (`co-be-ban-hoa`, `ong-lao-danh-ca`). **Không gắn số phiên bản**; sửa thì ghi đè.
 - Thư mục nhân vật chỉ chứa thư mục nhân vật (code dựng có thể quét toàn bộ). Code vẽ riêng để ở thư mục khác.
 
 ## Quy trình tạo nhân vật
@@ -88,7 +88,7 @@ Thứ tự ưu tiên khi vẽ một `slug`: `render.mjs` riêng → hàm vẽ tr
 `render-cast.mjs` xuất `sheet.png` (nền kem `#f7f6f1`, ô `#ecebe6`), toàn bộ `layers/` và `meta.json` theo [quy chuẩn tách lớp & chuyển động](./references/animation-and-layers.md). Mọi lớp giữ nguyên kích thước canvas để pivot đúng.
 
 ### Bước 4: Đưa vào video
-Theo mục 4 của [animation-and-layers.md](./references/animation-and-layers.md): gom `meta.json` thành manifest cho code dựng, rig đọc pivot từ đó. Skill không kèm component rig; dự án Remotion có thể chép bộ tích hợp của dự án Tây Du Ký (bảng ở cuối mục 4). Nhịp dựng theo [scene-directing.md](./references/scene-directing.md). **Chỉ render video khi người dùng yêu cầu.**
+Theo mục 4 của [animation-and-layers.md](./references/animation-and-layers.md): gom `meta.json` thành manifest cho code dựng, rig đọc pivot từ đó. Skill không kèm component rig; nếu dự án khác đã có rig dùng chung bộ lớp này thì chép sang (hồ sơ dự án đó thường ghi file nào). Nhịp dựng theo [scene-directing.md](./references/scene-directing.md). **Chỉ render video khi người dùng yêu cầu.**
 
 ## Nhân vật ngoại lệ
 

@@ -58,7 +58,7 @@ function parseArgs(argv) {
 
 function validateSlug(slug) {
   if (!slug || !SLUG_REGEX.test(slug)) {
-    return "Slug phải là kebab-case không dấu (vd: ton-ngo-khong).";
+    return "Slug phải là kebab-case không dấu (vd: co-be-ban-hoa).";
   }
   if (VERSION_SUFFIX_REGEX.test(slug)) {
     return `Slug "${slug}" chứa hậu tố phiên bản; không được gắn v1/v2/final.`;
@@ -243,7 +243,7 @@ function validateCharacter(slug, baseline) {
       // Compare against the production rig independently of the exporter's calculations.
       if (baseline?.[slug]) {
         const { displayName, palette, ...rig } = baseline[slug];
-        if (!isDeepStrictEqual(meta, rig)) errors.push("Rig khác với cấu hình Remotion đang dùng.");
+        if (!isDeepStrictEqual(meta, rig)) errors.push("Rig khác với bản đang dùng trong video (characters.manifest).");
       }
       if (!meta.pivots || !Array.isArray(meta.layers)) {
         errors.push("meta.json thiếu pivots hoặc layers.");

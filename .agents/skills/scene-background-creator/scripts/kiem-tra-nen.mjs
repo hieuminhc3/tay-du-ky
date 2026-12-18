@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Kiểm tra ảnh nền bối cảnh cho video Tây Du Ký.
+ * Kiểm tra ảnh nền bối cảnh (sân khấu cho nhân vật chibi).
  *
  *   node kiem-tra-nen.mjs                    # kiểm tra mọi file trong boi-canh/
  *   node kiem-tra-nen.mjs nui-hoa-qua        # một hoặc nhiều slug
@@ -9,7 +9,7 @@
  *   ... --root <thư mục dự án>              # chỉ định dự án (mặc định tự tìm, xem project.mjs)
  *
  * Chỉ dùng Node.js (không cần Python/Pillow, không phụ thuộc skill khác). Đọc PNG 8 bit không interlace.
- * Số đo sân khấu và đường dẫn Remotion lấy từ video-project.json của dự án (có giá trị mặc định).
+ * Số đo sân khấu và các file nối với code dựng lấy từ video-project.json của dự án (có giá trị mặc định).
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -20,9 +20,9 @@ import { loadProject, takeRootArg } from "./project.mjs";
 const args = process.argv.slice(2);
 const project = loadProject(takeRootArg(args));
 const BG_DIR = project.backgroundsDir;
-const TYPES = project.at(project.config.remotion.backgroundTypes);
-const ENV_FX = project.at(project.config.remotion.environmentEffects);
-const DEFAULT_BG = project.config.remotion.defaultBackground;
+const LIST_FILE = project.at(project.config.integration.backgroundList);
+const FX_FILE = project.at(project.config.integration.backgroundEffects);
+const DEFAULT_BG = project.config.integration.defaultBackground;
 const S = project.config.stage;
 
 // Khung video và cách nền được đặt: objectFit cover, phóng backgroundScale quanh tâm.
@@ -167,16 +167,15 @@ function zones(img) {
   return { floor: [fx0, fy0, fx1, fy1], body: [bx0, by0, bx1, by1] };
 }
 
-// Kiểm tra tích hợp Remotion chỉ chạy khi video-project.json khai đường dẫn và file có thật.
+// Kiểm tra nối với code dựng chỉ chạy khi video-project.json khai file và file có thật.
+// Slug được coi là đã khai khi xuất hiện trong dấu nháy ('slug', "slug" hoặc `slug`) ở file đó.
+function readListed(file) {
+  if (!file || !fs.existsSync(file)) return null;
+  const text = fs.readFileSync(file, "utf8");
+  return new Set([...text.matchAll(/['"`]([a-z0-9]+(?:-[a-z0-9]+)*)['"`]/g)].map((m) => m[1]));
+}
 function readProjectLists() {
-  const hasTypes = Boolean(TYPES && fs.existsSync(TYPES));
-  const hasFx = Boolean(ENV_FX && fs.existsSync(ENV_FX));
-  const types = hasTypes ? fs.readFileSync(TYPES, "utf8") : "";
-  const block = types.match(/export type BackgroundSlug =([\s\S]*?);/);
-  const slugs = hasTypes && block ? new Set([...block[1].matchAll(/'([a-z0-9-]+)'/g)].map((m) => m[1])) : null;
-  const fx = hasFx ? fs.readFileSync(ENV_FX, "utf8") : "";
-  const biome = hasFx ? new Set([...fx.matchAll(/background === '([a-z0-9-]+)'/g)].map((m) => m[1])) : null;
-  return { slugs, biome };
+  return { slugs: readListed(LIST_FILE), biome: readListed(FX_FILE) };
 }
 
 function check(file, lists) {
@@ -201,15 +200,15 @@ function check(file, lists) {
     errors.push(`Vùng đặt chân không đủ trống (nét ${(floor.edge * 100).toFixed(1)}% / ≤ ${LIMITS.floorEdgeMax * 100}%, lệch sáng ${floor.std.toFixed(0)} / ≤ ${LIMITS.floorStdMax})`);
   if (body.edge > LIMITS.bodyEdgeMax)
     warns.push(`Vùng sau thân nhân vật hơi rối (nét ${(body.edge * 100).toFixed(1)}% / ≤ ${LIMITS.bodyEdgeMax * 100}%): nhân vật có thể chìm vào nền`);
-  const tone = all.lum < 90 ? "tối (hợp mood dark/dramatic)" : all.lum > 150 ? "sáng" : "trung bình";
+  const tone = all.lum < 90 ? "tối (hợp cảnh u ám, đêm)" : all.lum > 150 ? "sáng" : "trung bình";
   info.push(`Độ sáng ${all.lum.toFixed(0)} (${tone}), độ ấm R−B ${all.warmth.toFixed(0)}, vùng chân: nét ${(floor.edge * 100).toFixed(1)}%, thân: nét ${(body.edge * 100).toFixed(1)}%`);
 
   const inBgDir = path.resolve(path.dirname(file)) === path.resolve(BG_DIR);
   if (inBgDir) {
-    if (lists.slugs && !lists.slugs.has(slug)) errors.push(`Chưa có trong BackgroundSlug (${path.relative(project.root, TYPES)})`);
+    if (lists.slugs && !lists.slugs.has(slug)) errors.push(`Chưa khai trong ${path.relative(project.root, LIST_FILE)} (integration.backgroundList)`);
     // Nền không có nhánh hiệu ứng riêng thì rơi xuống nhánh mặc định.
     if (lists.biome && !lists.biome.has(slug) && slug !== DEFAULT_BG)
-      warns.push(`Chưa có nhóm hiệu ứng riêng trong ${path.basename(ENV_FX)}: sẽ dùng hiệu ứng mặc định${DEFAULT_BG ? ` (của ${DEFAULT_BG})` : ""}`);
+      warns.push(`Chưa có nhóm hiệu ứng riêng trong ${path.relative(project.root, FX_FILE)}: sẽ dùng hiệu ứng mặc định${DEFAULT_BG ? ` (của ${DEFAULT_BG})` : ""}`);
   }
   return { slug, img, z, errors, warns, info };
 }
